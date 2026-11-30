@@ -1,0 +1,81 @@
+{
+  "schema_version": "2.0.0",
+  "project_name": "_TEMPLATE_Project",
+  "style": "podcast-clip",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "color_space": "bt709"
+  },
+  "colors": {
+    "background": "#0B0D10",
+    "surface": "#141820",
+    "text_primary": "#F4F6FA",
+    "text_muted": "#9CA3AF",
+    "accent": "#F59E0B",
+    "accents": ["#F59E0B"]
+  },
+  "craft_guards": {
+    "maxAccentColors": 1,
+    "allowGlowHalo": false,
+    "allowGradientText": false,
+    "allowDecorativeAllCaps": false,
+    "allowLinearEasing": false,
+    "requireSeededRandom": true,
+    "requireFiveLayerStack": true
+  },
+  "typography": {
+    "primary_family": "Inter Tight",
+    "mono_family": "JetBrains Mono",
+    "tabular_nums": true,
+    "sentence_case_default": true,
+    "caption_font_size_px": 56,
+    "headline_font_size_px": 72
+  },
+  "markEmphasis": {
+    "stretchFactor": 1.8,
+    "minStretchedMs": 350,
+    "maxPerSegment": 2,
+    "loudFactor": 1.6,
+    "minLoudEnergy": 0.05,
+    "fontBoost": 1.15
+  },
+  "motion": {
+    "default_spring": {
+      "damping": 22,
+      "stiffness": 220,
+      "mass": 0.9
+    },
+    "heavy_spring": {
+      "damping": 28,
+      "stiffness": 180,
+      "mass": 1.1
+    },
+    "default_bezier": [0.16, 1, 0.3, 1],
+    "micro_motion": "sin-wave",
+    "punch_in_scale": 1.14,
+    "reframe_camera_mode": "locked",
+    "min_subject_hold_frames": 36
+  },
+  "safeZones": {
+    "top_px": 180,
+    "bottom_px": 440,
+    "left_px": 72,
+    "right_icons_x_px": 920,
+    "caption_y_default_px": 1400,
+    "caption_y_split_px": 880,
+    "caption_max_y_px": 1480,
+    "eye_line_ratio": 0.38
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "max_true_peak_dbtp": -1.0,
+    "cut_fade_ms": 4,
+    "music_duck_db": -7.5,
+    "duck_attack_s": 0.3,
+    "duck_release_s": 0.5,
+    "perceptual_precut_frames": -1,
+    "preserve_natural_pause_every_n": 3
+  }
+}

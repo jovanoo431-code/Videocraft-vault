@@ -1,0 +1,2 @@
+# Placeholder per mantenere tracciata la cartella sfx/ in Git.
+# Inserire qui solo SFX filtrati (HP >= 150 Hz, LP <= 11 kHz, 48 kHz) e registrati in ../assets_index.json.

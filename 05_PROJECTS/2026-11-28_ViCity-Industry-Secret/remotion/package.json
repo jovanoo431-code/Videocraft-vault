@@ -1,0 +1,20 @@
+{
+  "name": "vicity-industry-secret-overlay",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts ViCityOverlay ../out/overlay_alpha.mov"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.220",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.220"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.3",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,0 +1,2338 @@
+{
+  "language": "en",
+  "duration_s": 56.5,
+  "segments": [
+    {
+      "start": 0.66,
+      "end": 3.36,
+      "text": "If you get into a relationship, are you cool with sharing passwords?",
+      "words": [
+        {
+          "word": " If",
+          "start": 0.66,
+          "end": 1.08,
+          "prob": 0.072
+        },
+        {
+          "word": " you",
+          "start": 1.08,
+          "end": 1.18,
+          "prob": 0.986
+        },
+        {
+          "word": " get",
+          "start": 1.18,
+          "end": 1.34,
+          "prob": 0.461
+        },
+        {
+          "word": " into",
+          "start": 1.34,
+          "end": 1.5,
+          "prob": 0.886
+        },
+        {
+          "word": " a",
+          "start": 1.5,
+          "end": 1.6,
+          "prob": 0.913
+        },
+        {
+          "word": " relationship,",
+          "start": 1.6,
+          "end": 1.96,
+          "prob": 0.999
+        },
+        {
+          "word": " are",
+          "start": 2.12,
+          "end": 2.18,
+          "prob": 0.972
+        },
+        {
+          "word": " you",
+          "start": 2.18,
+          "end": 2.3,
+          "prob": 0.999
+        },
+        {
+          "word": " cool",
+          "start": 2.3,
+          "end": 2.46,
+          "prob": 0.931
+        },
+        {
+          "word": " with",
+          "start": 2.46,
+          "end": 2.64,
+          "prob": 0.976
+        },
+        {
+          "word": " sharing",
+          "start": 2.64,
+          "end": 2.86,
+          "prob": 0.995
+        },
+        {
+          "word": " passwords?",
+          "start": 2.86,
+          "end": 3.36,
+          "prob": 0.988
+        }
+      ]
+    },
+    {
+      "start": 4.58,
+      "end": 8.88,
+      "text": "It depends on the relationship. Okay. I mean a dating relationship. It depends",
+      "words": [
+        {
+          "word": " It",
+          "start": 4.58,
+          "end": 5.0,
+          "prob": 0.926
+        },
+        {
+          "word": " depends",
+          "start": 5.0,
+          "end": 5.34,
+          "prob": 0.997
+        },
+        {
+          "word": " on",
+          "start": 5.34,
+          "end": 5.56,
+          "prob": 0.996
+        },
+        {
+          "word": " the",
+          "start": 5.56,
+          "end": 5.64,
+          "prob": 0.923
+        },
+        {
+          "word": " relationship.",
+          "start": 5.64,
+          "end": 6.06,
+          "prob": 0.993
+        },
+        {
+          "word": " Okay.",
+          "start": 6.22,
+          "end": 6.64,
+          "prob": 0.883
+        },
+        {
+          "word": " I",
+          "start": 6.76,
+          "end": 6.96,
+          "prob": 0.997
+        },
+        {
+          "word": " mean",
+          "start": 6.96,
+          "end": 7.12,
+          "prob": 0.989
+        },
+        {
+          "word": " a",
+          "start": 7.12,
+          "end": 7.2,
+          "prob": 0.349
+        },
+        {
+          "word": " dating",
+          "start": 7.2,
+          "end": 7.62,
+          "prob": 0.996
+        },
+        {
+          "word": " relationship.",
+          "start": 7.62,
+          "end": 8.32,
+          "prob": 0.979
+        },
+        {
+          "word": " It",
+          "start": 8.46,
+          "end": 8.58,
+          "prob": 0.973
+        },
+        {
+          "word": " depends",
+          "start": 8.58,
+          "end": 8.88,
+          "prob": 0.998
+        }
+      ]
+    },
+    {
+      "start": 8.88,
+      "end": 14.04,
+      "text": "I think some things are reserved for your your your fiancee. Okay, some things are reserved for your wife",
+      "words": [
+        {
+          "word": " I",
+          "start": 8.88,
+          "end": 9.1,
+          "prob": 0.13
+        },
+        {
+          "word": " think",
+          "start": 9.1,
+          "end": 9.32,
+          "prob": 0.998
+        },
+        {
+          "word": " some",
+          "start": 9.32,
+          "end": 9.68,
+          "prob": 0.908
+        },
+        {
+          "word": " things",
+          "start": 9.68,
+          "end": 9.88,
+          "prob": 0.998
+        },
+        {
+          "word": " are",
+          "start": 9.88,
+          "end": 10.04,
+          "prob": 0.979
+        },
+        {
+          "word": " reserved",
+          "start": 10.04,
+          "end": 10.3,
+          "prob": 0.996
+        },
+        {
+          "word": " for",
+          "start": 10.3,
+          "end": 10.84,
+          "prob": 0.996
+        },
+        {
+          "word": " your",
+          "start": 10.84,
+          "end": 11.02,
+          "prob": 0.917
+        },
+        {
+          "word": " your",
+          "start": 11.02,
+          "end": 11.36,
+          "prob": 0.671
+        },
+        {
+          "word": " your",
+          "start": 11.36,
+          "end": 11.52,
+          "prob": 0.317
+        },
+        {
+          "word": " fiancee.",
+          "start": 11.52,
+          "end": 12.24,
+          "prob": 0.786
+        },
+        {
+          "word": " Okay,",
+          "start": 12.24,
+          "end": 12.56,
+          "prob": 0.976
+        },
+        {
+          "word": " some",
+          "start": 12.58,
+          "end": 12.96,
+          "prob": 0.435
+        },
+        {
+          "word": " things",
+          "start": 12.96,
+          "end": 13.12,
+          "prob": 0.995
+        },
+        {
+          "word": " are",
+          "start": 13.12,
+          "end": 13.26,
+          "prob": 0.597
+        },
+        {
+          "word": " reserved",
+          "start": 13.26,
+          "end": 13.5,
+          "prob": 0.993
+        },
+        {
+          "word": " for",
+          "start": 13.5,
+          "end": 13.7,
+          "prob": 0.999
+        },
+        {
+          "word": " your",
+          "start": 13.7,
+          "end": 13.8,
+          "prob": 0.996
+        },
+        {
+          "word": " wife",
+          "start": 13.8,
+          "end": 14.04,
+          "prob": 0.997
+        }
+      ]
+    },
+    {
+      "start": 14.04,
+      "end": 18.52,
+      "text": "But if I'm in something serious and I'm really in the intentions for us to grow",
+      "words": [
+        {
+          "word": " But",
+          "start": 14.04,
+          "end": 14.26,
+          "prob": 0.417
+        },
+        {
+          "word": " if",
+          "start": 14.26,
+          "end": 14.38,
+          "prob": 0.995
+        },
+        {
+          "word": " I'm",
+          "start": 14.38,
+          "end": 14.54,
+          "prob": 0.982
+        },
+        {
+          "word": " in",
+          "start": 14.54,
+          "end": 14.58,
+          "prob": 0.98
+        },
+        {
+          "word": " something",
+          "start": 14.58,
+          "end": 14.78,
+          "prob": 0.996
+        },
+        {
+          "word": " serious",
+          "start": 14.78,
+          "end": 15.34,
+          "prob": 0.997
+        },
+        {
+          "word": " and",
+          "start": 15.34,
+          "end": 16.28,
+          "prob": 0.56
+        },
+        {
+          "word": " I'm",
+          "start": 16.28,
+          "end": 16.42,
+          "prob": 0.997
+        },
+        {
+          "word": " really",
+          "start": 16.42,
+          "end": 16.68,
+          "prob": 1.0
+        },
+        {
+          "word": " in",
+          "start": 16.68,
+          "end": 17.46,
+          "prob": 0.818
+        },
+        {
+          "word": " the",
+          "start": 17.46,
+          "end": 17.6,
+          "prob": 0.929
+        },
+        {
+          "word": " intentions",
+          "start": 17.6,
+          "end": 17.88,
+          "prob": 0.787
+        },
+        {
+          "word": " for",
+          "start": 17.88,
+          "end": 18.14,
+          "prob": 0.899
+        },
+        {
+          "word": " us",
+          "start": 18.14,
+          "end": 18.24,
+          "prob": 0.996
+        },
+        {
+          "word": " to",
+          "start": 18.24,
+          "end": 18.34,
+          "prob": 0.999
+        },
+        {
+          "word": " grow",
+          "start": 18.34,
+          "end": 18.52,
+          "prob": 0.995
+        }
+      ]
+    },
+    {
+      "start": 18.52,
+      "end": 22.18,
+      "text": "Yeah, I would want us to have passwords and all that stuff because",
+      "words": [
+        {
+          "word": " Yeah,",
+          "start": 18.52,
+          "end": 18.94,
+          "prob": 0.446
+        },
+        {
+          "word": " I",
+          "start": 18.94,
+          "end": 19.28,
+          "prob": 0.998
+        },
+        {
+          "word": " would",
+          "start": 19.28,
+          "end": 19.64,
+          "prob": 0.569
+        },
+        {
+          "word": " want",
+          "start": 19.64,
+          "end": 19.92,
+          "prob": 0.985
+        },
+        {
+          "word": " us",
+          "start": 19.92,
+          "end": 20.04,
+          "prob": 0.992
+        },
+        {
+          "word": " to",
+          "start": 20.04,
+          "end": 20.16,
+          "prob": 0.999
+        },
+        {
+          "word": " have",
+          "start": 20.16,
+          "end": 20.3,
+          "prob": 1.0
+        },
+        {
+          "word": " passwords",
+          "start": 20.3,
+          "end": 20.78,
+          "prob": 0.992
+        },
+        {
+          "word": " and",
+          "start": 20.78,
+          "end": 21.06,
+          "prob": 0.891
+        },
+        {
+          "word": " all",
+          "start": 21.06,
+          "end": 21.16,
+          "prob": 0.967
+        },
+        {
+          "word": " that",
+          "start": 21.16,
+          "end": 21.24,
+          "prob": 0.698
+        },
+        {
+          "word": " stuff",
+          "start": 21.24,
+          "end": 21.4,
+          "prob": 0.995
+        },
+        {
+          "word": " because",
+          "start": 21.4,
+          "end": 22.18,
+          "prob": 0.983
+        }
+      ]
+    },
+    {
+      "start": 23.98,
+      "end": 27.56,
+      "text": "Wait, you would y'all would absolutely okay, I don't need it",
+      "words": [
+        {
+          "word": " Wait,",
+          "start": 23.98,
+          "end": 24.4,
+          "prob": 0.83
+        },
+        {
+          "word": " you",
+          "start": 24.42,
+          "end": 24.62,
+          "prob": 0.993
+        },
+        {
+          "word": " would",
+          "start": 24.62,
+          "end": 25.0,
+          "prob": 0.76
+        },
+        {
+          "word": " y",
+          "start": 25.0,
+          "end": 25.24,
+          "prob": 0.325
+        },
+        {
+          "word": "'all",
+          "start": 25.24,
+          "end": 25.28,
+          "prob": 0.993
+        },
+        {
+          "word": " would",
+          "start": 25.28,
+          "end": 25.4,
+          "prob": 0.455
+        },
+        {
+          "word": " absolutely",
+          "start": 25.4,
+          "end": 26.16,
+          "prob": 0.407
+        },
+        {
+          "word": " okay,",
+          "start": 26.16,
+          "end": 26.7,
+          "prob": 0.328
+        },
+        {
+          "word": " I",
+          "start": 26.7,
+          "end": 26.94,
+          "prob": 0.997
+        },
+        {
+          "word": " don't",
+          "start": 26.94,
+          "end": 27.08,
+          "prob": 0.999
+        },
+        {
+          "word": " need",
+          "start": 27.08,
+          "end": 27.34,
+          "prob": 0.998
+        },
+        {
+          "word": " it",
+          "start": 27.34,
+          "end": 27.56,
+          "prob": 0.999
+        }
+      ]
+    },
+    {
+      "start": 27.56,
+      "end": 29.82,
+      "text": "But if you I wouldn't have a problem",
+      "words": [
+        {
+          "word": " But",
+          "start": 27.56,
+          "end": 28.1,
+          "prob": 0.858
+        },
+        {
+          "word": " if",
+          "start": 28.1,
+          "end": 28.48,
+          "prob": 0.992
+        },
+        {
+          "word": " you",
+          "start": 28.48,
+          "end": 28.64,
+          "prob": 0.996
+        },
+        {
+          "word": " I",
+          "start": 28.64,
+          "end": 29.22,
+          "prob": 0.927
+        },
+        {
+          "word": " wouldn't",
+          "start": 29.22,
+          "end": 29.36,
+          "prob": 0.971
+        },
+        {
+          "word": " have",
+          "start": 29.36,
+          "end": 29.48,
+          "prob": 0.999
+        },
+        {
+          "word": " a",
+          "start": 29.48,
+          "end": 29.56,
+          "prob": 0.997
+        },
+        {
+          "word": " problem",
+          "start": 29.56,
+          "end": 29.82,
+          "prob": 0.999
+        }
+      ]
+    },
+    {
+      "start": 29.82,
+      "end": 34.52,
+      "text": "I think remember Drake 3000 at that song Eric about dude. He said challenge leave your phone face up",
+      "words": [
+        {
+          "word": " I",
+          "start": 29.82,
+          "end": 30.36,
+          "prob": 0.527
+        },
+        {
+          "word": " think",
+          "start": 30.36,
+          "end": 30.54,
+          "prob": 0.998
+        },
+        {
+          "word": " remember",
+          "start": 30.54,
+          "end": 30.84,
+          "prob": 0.403
+        },
+        {
+          "word": " Drake",
+          "start": 30.84,
+          "end": 31.06,
+          "prob": 0.444
+        },
+        {
+          "word": " 3000",
+          "start": 31.06,
+          "end": 31.52,
+          "prob": 0.537
+        },
+        {
+          "word": " at",
+          "start": 31.52,
+          "end": 31.72,
+          "prob": 0.196
+        },
+        {
+          "word": " that",
+          "start": 31.72,
+          "end": 31.8,
+          "prob": 0.914
+        },
+        {
+          "word": " song",
+          "start": 31.8,
+          "end": 31.96,
+          "prob": 0.982
+        },
+        {
+          "word": " Eric",
+          "start": 31.96,
+          "end": 32.2,
+          "prob": 0.183
+        },
+        {
+          "word": " about",
+          "start": 32.2,
+          "end": 32.36,
+          "prob": 0.585
+        },
+        {
+          "word": " dude.",
+          "start": 32.36,
+          "end": 32.54,
+          "prob": 0.63
+        },
+        {
+          "word": " He",
+          "start": 32.6,
+          "end": 32.78,
+          "prob": 0.972
+        },
+        {
+          "word": " said",
+          "start": 32.78,
+          "end": 32.9,
+          "prob": 0.984
+        },
+        {
+          "word": " challenge",
+          "start": 32.9,
+          "end": 33.22,
+          "prob": 0.941
+        },
+        {
+          "word": " leave",
+          "start": 33.22,
+          "end": 33.48,
+          "prob": 0.818
+        },
+        {
+          "word": " your",
+          "start": 33.48,
+          "end": 33.6,
+          "prob": 0.993
+        },
+        {
+          "word": " phone",
+          "start": 33.6,
+          "end": 33.88,
+          "prob": 0.989
+        },
+        {
+          "word": " face",
+          "start": 33.88,
+          "end": 34.18,
+          "prob": 0.89
+        },
+        {
+          "word": " up",
+          "start": 34.18,
+          "end": 34.52,
+          "prob": 0.911
+        }
+      ]
+    },
+    {
+      "start": 34.52,
+      "end": 37.18,
+      "text": "Yeah, without throwing your bitch off balance. Yeah",
+      "words": [
+        {
+          "word": " Yeah,",
+          "start": 34.52,
+          "end": 35.02,
+          "prob": 0.259
+        },
+        {
+          "word": " without",
+          "start": 35.02,
+          "end": 35.58,
+          "prob": 0.863
+        },
+        {
+          "word": " throwing",
+          "start": 35.58,
+          "end": 35.8,
+          "prob": 0.264
+        },
+        {
+          "word": " your",
+          "start": 35.8,
+          "end": 35.98,
+          "prob": 0.785
+        },
+        {
+          "word": " bitch",
+          "start": 35.98,
+          "end": 36.34,
+          "prob": 0.818
+        },
+        {
+          "word": " off",
+          "start": 36.34,
+          "end": 36.46,
+          "prob": 0.568
+        },
+        {
+          "word": " balance.",
+          "start": 36.46,
+          "end": 36.74,
+          "prob": 0.898
+        },
+        {
+          "word": " Yeah",
+          "start": 36.88,
+          "end": 37.18,
+          "prob": 0.995
+        }
+      ]
+    },
+    {
+      "start": 38.02,
+      "end": 40.44,
+      "text": "If you really locked in and you honest and all that stuff",
+      "words": [
+        {
+          "word": " If",
+          "start": 38.02,
+          "end": 38.38,
+          "prob": 0.577
+        },
+        {
+          "word": " you",
+          "start": 38.38,
+          "end": 38.58,
+          "prob": 0.999
+        },
+        {
+          "word": " really",
+          "start": 38.58,
+          "end": 38.84,
+          "prob": 0.92
+        },
+        {
+          "word": " locked",
+          "start": 38.84,
+          "end": 39.18,
+          "prob": 0.976
+        },
+        {
+          "word": " in",
+          "start": 39.18,
+          "end": 39.38,
+          "prob": 0.988
+        },
+        {
+          "word": " and",
+          "start": 39.38,
+          "end": 39.5,
+          "prob": 0.941
+        },
+        {
+          "word": " you",
+          "start": 39.5,
+          "end": 39.6,
+          "prob": 0.995
+        },
+        {
+          "word": " honest",
+          "start": 39.6,
+          "end": 39.86,
+          "prob": 0.943
+        },
+        {
+          "word": " and",
+          "start": 39.86,
+          "end": 40.02,
+          "prob": 0.932
+        },
+        {
+          "word": " all",
+          "start": 40.02,
+          "end": 40.14,
+          "prob": 0.907
+        },
+        {
+          "word": " that",
+          "start": 40.14,
+          "end": 40.26,
+          "prob": 0.77
+        },
+        {
+          "word": " stuff",
+          "start": 40.26,
+          "end": 40.44,
+          "prob": 0.996
+        }
+      ]
+    },
+    {
+      "start": 40.44,
+      "end": 45.44,
+      "text": "You should be a cassette if something happens and I need you to go in my phone or go in something on my computer to get something and",
+      "words": [
+        {
+          "word": " You",
+          "start": 40.44,
+          "end": 40.76,
+          "prob": 0.427
+        },
+        {
+          "word": " should",
+          "start": 40.76,
+          "end": 40.92,
+          "prob": 0.999
+        },
+        {
+          "word": " be",
+          "start": 40.92,
+          "end": 41.04,
+          "prob": 0.996
+        },
+        {
+          "word": " a",
+          "start": 41.04,
+          "end": 41.14,
+          "prob": 0.763
+        },
+        {
+          "word": " cassette",
+          "start": 41.14,
+          "end": 41.24,
+          "prob": 0.346
+        },
+        {
+          "word": " if",
+          "start": 41.24,
+          "end": 41.52,
+          "prob": 0.583
+        },
+        {
+          "word": " something",
+          "start": 41.52,
+          "end": 41.7,
+          "prob": 0.998
+        },
+        {
+          "word": " happens",
+          "start": 41.7,
+          "end": 42.06,
+          "prob": 0.992
+        },
+        {
+          "word": " and",
+          "start": 42.06,
+          "end": 42.22,
+          "prob": 0.69
+        },
+        {
+          "word": " I",
+          "start": 42.22,
+          "end": 42.32,
+          "prob": 0.999
+        },
+        {
+          "word": " need",
+          "start": 42.32,
+          "end": 42.48,
+          "prob": 0.996
+        },
+        {
+          "word": " you",
+          "start": 42.48,
+          "end": 42.6,
+          "prob": 0.993
+        },
+        {
+          "word": " to",
+          "start": 42.6,
+          "end": 42.68,
+          "prob": 0.999
+        },
+        {
+          "word": " go",
+          "start": 42.68,
+          "end": 42.86,
+          "prob": 0.999
+        },
+        {
+          "word": " in",
+          "start": 42.86,
+          "end": 42.98,
+          "prob": 0.974
+        },
+        {
+          "word": " my",
+          "start": 42.98,
+          "end": 43.1,
+          "prob": 0.999
+        },
+        {
+          "word": " phone",
+          "start": 43.1,
+          "end": 43.42,
+          "prob": 0.999
+        },
+        {
+          "word": " or",
+          "start": 43.42,
+          "end": 43.58,
+          "prob": 0.943
+        },
+        {
+          "word": " go",
+          "start": 43.58,
+          "end": 43.74,
+          "prob": 0.504
+        },
+        {
+          "word": " in",
+          "start": 43.74,
+          "end": 43.82,
+          "prob": 0.4
+        },
+        {
+          "word": " something",
+          "start": 43.82,
+          "end": 44.1,
+          "prob": 0.988
+        },
+        {
+          "word": " on",
+          "start": 44.1,
+          "end": 44.22,
+          "prob": 0.888
+        },
+        {
+          "word": " my",
+          "start": 44.22,
+          "end": 44.34,
+          "prob": 0.998
+        },
+        {
+          "word": " computer",
+          "start": 44.34,
+          "end": 44.52,
+          "prob": 0.999
+        },
+        {
+          "word": " to",
+          "start": 44.52,
+          "end": 44.7,
+          "prob": 0.979
+        },
+        {
+          "word": " get",
+          "start": 44.7,
+          "end": 44.88,
+          "prob": 0.993
+        },
+        {
+          "word": " something",
+          "start": 44.88,
+          "end": 45.14,
+          "prob": 0.958
+        },
+        {
+          "word": " and",
+          "start": 45.14,
+          "end": 45.44,
+          "prob": 0.949
+        }
+      ]
+    },
+    {
+      "start": 46.68,
+      "end": 50.34,
+      "text": "You can't because you don't know the password right or if I'm on bogus, you know, sir",
+      "words": [
+        {
+          "word": " You",
+          "start": 46.68,
+          "end": 47.04,
+          "prob": 0.926
+        },
+        {
+          "word": " can't",
+          "start": 47.04,
+          "end": 47.4,
+          "prob": 0.974
+        },
+        {
+          "word": " because",
+          "start": 47.4,
+          "end": 47.62,
+          "prob": 0.886
+        },
+        {
+          "word": " you",
+          "start": 47.62,
+          "end": 47.74,
+          "prob": 0.97
+        },
+        {
+          "word": " don't",
+          "start": 47.74,
+          "end": 47.86,
+          "prob": 0.995
+        },
+        {
+          "word": " know",
+          "start": 47.86,
+          "end": 48.0,
+          "prob": 0.998
+        },
+        {
+          "word": " the",
+          "start": 48.0,
+          "end": 48.06,
+          "prob": 0.943
+        },
+        {
+          "word": " password",
+          "start": 48.06,
+          "end": 48.38,
+          "prob": 0.974
+        },
+        {
+          "word": " right",
+          "start": 48.38,
+          "end": 48.72,
+          "prob": 0.62
+        },
+        {
+          "word": " or",
+          "start": 48.72,
+          "end": 48.88,
+          "prob": 0.464
+        },
+        {
+          "word": " if",
+          "start": 48.88,
+          "end": 49.04,
+          "prob": 0.92
+        },
+        {
+          "word": " I'm",
+          "start": 49.04,
+          "end": 49.08,
+          "prob": 0.997
+        },
+        {
+          "word": " on",
+          "start": 49.08,
+          "end": 49.2,
+          "prob": 0.916
+        },
+        {
+          "word": " bogus,",
+          "start": 49.2,
+          "end": 49.6,
+          "prob": 0.938
+        },
+        {
+          "word": " you",
+          "start": 49.66,
+          "end": 50.06,
+          "prob": 0.998
+        },
+        {
+          "word": " know,",
+          "start": 50.06,
+          "end": 50.14,
+          "prob": 0.9
+        },
+        {
+          "word": " sir",
+          "start": 50.16,
+          "end": 50.34,
+          "prob": 0.207
+        }
+      ]
+    },
+    {
+      "start": 50.34,
+      "end": 51.26,
+      "text": "I'm on dummy",
+      "words": [
+        {
+          "word": " I'm",
+          "start": 50.34,
+          "end": 50.56,
+          "prob": 0.697
+        },
+        {
+          "word": " on",
+          "start": 50.56,
+          "end": 50.68,
+          "prob": 0.69
+        },
+        {
+          "word": " dummy",
+          "start": 50.68,
+          "end": 51.26,
+          "prob": 0.94
+        }
+      ]
+    },
+    {
+      "start": 53.06,
+      "end": 55.86,
+      "text": "You know, right so I believe",
+      "words": [
+        {
+          "word": " You",
+          "start": 53.06,
+          "end": 53.42,
+          "prob": 0.442
+        },
+        {
+          "word": " know,",
+          "start": 53.42,
+          "end": 53.78,
+          "prob": 0.997
+        },
+        {
+          "word": " right",
+          "start": 53.86,
+          "end": 54.24,
+          "prob": 0.991
+        },
+        {
+          "word": " so",
+          "start": 54.24,
+          "end": 54.72,
+          "prob": 0.668
+        },
+        {
+          "word": " I",
+          "start": 54.72,
+          "end": 55.58,
+          "prob": 0.99
+        },
+        {
+          "word": " believe",
+          "start": 55.58,
+          "end": 55.86,
+          "prob": 0.997
+        }
+      ]
+    }
+  ],
+  "words": [
+    {
+      "word": " If",
+      "start": 0.66,
+      "end": 1.08,
+      "prob": 0.072
+    },
+    {
+      "word": " you",
+      "start": 1.08,
+      "end": 1.18,
+      "prob": 0.986
+    },
+    {
+      "word": " get",
+      "start": 1.18,
+      "end": 1.34,
+      "prob": 0.461
+    },
+    {
+      "word": " into",
+      "start": 1.34,
+      "end": 1.5,
+      "prob": 0.886
+    },
+    {
+      "word": " a",
+      "start": 1.5,
+      "end": 1.6,
+      "prob": 0.913
+    },
+    {
+      "word": " relationship,",
+      "start": 1.6,
+      "end": 1.96,
+      "prob": 0.999
+    },
+    {
+      "word": " are",
+      "start": 2.12,
+      "end": 2.18,
+      "prob": 0.972
+    },
+    {
+      "word": " you",
+      "start": 2.18,
+      "end": 2.3,
+      "prob": 0.999
+    },
+    {
+      "word": " cool",
+      "start": 2.3,
+      "end": 2.46,
+      "prob": 0.931
+    },
+    {
+      "word": " with",
+      "start": 2.46,
+      "end": 2.64,
+      "prob": 0.976
+    },
+    {
+      "word": " sharing",
+      "start": 2.64,
+      "end": 2.86,
+      "prob": 0.995
+    },
+    {
+      "word": " passwords?",
+      "start": 2.86,
+      "end": 3.36,
+      "prob": 0.988
+    },
+    {
+      "word": " It",
+      "start": 4.58,
+      "end": 5.0,
+      "prob": 0.926
+    },
+    {
+      "word": " depends",
+      "start": 5.0,
+      "end": 5.34,
+      "prob": 0.997
+    },
+    {
+      "word": " on",
+      "start": 5.34,
+      "end": 5.56,
+      "prob": 0.996
+    },
+    {
+      "word": " the",
+      "start": 5.56,
+      "end": 5.64,
+      "prob": 0.923
+    },
+    {
+      "word": " relationship.",
+      "start": 5.64,
+      "end": 6.06,
+      "prob": 0.993
+    },
+    {
+      "word": " Okay.",
+      "start": 6.22,
+      "end": 6.64,
+      "prob": 0.883
+    },
+    {
+      "word": " I",
+      "start": 6.76,
+      "end": 6.96,
+      "prob": 0.997
+    },
+    {
+      "word": " mean",
+      "start": 6.96,
+      "end": 7.12,
+      "prob": 0.989
+    },
+    {
+      "word": " a",
+      "start": 7.12,
+      "end": 7.2,
+      "prob": 0.349
+    },
+    {
+      "word": " dating",
+      "start": 7.2,
+      "end": 7.62,
+      "prob": 0.996
+    },
+    {
+      "word": " relationship.",
+      "start": 7.62,
+      "end": 8.32,
+      "prob": 0.979
+    },
+    {
+      "word": " It",
+      "start": 8.46,
+      "end": 8.58,
+      "prob": 0.973
+    },
+    {
+      "word": " depends",
+      "start": 8.58,
+      "end": 8.88,
+      "prob": 0.998
+    },
+    {
+      "word": " I",
+      "start": 8.88,
+      "end": 9.1,
+      "prob": 0.13
+    },
+    {
+      "word": " think",
+      "start": 9.1,
+      "end": 9.32,
+      "prob": 0.998
+    },
+    {
+      "word": " some",
+      "start": 9.32,
+      "end": 9.68,
+      "prob": 0.908
+    },
+    {
+      "word": " things",
+      "start": 9.68,
+      "end": 9.88,
+      "prob": 0.998
+    },
+    {
+      "word": " are",
+      "start": 9.88,
+      "end": 10.04,
+      "prob": 0.979
+    },
+    {
+      "word": " reserved",
+      "start": 10.04,
+      "end": 10.3,
+      "prob": 0.996
+    },
+    {
+      "word": " for",
+      "start": 10.3,
+      "end": 10.84,
+      "prob": 0.996
+    },
+    {
+      "word": " your",
+      "start": 10.84,
+      "end": 11.02,
+      "prob": 0.917
+    },
+    {
+      "word": " your",
+      "start": 11.02,
+      "end": 11.36,
+      "prob": 0.671
+    },
+    {
+      "word": " your",
+      "start": 11.36,
+      "end": 11.52,
+      "prob": 0.317
+    },
+    {
+      "word": " fiancee.",
+      "start": 11.52,
+      "end": 12.24,
+      "prob": 0.786
+    },
+    {
+      "word": " Okay,",
+      "start": 12.24,
+      "end": 12.56,
+      "prob": 0.976
+    },
+    {
+      "word": " some",
+      "start": 12.58,
+      "end": 12.96,
+      "prob": 0.435
+    },
+    {
+      "word": " things",
+      "start": 12.96,
+      "end": 13.12,
+      "prob": 0.995
+    },
+    {
+      "word": " are",
+      "start": 13.12,
+      "end": 13.26,
+      "prob": 0.597
+    },
+    {
+      "word": " reserved",
+      "start": 13.26,
+      "end": 13.5,
+      "prob": 0.993
+    },
+    {
+      "word": " for",
+      "start": 13.5,
+      "end": 13.7,
+      "prob": 0.999
+    },
+    {
+      "word": " your",
+      "start": 13.7,
+      "end": 13.8,
+      "prob": 0.996
+    },
+    {
+      "word": " wife",
+      "start": 13.8,
+      "end": 14.04,
+      "prob": 0.997
+    },
+    {
+      "word": " But",
+      "start": 14.04,
+      "end": 14.26,
+      "prob": 0.417
+    },
+    {
+      "word": " if",
+      "start": 14.26,
+      "end": 14.38,
+      "prob": 0.995
+    },
+    {
+      "word": " I'm",
+      "start": 14.38,
+      "end": 14.54,
+      "prob": 0.982
+    },
+    {
+      "word": " in",
+      "start": 14.54,
+      "end": 14.58,
+      "prob": 0.98
+    },
+    {
+      "word": " something",
+      "start": 14.58,
+      "end": 14.78,
+      "prob": 0.996
+    },
+    {
+      "word": " serious",
+      "start": 14.78,
+      "end": 15.34,
+      "prob": 0.997
+    },
+    {
+      "word": " and",
+      "start": 15.34,
+      "end": 16.28,
+      "prob": 0.56
+    },
+    {
+      "word": " I'm",
+      "start": 16.28,
+      "end": 16.42,
+      "prob": 0.997
+    },
+    {
+      "word": " really",
+      "start": 16.42,
+      "end": 16.68,
+      "prob": 1.0
+    },
+    {
+      "word": " in",
+      "start": 16.68,
+      "end": 17.46,
+      "prob": 0.818
+    },
+    {
+      "word": " the",
+      "start": 17.46,
+      "end": 17.6,
+      "prob": 0.929
+    },
+    {
+      "word": " intentions",
+      "start": 17.6,
+      "end": 17.88,
+      "prob": 0.787
+    },
+    {
+      "word": " for",
+      "start": 17.88,
+      "end": 18.14,
+      "prob": 0.899
+    },
+    {
+      "word": " us",
+      "start": 18.14,
+      "end": 18.24,
+      "prob": 0.996
+    },
+    {
+      "word": " to",
+      "start": 18.24,
+      "end": 18.34,
+      "prob": 0.999
+    },
+    {
+      "word": " grow",
+      "start": 18.34,
+      "end": 18.52,
+      "prob": 0.995
+    },
+    {
+      "word": " Yeah,",
+      "start": 18.52,
+      "end": 18.94,
+      "prob": 0.446
+    },
+    {
+      "word": " I",
+      "start": 18.94,
+      "end": 19.28,
+      "prob": 0.998
+    },
+    {
+      "word": " would",
+      "start": 19.28,
+      "end": 19.64,
+      "prob": 0.569
+    },
+    {
+      "word": " want",
+      "start": 19.64,
+      "end": 19.92,
+      "prob": 0.985
+    },
+    {
+      "word": " us",
+      "start": 19.92,
+      "end": 20.04,
+      "prob": 0.992
+    },
+    {
+      "word": " to",
+      "start": 20.04,
+      "end": 20.16,
+      "prob": 0.999
+    },
+    {
+      "word": " have",
+      "start": 20.16,
+      "end": 20.3,
+      "prob": 1.0
+    },
+    {
+      "word": " passwords",
+      "start": 20.3,
+      "end": 20.78,
+      "prob": 0.992
+    },
+    {
+      "word": " and",
+      "start": 20.78,
+      "end": 21.06,
+      "prob": 0.891
+    },
+    {
+      "word": " all",
+      "start": 21.06,
+      "end": 21.16,
+      "prob": 0.967
+    },
+    {
+      "word": " that",
+      "start": 21.16,
+      "end": 21.24,
+      "prob": 0.698
+    },
+    {
+      "word": " stuff",
+      "start": 21.24,
+      "end": 21.4,
+      "prob": 0.995
+    },
+    {
+      "word": " because",
+      "start": 21.4,
+      "end": 22.18,
+      "prob": 0.983
+    },
+    {
+      "word": " Wait,",
+      "start": 23.98,
+      "end": 24.4,
+      "prob": 0.83
+    },
+    {
+      "word": " you",
+      "start": 24.42,
+      "end": 24.62,
+      "prob": 0.993
+    },
+    {
+      "word": " would",
+      "start": 24.62,
+      "end": 25.0,
+      "prob": 0.76
+    },
+    {
+      "word": " y",
+      "start": 25.0,
+      "end": 25.24,
+      "prob": 0.325
+    },
+    {
+      "word": "'all",
+      "start": 25.24,
+      "end": 25.28,
+      "prob": 0.993
+    },
+    {
+      "word": " would",
+      "start": 25.28,
+      "end": 25.4,
+      "prob": 0.455
+    },
+    {
+      "word": " absolutely",
+      "start": 25.4,
+      "end": 26.16,
+      "prob": 0.407
+    },
+    {
+      "word": " okay,",
+      "start": 26.16,
+      "end": 26.7,
+      "prob": 0.328
+    },
+    {
+      "word": " I",
+      "start": 26.7,
+      "end": 26.94,
+      "prob": 0.997
+    },
+    {
+      "word": " don't",
+      "start": 26.94,
+      "end": 27.08,
+      "prob": 0.999
+    },
+    {
+      "word": " need",
+      "start": 27.08,
+      "end": 27.34,
+      "prob": 0.998
+    },
+    {
+      "word": " it",
+      "start": 27.34,
+      "end": 27.56,
+      "prob": 0.999
+    },
+    {
+      "word": " But",
+      "start": 27.56,
+      "end": 28.1,
+      "prob": 0.858
+    },
+    {
+      "word": " if",
+      "start": 28.1,
+      "end": 28.48,
+      "prob": 0.992
+    },
+    {
+      "word": " you",
+      "start": 28.48,
+      "end": 28.64,
+      "prob": 0.996
+    },
+    {
+      "word": " I",
+      "start": 28.64,
+      "end": 29.22,
+      "prob": 0.927
+    },
+    {
+      "word": " wouldn't",
+      "start": 29.22,
+      "end": 29.36,
+      "prob": 0.971
+    },
+    {
+      "word": " have",
+      "start": 29.36,
+      "end": 29.48,
+      "prob": 0.999
+    },
+    {
+      "word": " a",
+      "start": 29.48,
+      "end": 29.56,
+      "prob": 0.997
+    },
+    {
+      "word": " problem",
+      "start": 29.56,
+      "end": 29.82,
+      "prob": 0.999
+    },
+    {
+      "word": " I",
+      "start": 29.82,
+      "end": 30.36,
+      "prob": 0.527
+    },
+    {
+      "word": " think",
+      "start": 30.36,
+      "end": 30.54,
+      "prob": 0.998
+    },
+    {
+      "word": " remember",
+      "start": 30.54,
+      "end": 30.84,
+      "prob": 0.403
+    },
+    {
+      "word": " Drake",
+      "start": 30.84,
+      "end": 31.06,
+      "prob": 0.444
+    },
+    {
+      "word": " 3000",
+      "start": 31.06,
+      "end": 31.52,
+      "prob": 0.537
+    },
+    {
+      "word": " at",
+      "start": 31.52,
+      "end": 31.72,
+      "prob": 0.196
+    },
+    {
+      "word": " that",
+      "start": 31.72,
+      "end": 31.8,
+      "prob": 0.914
+    },
+    {
+      "word": " song",
+      "start": 31.8,
+      "end": 31.96,
+      "prob": 0.982
+    },
+    {
+      "word": " Eric",
+      "start": 31.96,
+      "end": 32.2,
+      "prob": 0.183
+    },
+    {
+      "word": " about",
+      "start": 32.2,
+      "end": 32.36,
+      "prob": 0.585
+    },
+    {
+      "word": " dude.",
+      "start": 32.36,
+      "end": 32.54,
+      "prob": 0.63
+    },
+    {
+      "word": " He",
+      "start": 32.6,
+      "end": 32.78,
+      "prob": 0.972
+    },
+    {
+      "word": " said",
+      "start": 32.78,
+      "end": 32.9,
+      "prob": 0.984
+    },
+    {
+      "word": " challenge",
+      "start": 32.9,
+      "end": 33.22,
+      "prob": 0.941
+    },
+    {
+      "word": " leave",
+      "start": 33.22,
+      "end": 33.48,
+      "prob": 0.818
+    },
+    {
+      "word": " your",
+      "start": 33.48,
+      "end": 33.6,
+      "prob": 0.993
+    },
+    {
+      "word": " phone",
+      "start": 33.6,
+      "end": 33.88,
+      "prob": 0.989
+    },
+    {
+      "word": " face",
+      "start": 33.88,
+      "end": 34.18,
+      "prob": 0.89
+    },
+    {
+      "word": " up",
+      "start": 34.18,
+      "end": 34.52,
+      "prob": 0.911
+    },
+    {
+      "word": " Yeah,",
+      "start": 34.52,
+      "end": 35.02,
+      "prob": 0.259
+    },
+    {
+      "word": " without",
+      "start": 35.02,
+      "end": 35.58,
+      "prob": 0.863
+    },
+    {
+      "word": " throwing",
+      "start": 35.58,
+      "end": 35.8,
+      "prob": 0.264
+    },
+    {
+      "word": " your",
+      "start": 35.8,
+      "end": 35.98,
+      "prob": 0.785
+    },
+    {
+      "word": " bitch",
+      "start": 35.98,
+      "end": 36.34,
+      "prob": 0.818
+    },
+    {
+      "word": " off",
+      "start": 36.34,
+      "end": 36.46,
+      "prob": 0.568
+    },
+    {
+      "word": " balance.",
+      "start": 36.46,
+      "end": 36.74,
+      "prob": 0.898
+    },
+    {
+      "word": " Yeah",
+      "start": 36.88,
+      "end": 37.18,
+      "prob": 0.995
+    },
+    {
+      "word": " If",
+      "start": 38.02,
+      "end": 38.38,
+      "prob": 0.577
+    },
+    {
+      "word": " you",
+      "start": 38.38,
+      "end": 38.58,
+      "prob": 0.999
+    },
+    {
+      "word": " really",
+      "start": 38.58,
+      "end": 38.84,
+      "prob": 0.92
+    },
+    {
+      "word": " locked",
+      "start": 38.84,
+      "end": 39.18,
+      "prob": 0.976
+    },
+    {
+      "word": " in",
+      "start": 39.18,
+      "end": 39.38,
+      "prob": 0.988
+    },
+    {
+      "word": " and",
+      "start": 39.38,
+      "end": 39.5,
+      "prob": 0.941
+    },
+    {
+      "word": " you",
+      "start": 39.5,
+      "end": 39.6,
+      "prob": 0.995
+    },
+    {
+      "word": " honest",
+      "start": 39.6,
+      "end": 39.86,
+      "prob": 0.943
+    },
+    {
+      "word": " and",
+      "start": 39.86,
+      "end": 40.02,
+      "prob": 0.932
+    },
+    {
+      "word": " all",
+      "start": 40.02,
+      "end": 40.14,
+      "prob": 0.907
+    },
+    {
+      "word": " that",
+      "start": 40.14,
+      "end": 40.26,
+      "prob": 0.77
+    },
+    {
+      "word": " stuff",
+      "start": 40.26,
+      "end": 40.44,
+      "prob": 0.996
+    },
+    {
+      "word": " You",
+      "start": 40.44,
+      "end": 40.76,
+      "prob": 0.427
+    },
+    {
+      "word": " should",
+      "start": 40.76,
+      "end": 40.92,
+      "prob": 0.999
+    },
+    {
+      "word": " be",
+      "start": 40.92,
+      "end": 41.04,
+      "prob": 0.996
+    },
+    {
+      "word": " a",
+      "start": 41.04,
+      "end": 41.14,
+      "prob": 0.763
+    },
+    {
+      "word": " cassette",
+      "start": 41.14,
+      "end": 41.24,
+      "prob": 0.346
+    },
+    {
+      "word": " if",
+      "start": 41.24,
+      "end": 41.52,
+      "prob": 0.583
+    },
+    {
+      "word": " something",
+      "start": 41.52,
+      "end": 41.7,
+      "prob": 0.998
+    },
+    {
+      "word": " happens",
+      "start": 41.7,
+      "end": 42.06,
+      "prob": 0.992
+    },
+    {
+      "word": " and",
+      "start": 42.06,
+      "end": 42.22,
+      "prob": 0.69
+    },
+    {
+      "word": " I",
+      "start": 42.22,
+      "end": 42.32,
+      "prob": 0.999
+    },
+    {
+      "word": " need",
+      "start": 42.32,
+      "end": 42.48,
+      "prob": 0.996
+    },
+    {
+      "word": " you",
+      "start": 42.48,
+      "end": 42.6,
+      "prob": 0.993
+    },
+    {
+      "word": " to",
+      "start": 42.6,
+      "end": 42.68,
+      "prob": 0.999
+    },
+    {
+      "word": " go",
+      "start": 42.68,
+      "end": 42.86,
+      "prob": 0.999
+    },
+    {
+      "word": " in",
+      "start": 42.86,
+      "end": 42.98,
+      "prob": 0.974
+    },
+    {
+      "word": " my",
+      "start": 42.98,
+      "end": 43.1,
+      "prob": 0.999
+    },
+    {
+      "word": " phone",
+      "start": 43.1,
+      "end": 43.42,
+      "prob": 0.999
+    },
+    {
+      "word": " or",
+      "start": 43.42,
+      "end": 43.58,
+      "prob": 0.943
+    },
+    {
+      "word": " go",
+      "start": 43.58,
+      "end": 43.74,
+      "prob": 0.504
+    },
+    {
+      "word": " in",
+      "start": 43.74,
+      "end": 43.82,
+      "prob": 0.4
+    },
+    {
+      "word": " something",
+      "start": 43.82,
+      "end": 44.1,
+      "prob": 0.988
+    },
+    {
+      "word": " on",
+      "start": 44.1,
+      "end": 44.22,
+      "prob": 0.888
+    },
+    {
+      "word": " my",
+      "start": 44.22,
+      "end": 44.34,
+      "prob": 0.998
+    },
+    {
+      "word": " computer",
+      "start": 44.34,
+      "end": 44.52,
+      "prob": 0.999
+    },
+    {
+      "word": " to",
+      "start": 44.52,
+      "end": 44.7,
+      "prob": 0.979
+    },
+    {
+      "word": " get",
+      "start": 44.7,
+      "end": 44.88,
+      "prob": 0.993
+    },
+    {
+      "word": " something",
+      "start": 44.88,
+      "end": 45.14,
+      "prob": 0.958
+    },
+    {
+      "word": " and",
+      "start": 45.14,
+      "end": 45.44,
+      "prob": 0.949
+    },
+    {
+      "word": " You",
+      "start": 46.68,
+      "end": 47.04,
+      "prob": 0.926
+    },
+    {
+      "word": " can't",
+      "start": 47.04,
+      "end": 47.4,
+      "prob": 0.974
+    },
+    {
+      "word": " because",
+      "start": 47.4,
+      "end": 47.62,
+      "prob": 0.886
+    },
+    {
+      "word": " you",
+      "start": 47.62,
+      "end": 47.74,
+      "prob": 0.97
+    },
+    {
+      "word": " don't",
+      "start": 47.74,
+      "end": 47.86,
+      "prob": 0.995
+    },
+    {
+      "word": " know",
+      "start": 47.86,
+      "end": 48.0,
+      "prob": 0.998
+    },
+    {
+      "word": " the",
+      "start": 48.0,
+      "end": 48.06,
+      "prob": 0.943
+    },
+    {
+      "word": " password",
+      "start": 48.06,
+      "end": 48.38,
+      "prob": 0.974
+    },
+    {
+      "word": " right",
+      "start": 48.38,
+      "end": 48.72,
+      "prob": 0.62
+    },
+    {
+      "word": " or",
+      "start": 48.72,
+      "end": 48.88,
+      "prob": 0.464
+    },
+    {
+      "word": " if",
+      "start": 48.88,
+      "end": 49.04,
+      "prob": 0.92
+    },
+    {
+      "word": " I'm",
+      "start": 49.04,
+      "end": 49.08,
+      "prob": 0.997
+    },
+    {
+      "word": " on",
+      "start": 49.08,
+      "end": 49.2,
+      "prob": 0.916
+    },
+    {
+      "word": " bogus,",
+      "start": 49.2,
+      "end": 49.6,
+      "prob": 0.938
+    },
+    {
+      "word": " you",
+      "start": 49.66,
+      "end": 50.06,
+      "prob": 0.998
+    },
+    {
+      "word": " know,",
+      "start": 50.06,
+      "end": 50.14,
+      "prob": 0.9
+    },
+    {
+      "word": " sir",
+      "start": 50.16,
+      "end": 50.34,
+      "prob": 0.207
+    },
+    {
+      "word": " I'm",
+      "start": 50.34,
+      "end": 50.56,
+      "prob": 0.697
+    },
+    {
+      "word": " on",
+      "start": 50.56,
+      "end": 50.68,
+      "prob": 0.69
+    },
+    {
+      "word": " dummy",
+      "start": 50.68,
+      "end": 51.26,
+      "prob": 0.94
+    },
+    {
+      "word": " You",
+      "start": 53.06,
+      "end": 53.42,
+      "prob": 0.442
+    },
+    {
+      "word": " know,",
+      "start": 53.42,
+      "end": 53.78,
+      "prob": 0.997
+    },
+    {
+      "word": " right",
+      "start": 53.86,
+      "end": 54.24,
+      "prob": 0.991
+    },
+    {
+      "word": " so",
+      "start": 54.24,
+      "end": 54.72,
+      "prob": 0.668
+    },
+    {
+      "word": " I",
+      "start": 54.72,
+      "end": 55.58,
+      "prob": 0.99
+    },
+    {
+      "word": " believe",
+      "start": 55.58,
+      "end": 55.86,
+      "prob": 0.997
+    }
+  ]
+}

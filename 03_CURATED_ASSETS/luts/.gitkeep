@@ -1,0 +1,2 @@
+# Directory riservata alle LUT .cube compatibili con color pipeline Rec.709.
+# Non cuocere mai esposizione o bilanciamento del bianco nella LUT: applicala al 35-65% dopo il match primario.

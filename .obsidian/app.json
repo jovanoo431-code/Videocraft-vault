@@ -1,0 +1,8 @@
+{
+  "userIgnoreFilters": [
+    "_upstream/",
+    "_upstream/ffmpeg-skill/fuzz/seeds/",
+    "_upstream/kinocut/",
+    "_upstream/"
+  ]
+}

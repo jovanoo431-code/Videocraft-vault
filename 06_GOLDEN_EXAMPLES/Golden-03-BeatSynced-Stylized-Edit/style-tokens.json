@@ -1,0 +1,80 @@
+{
+  "schema_version": "2.0.0",
+  "project_name": "Golden-03-BeatSynced-Stylized-Edit",
+  "style": "stylized-beat",
+  "reference": "02_REFERENCE_DECONSTRUCTIONS/Ref-003-HyperPaced-Stylized-BeatEdit.md",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "color_space": "bt709"
+  },
+  "colors": {
+    "background": "#090B0A",
+    "surface": "#111614",
+    "text_primary": "#ECFDF5",
+    "text_muted": "#9CA3AF",
+    "accent": "#10B981",
+    "accents": ["#10B981"]
+  },
+  "craft_guards": {
+    "maxAccentColors": 1,
+    "allowGlowHalo": false,
+    "allowGradientText": false,
+    "allowDecorativeAllCaps": false,
+    "allowLinearEasing": false,
+    "requireSeededRandom": true,
+    "requireFiveLayerStack": true
+  },
+  "typography": {
+    "primary_family": "Inter Tight",
+    "mono_family": "JetBrains Mono",
+    "tabular_nums": true,
+    "sentence_case_default": true,
+    "caption_font_size_px": 58,
+    "headline_font_size_px": 74
+  },
+  "markEmphasis": {
+    "stretchFactor": 1.8,
+    "minStretchedMs": 350,
+    "maxPerSegment": 2,
+    "loudFactor": 1.6,
+    "minLoudEnergy": 0.05,
+    "fontBoost": 1.15
+  },
+  "motion": {
+    "default_spring": {
+      "damping": 20,
+      "stiffness": 280,
+      "mass": 0.8
+    },
+    "default_bezier": [0.16, 1, 0.3, 1],
+    "micro_motion": "sin-wave",
+    "perceptual_precut_frames": -2,
+    "reframe_camera_mode": "locked",
+    "min_subject_hold_frames": 36
+  },
+  "rhythm": {
+    "bpm": 128.0,
+    "intro_shots_per_8bars": 3,
+    "drop_shots_per_8bars": 12,
+    "outro_strategy": "button_ending"
+  },
+  "safeZones": {
+    "top_px": 180,
+    "bottom_px": 440,
+    "left_px": 72,
+    "right_icons_x_px": 920,
+    "caption_y_default_px": 1380,
+    "caption_max_y_px": 1480
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "max_true_peak_dbtp": -1.0,
+    "cut_fade_ms": 4,
+    "music_duck_db": -6.5,
+    "duck_attack_s": 0.3,
+    "duck_release_s": 0.5,
+    "perceptual_precut_frames": -2
+  }
+}

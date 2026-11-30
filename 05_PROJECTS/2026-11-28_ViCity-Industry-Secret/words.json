@@ -1,0 +1,944 @@
+{
+  "source_slice": "05_PROJECTS/2026-11-28_ViCity-Industry-Secret/conformed.mp4",
+  "source_episode_offset_s": 4005.0,
+  "duration_s": 35.3,
+  "model": "small",
+  "device": "cuda",
+  "compute_type": "int8_float16",
+  "scene_cuts_in_slice_s": [],
+  "segment_count": 19,
+  "segments": [
+    {
+      "id": 1,
+      "start": 0.46,
+      "end": 1.74,
+      "text": "But you know what, all right.",
+      "words": [
+        {
+          "start": 0.46,
+          "end": 0.82,
+          "word": " But",
+          "p": 0.323
+        },
+        {
+          "start": 0.82,
+          "end": 0.92,
+          "word": " you",
+          "p": 0.96
+        },
+        {
+          "start": 0.92,
+          "end": 1.02,
+          "word": " know",
+          "p": 0.996
+        },
+        {
+          "start": 1.02,
+          "end": 1.28,
+          "word": " what,",
+          "p": 0.979
+        },
+        {
+          "start": 1.28,
+          "end": 1.54,
+          "word": " all",
+          "p": 0.39
+        },
+        {
+          "start": 1.54,
+          "end": 1.74,
+          "word": " right.",
+          "p": 0.997
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "start": 2.02,
+      "end": 3.42,
+      "text": "Give us one industry secret.",
+      "words": [
+        {
+          "start": 2.02,
+          "end": 2.26,
+          "word": " Give",
+          "p": 0.43
+        },
+        {
+          "start": 2.26,
+          "end": 2.42,
+          "word": " us",
+          "p": 0.996
+        },
+        {
+          "start": 2.42,
+          "end": 2.62,
+          "word": " one",
+          "p": 0.989
+        },
+        {
+          "start": 2.62,
+          "end": 2.98,
+          "word": " industry",
+          "p": 0.994
+        },
+        {
+          "start": 2.98,
+          "end": 3.42,
+          "word": " secret.",
+          "p": 0.996
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "start": 5.2,
+      "end": 7.04,
+      "text": "That you need a budget to do anything.",
+      "words": [
+        {
+          "start": 5.2,
+          "end": 5.56,
+          "word": " That",
+          "p": 0.949
+        },
+        {
+          "start": 5.56,
+          "end": 5.7,
+          "word": " you",
+          "p": 0.996
+        },
+        {
+          "start": 5.7,
+          "end": 5.86,
+          "word": " need",
+          "p": 0.999
+        },
+        {
+          "start": 5.86,
+          "end": 5.96,
+          "word": " a",
+          "p": 0.998
+        },
+        {
+          "start": 5.96,
+          "end": 6.2,
+          "word": " budget",
+          "p": 0.999
+        },
+        {
+          "start": 6.2,
+          "end": 6.44,
+          "word": " to",
+          "p": 0.999
+        },
+        {
+          "start": 6.44,
+          "end": 6.66,
+          "word": " do",
+          "p": 0.999
+        },
+        {
+          "start": 6.66,
+          "end": 7.04,
+          "word": " anything.",
+          "p": 0.998
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "start": 7.86,
+      "end": 10.7,
+      "text": "You can be, organic is real and it can happen,",
+      "words": [
+        {
+          "start": 7.86,
+          "end": 8.22,
+          "word": " You",
+          "p": 0.28
+        },
+        {
+          "start": 8.22,
+          "end": 8.5,
+          "word": " can",
+          "p": 0.997
+        },
+        {
+          "start": 8.5,
+          "end": 8.72,
+          "word": " be,",
+          "p": 0.595
+        },
+        {
+          "start": 8.84,
+          "end": 9.34,
+          "word": " organic",
+          "p": 0.135
+        },
+        {
+          "start": 9.34,
+          "end": 9.68,
+          "word": " is",
+          "p": 0.99
+        },
+        {
+          "start": 9.68,
+          "end": 9.9,
+          "word": " real",
+          "p": 0.996
+        },
+        {
+          "start": 9.9,
+          "end": 10.12,
+          "word": " and",
+          "p": 0.389
+        },
+        {
+          "start": 10.12,
+          "end": 10.26,
+          "word": " it",
+          "p": 0.806
+        },
+        {
+          "start": 10.26,
+          "end": 10.36,
+          "word": " can",
+          "p": 0.996
+        },
+        {
+          "start": 10.36,
+          "end": 10.7,
+          "word": " happen,",
+          "p": 0.405
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "start": 10.88,
+      "end": 12.74,
+      "text": "but the secret that you should tell people",
+      "words": [
+        {
+          "start": 10.88,
+          "end": 11.0,
+          "word": " but",
+          "p": 0.993
+        },
+        {
+          "start": 11.0,
+          "end": 11.72,
+          "word": " the",
+          "p": 0.958
+        },
+        {
+          "start": 11.72,
+          "end": 12.02,
+          "word": " secret",
+          "p": 0.988
+        },
+        {
+          "start": 12.02,
+          "end": 12.16,
+          "word": " that",
+          "p": 0.898
+        },
+        {
+          "start": 12.16,
+          "end": 12.22,
+          "word": " you",
+          "p": 0.987
+        },
+        {
+          "start": 12.22,
+          "end": 12.3,
+          "word": " should",
+          "p": 0.922
+        },
+        {
+          "start": 12.3,
+          "end": 12.48,
+          "word": " tell",
+          "p": 0.997
+        },
+        {
+          "start": 12.48,
+          "end": 12.74,
+          "word": " people",
+          "p": 0.998
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "start": 12.74,
+      "end": 14.08,
+      "text": "or try to make people believe is that,",
+      "words": [
+        {
+          "start": 12.74,
+          "end": 12.88,
+          "word": " or",
+          "p": 0.502
+        },
+        {
+          "start": 12.88,
+          "end": 12.98,
+          "word": " try",
+          "p": 0.942
+        },
+        {
+          "start": 12.98,
+          "end": 13.04,
+          "word": " to",
+          "p": 0.969
+        },
+        {
+          "start": 13.04,
+          "end": 13.18,
+          "word": " make",
+          "p": 0.996
+        },
+        {
+          "start": 13.18,
+          "end": 13.38,
+          "word": " people",
+          "p": 0.994
+        },
+        {
+          "start": 13.38,
+          "end": 13.66,
+          "word": " believe",
+          "p": 0.996
+        },
+        {
+          "start": 13.66,
+          "end": 13.9,
+          "word": " is",
+          "p": 0.95
+        },
+        {
+          "start": 13.9,
+          "end": 14.08,
+          "word": " that,",
+          "p": 0.988
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "start": 14.52,
+      "end": 15.4,
+      "text": "if it didn't go, it was,",
+      "words": [
+        {
+          "start": 14.52,
+          "end": 14.62,
+          "word": " if",
+          "p": 0.98
+        },
+        {
+          "start": 14.62,
+          "end": 14.72,
+          "word": " it",
+          "p": 0.999
+        },
+        {
+          "start": 14.72,
+          "end": 14.9,
+          "word": " didn't",
+          "p": 0.995
+        },
+        {
+          "start": 14.9,
+          "end": 15.12,
+          "word": " go,",
+          "p": 0.996
+        },
+        {
+          "start": 15.3,
+          "end": 15.3,
+          "word": " it",
+          "p": 0.643
+        },
+        {
+          "start": 15.3,
+          "end": 15.4,
+          "word": " was,",
+          "p": 0.765
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "start": 15.52,
+      "end": 17.48,
+      "text": "now yeah, you can have a budget and it still not go,",
+      "words": [
+        {
+          "start": 15.52,
+          "end": 15.76,
+          "word": " now",
+          "p": 0.802
+        },
+        {
+          "start": 15.76,
+          "end": 15.94,
+          "word": " yeah,",
+          "p": 0.748
+        },
+        {
+          "start": 16.06,
+          "end": 16.14,
+          "word": " you",
+          "p": 0.998
+        },
+        {
+          "start": 16.14,
+          "end": 16.28,
+          "word": " can",
+          "p": 0.993
+        },
+        {
+          "start": 16.28,
+          "end": 16.46,
+          "word": " have",
+          "p": 0.982
+        },
+        {
+          "start": 16.46,
+          "end": 16.54,
+          "word": " a",
+          "p": 0.997
+        },
+        {
+          "start": 16.54,
+          "end": 16.76,
+          "word": " budget",
+          "p": 0.993
+        },
+        {
+          "start": 16.76,
+          "end": 16.92,
+          "word": " and",
+          "p": 0.781
+        },
+        {
+          "start": 16.92,
+          "end": 17.0,
+          "word": " it",
+          "p": 0.909
+        },
+        {
+          "start": 17.0,
+          "end": 17.14,
+          "word": " still",
+          "p": 0.397
+        },
+        {
+          "start": 17.14,
+          "end": 17.3,
+          "word": " not",
+          "p": 0.919
+        },
+        {
+          "start": 17.3,
+          "end": 17.48,
+          "word": " go,",
+          "p": 0.881
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "start": 17.58,
+      "end": 18.38,
+      "text": "because you still need the product",
+      "words": [
+        {
+          "start": 17.58,
+          "end": 17.66,
+          "word": " because",
+          "p": 0.243
+        },
+        {
+          "start": 17.66,
+          "end": 17.74,
+          "word": " you",
+          "p": 0.998
+        },
+        {
+          "start": 17.74,
+          "end": 17.9,
+          "word": " still",
+          "p": 0.994
+        },
+        {
+          "start": 17.9,
+          "end": 18.02,
+          "word": " need",
+          "p": 0.996
+        },
+        {
+          "start": 18.02,
+          "end": 18.14,
+          "word": " the",
+          "p": 0.919
+        },
+        {
+          "start": 18.14,
+          "end": 18.38,
+          "word": " product",
+          "p": 0.998
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "start": 18.38,
+      "end": 19.4,
+      "text": "and it still need to be dope",
+      "words": [
+        {
+          "start": 18.38,
+          "end": 18.56,
+          "word": " and",
+          "p": 0.612
+        },
+        {
+          "start": 18.56,
+          "end": 18.64,
+          "word": " it",
+          "p": 0.964
+        },
+        {
+          "start": 18.64,
+          "end": 18.78,
+          "word": " still",
+          "p": 0.945
+        },
+        {
+          "start": 18.78,
+          "end": 18.92,
+          "word": " need",
+          "p": 0.657
+        },
+        {
+          "start": 18.92,
+          "end": 19.04,
+          "word": " to",
+          "p": 0.968
+        },
+        {
+          "start": 19.04,
+          "end": 19.16,
+          "word": " be",
+          "p": 0.991
+        },
+        {
+          "start": 19.16,
+          "end": 19.4,
+          "word": " dope",
+          "p": 0.978
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "start": 19.4,
+      "end": 20.86,
+      "text": "and it still gotta be real",
+      "words": [
+        {
+          "start": 19.4,
+          "end": 19.58,
+          "word": " and",
+          "p": 0.759
+        },
+        {
+          "start": 19.58,
+          "end": 19.68,
+          "word": " it",
+          "p": 0.963
+        },
+        {
+          "start": 19.68,
+          "end": 19.82,
+          "word": " still",
+          "p": 0.845
+        },
+        {
+          "start": 19.82,
+          "end": 19.96,
+          "word": " gotta",
+          "p": 0.754
+        },
+        {
+          "start": 19.96,
+          "end": 20.2,
+          "word": " be",
+          "p": 0.995
+        },
+        {
+          "start": 20.2,
+          "end": 20.86,
+          "word": " real",
+          "p": 0.997
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "start": 20.86,
+      "end": 22.08,
+      "text": "and it has to, people has to connect,",
+      "words": [
+        {
+          "start": 20.86,
+          "end": 21.0,
+          "word": " and",
+          "p": 0.721
+        },
+        {
+          "start": 21.0,
+          "end": 21.08,
+          "word": " it",
+          "p": 0.714
+        },
+        {
+          "start": 21.08,
+          "end": 21.22,
+          "word": " has",
+          "p": 0.978
+        },
+        {
+          "start": 21.22,
+          "end": 21.36,
+          "word": " to,",
+          "p": 0.906
+        },
+        {
+          "start": 21.4,
+          "end": 21.54,
+          "word": " people",
+          "p": 0.992
+        },
+        {
+          "start": 21.54,
+          "end": 21.7,
+          "word": " has",
+          "p": 0.515
+        },
+        {
+          "start": 21.7,
+          "end": 21.8,
+          "word": " to",
+          "p": 0.997
+        },
+        {
+          "start": 21.8,
+          "end": 22.08,
+          "word": " connect,",
+          "p": 0.996
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "start": 22.24,
+      "end": 23.14,
+      "text": "they have to connect to it.",
+      "words": [
+        {
+          "start": 22.24,
+          "end": 22.36,
+          "word": " they",
+          "p": 0.979
+        },
+        {
+          "start": 22.36,
+          "end": 22.48,
+          "word": " have",
+          "p": 0.745
+        },
+        {
+          "start": 22.48,
+          "end": 22.6,
+          "word": " to",
+          "p": 0.972
+        },
+        {
+          "start": 22.6,
+          "end": 22.82,
+          "word": " connect",
+          "p": 0.929
+        },
+        {
+          "start": 22.82,
+          "end": 23.0,
+          "word": " to",
+          "p": 0.961
+        },
+        {
+          "start": 23.0,
+          "end": 23.14,
+          "word": " it.",
+          "p": 0.988
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "start": 23.14,
+      "end": 23.72,
+      "text": "So that's real.",
+      "words": [
+        {
+          "start": 23.14,
+          "end": 23.24,
+          "word": " So",
+          "p": 0.994
+        },
+        {
+          "start": 23.24,
+          "end": 23.5,
+          "word": " that's",
+          "p": 0.972
+        },
+        {
+          "start": 23.5,
+          "end": 23.72,
+          "word": " real.",
+          "p": 0.956
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "start": 24.52,
+      "end": 27.36,
+      "text": "But the whole, anything and everything that you see",
+      "words": [
+        {
+          "start": 24.52,
+          "end": 24.78,
+          "word": " But",
+          "p": 0.989
+        },
+        {
+          "start": 24.78,
+          "end": 25.1,
+          "word": " the",
+          "p": 0.945
+        },
+        {
+          "start": 25.1,
+          "end": 25.44,
+          "word": " whole,",
+          "p": 0.998
+        },
+        {
+          "start": 26.14,
+          "end": 26.44,
+          "word": " anything",
+          "p": 0.986
+        },
+        {
+          "start": 26.44,
+          "end": 26.66,
+          "word": " and",
+          "p": 0.992
+        },
+        {
+          "start": 26.66,
+          "end": 26.84,
+          "word": " everything",
+          "p": 0.997
+        },
+        {
+          "start": 26.84,
+          "end": 27.1,
+          "word": " that",
+          "p": 0.922
+        },
+        {
+          "start": 27.1,
+          "end": 27.22,
+          "word": " you",
+          "p": 0.997
+        },
+        {
+          "start": 27.22,
+          "end": 27.36,
+          "word": " see",
+          "p": 0.883
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "start": 27.36,
+      "end": 28.2,
+      "text": "that's just organic,",
+      "words": [
+        {
+          "start": 27.36,
+          "end": 27.56,
+          "word": " that's",
+          "p": 0.883
+        },
+        {
+          "start": 27.56,
+          "end": 27.66,
+          "word": " just",
+          "p": 0.992
+        },
+        {
+          "start": 27.66,
+          "end": 28.2,
+          "word": " organic,",
+          "p": 0.998
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "start": 28.2,
+      "end": 29.98,
+      "text": "it took a budget to get there first.",
+      "words": [
+        {
+          "start": 28.2,
+          "end": 28.6,
+          "word": " it",
+          "p": 0.037
+        },
+        {
+          "start": 28.6,
+          "end": 28.98,
+          "word": " took",
+          "p": 0.917
+        },
+        {
+          "start": 28.98,
+          "end": 29.12,
+          "word": " a",
+          "p": 0.96
+        },
+        {
+          "start": 29.12,
+          "end": 29.34,
+          "word": " budget",
+          "p": 0.993
+        },
+        {
+          "start": 29.34,
+          "end": 29.54,
+          "word": " to",
+          "p": 0.997
+        },
+        {
+          "start": 29.54,
+          "end": 29.62,
+          "word": " get",
+          "p": 0.999
+        },
+        {
+          "start": 29.62,
+          "end": 29.78,
+          "word": " there",
+          "p": 0.995
+        },
+        {
+          "start": 29.78,
+          "end": 29.98,
+          "word": " first.",
+          "p": 0.994
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "start": 30.84,
+      "end": 33.34,
+      "text": "It took gas to move the machine.",
+      "words": [
+        {
+          "start": 30.84,
+          "end": 31.3,
+          "word": " It",
+          "p": 0.982
+        },
+        {
+          "start": 31.3,
+          "end": 31.5,
+          "word": " took",
+          "p": 0.976
+        },
+        {
+          "start": 31.5,
+          "end": 32.46,
+          "word": " gas",
+          "p": 0.556
+        },
+        {
+          "start": 32.46,
+          "end": 32.78,
+          "word": " to",
+          "p": 0.93
+        },
+        {
+          "start": 32.78,
+          "end": 32.92,
+          "word": " move",
+          "p": 0.968
+        },
+        {
+          "start": 32.92,
+          "end": 33.0,
+          "word": " the",
+          "p": 0.978
+        },
+        {
+          "start": 33.0,
+          "end": 33.34,
+          "word": " machine.",
+          "p": 0.994
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "start": 33.9,
+      "end": 34.82,
+      "text": "What's your advice is?",
+      "words": [
+        {
+          "start": 33.9,
+          "end": 34.24,
+          "word": " What's",
+          "p": 0.679
+        },
+        {
+          "start": 34.24,
+          "end": 34.34,
+          "word": " your",
+          "p": 0.996
+        },
+        {
+          "start": 34.34,
+          "end": 34.62,
+          "word": " advice",
+          "p": 0.927
+        },
+        {
+          "start": 34.62,
+          "end": 34.82,
+          "word": " is?",
+          "p": 0.339
+        }
+      ]
+    }
+  ]
+}

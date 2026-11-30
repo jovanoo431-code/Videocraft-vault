@@ -1,0 +1,74 @@
+{
+  "schema_version": "2.0.0",
+  "project_name": "Golden-04-Studio-Promo-Motion",
+  "style": "product-launch",
+  "reference": "02_REFERENCE_DECONSTRUCTIONS/Ref-004-Cinematic-Product-Launch.md",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "color_space": "bt709"
+  },
+  "colors": {
+    "background": "#0A0C10",
+    "surface": "#121722",
+    "text_primary": "#F8FAFC",
+    "text_muted": "#94A3B8",
+    "accent": "#3B82F6",
+    "accents": ["#3B82F6"]
+  },
+  "craft_guards": {
+    "maxAccentColors": 1,
+    "allowGlowHalo": false,
+    "allowGradientText": false,
+    "allowDecorativeAllCaps": false,
+    "allowLinearEasing": false,
+    "requireSeededRandom": true,
+    "requireFiveLayerStack": true
+  },
+  "typography": {
+    "primary_family": "Inter Tight",
+    "mono_family": "JetBrains Mono",
+    "tabular_nums": true,
+    "sentence_case_default": true,
+    "caption_font_size_px": 54,
+    "headline_font_size_px": 76
+  },
+  "markEmphasis": {
+    "stretchFactor": 1.8,
+    "minStretchedMs": 350,
+    "maxPerSegment": 2,
+    "loudFactor": 1.6,
+    "minLoudEnergy": 0.05,
+    "fontBoost": 1.15
+  },
+  "motion": {
+    "default_spring": {
+      "damping": 200,
+      "stiffness": 180,
+      "mass": 1.0
+    },
+    "default_bezier": [0.16, 1, 0.3, 1],
+    "micro_motion": "sin-wave",
+    "continuous_camera_path": true,
+    "five_layer_compositing": true,
+    "sparse_overlay_eligible": true
+  },
+  "safeZones": {
+    "top_px": 180,
+    "bottom_px": 440,
+    "left_px": 72,
+    "right_icons_x_px": 920,
+    "caption_y_default_px": 1410,
+    "caption_max_y_px": 1480
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "max_true_peak_dbtp": -1.0,
+    "cut_fade_ms": 4,
+    "music_duck_db": -7.5,
+    "duck_attack_s": 0.3,
+    "duck_release_s": 0.5,
+    "perceptual_precut_frames": -1
+  }
+}

@@ -1,0 +1,24 @@
+# Cloned upstream references (isolated from Obsidian graph & commits)
+_upstream/
+
+# Dependencies & virtual environments
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Render outputs, scratch & heavy media files
+out/
+tmp/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+
+# Obsidian local workspace state
+.obsidian/workspace*.json
+
+# OS metadata
+.DS_Store
+Thumbs.db

@@ -1,0 +1,89 @@
+{
+  "schema_version": "2.0.0",
+  "project_name": "2026-11-28_ViCity-Industry-Secret",
+  "style": "podcast-clip",
+  "reference": "02_REFERENCE_DECONSTRUCTIONS/Ref-005-ViCity-Podcast-Style.md",
+  "campaign_brief": "05_PROJECTS/ViCity-Campaign-Brief.md",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "color_space": "bt709"
+  },
+  "colors": {
+    "background": "#0B0D10",
+    "surface": "#141820",
+    "text_primary": "#FFFFFF",
+    "host_caption": "#38BDF8",
+    "text_muted": "#9CA3AF",
+    "accent": "#EF4444",
+    "accents": ["#EF4444"]
+  },
+  "craft_guards": {
+    "maxAccentColors": 1,
+    "allowGlowHalo": false,
+    "allowGradientText": false,
+    "allowDecorativeAllCaps": false,
+    "allowLinearEasing": false,
+    "requireSeededRandom": true,
+    "requireFiveLayerStack": false
+  },
+  "typography": {
+    "primary_family": "Montserrat Black",
+    "fallback_family": "Inter Tight",
+    "mono_family": "JetBrains Mono",
+    "tabular_nums": true,
+    "caption_font_size_px": 58,
+    "banner_font_size_px": 68,
+    "outline_px": 8,
+    "outline_color": "#000000"
+  },
+  "subtitle_style": {
+    "ref_spec": "Ref-005-ViCity-Podcast-Style",
+    "words_per_block": [2, 4],
+    "host_color": "#38BDF8",
+    "guest_color": "#FFFFFF",
+    "banner_line_1": "ONE INDUSTRY SECRET",
+    "banner_line_1_color": "#FFFFFF",
+    "banner_line_2": "NOBODY TELLS ARTISTS",
+    "banner_line_2_color": "#EF4444",
+    "max_emojis": 3,
+    "allow_word_by_word_spam": false
+  },
+  "crops": {
+    "host_a_roll": "crop=378:672:770:0,scale=1080:1920:flags=lanczos",
+    "vicity_a_roll": "crop=378:672:170:0,scale=1080:1920:flags=lanczos",
+    "vicity_punch_115": "crop=328:584:194:24,scale=1080:1920:flags=lanczos"
+  },
+  "motion": {
+    "default_spring": {
+      "damping": 24,
+      "stiffness": 240,
+      "mass": 0.85
+    },
+    "default_bezier": [0.16, 1, 0.3, 1],
+    "micro_motion": "locked-studio-cut",
+    "punch_in_scale": 1.15,
+    "reframe_camera_mode": "locked",
+    "min_subject_hold_frames": 21
+  },
+  "safeZones": {
+    "top_px": 180,
+    "bottom_px": 440,
+    "left_px": 72,
+    "right_icons_x_px": 920,
+    "banner_y_px": 940,
+    "caption_y_default_px": 1260,
+    "caption_max_y_px": 1480,
+    "eye_line_ratio": 0.38
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "max_true_peak_dbtp": -1.0,
+    "cut_fade_ms": 4,
+    "music_duck_db": -8.0,
+    "duck_attack_s": 0.3,
+    "duck_release_s": 0.5,
+    "add_unnecessary_sfx": false
+  }
+}

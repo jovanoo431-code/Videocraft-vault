@@ -1,0 +1,181 @@
+{
+  "schema_version": "2.0.0",
+  "updated": "2026-11-27",
+  "notes": "Catalogo strutturato degli asset curati locali. Le voci con status='placeholder' mostrano i contratti attesi: sostituisci con i tuoi file reali mantenendo path e campi metrici prima del render finale.",
+  "sfx": [
+    {
+      "id": "sfx_whoosh_airy_01",
+      "path": "03_CURATED_ASSETS/sfx/whoosh_airy_soft_01.wav",
+      "role": "transition",
+      "duration_s": 0.42,
+      "peak_dbtp": -3.5,
+      "lufs_i": -19.2,
+      "mix_gain_db": -14.0,
+      "highpass_hz": 60,
+      "lowpass_hz": 12500,
+      "usage": "Transizione morbida tra A-roll e receipt/B-roll; centrare il picco a -2 frame dal cut visivo.",
+      "license": "royalty-free-commercial",
+      "source_origin": "curated-pack-template",
+      "status": "placeholder"
+    },
+    {
+      "id": "sfx_ui_click_01",
+      "path": "03_CURATED_ASSETS/sfx/ui_click_tactile_01.wav",
+      "role": "ui-micro",
+      "duration_s": 0.09,
+      "peak_dbtp": -4.0,
+      "lufs_i": -21.0,
+      "mix_gain_db": -16.0,
+      "highpass_hz": 120,
+      "lowpass_hz": 11000,
+      "usage": "Micro-conferma all'ingresso di callout numerici, receipt card e evidenziazione parole chiave.",
+      "license": "royalty-free-commercial",
+      "source_origin": "curated-pack-template",
+      "status": "placeholder"
+    },
+    {
+      "id": "sfx_riser_sub_08s",
+      "path": "03_CURATED_ASSETS/sfx/riser_sub_short_08s.wav",
+      "role": "riser",
+      "duration_s": 0.85,
+      "peak_dbtp": -3.0,
+      "lufs_i": -18.5,
+      "mix_gain_db": -15.0,
+      "highpass_hz": 40,
+      "lowpass_hz": 10000,
+      "usage": "Costruzione breve di tensione prima del payoff o del primo drop musicale.",
+      "license": "royalty-free-commercial",
+      "source_origin": "curated-pack-template",
+      "status": "placeholder"
+    },
+    {
+      "id": "sfx_hit_deep_01",
+      "path": "03_CURATED_ASSETS/sfx/hit_deep_soft_01.wav",
+      "role": "impact",
+      "duration_s": 1.15,
+      "peak_dbtp": -3.0,
+      "lufs_i": -17.0,
+      "mix_gain_db": -13.5,
+      "highpass_hz": 35,
+      "lowpass_hz": 9000,
+      "usage": "Impatto grave asciutto su stat callout chiave o transition button.",
+      "license": "royalty-free-commercial",
+      "source_origin": "curated-pack-template",
+      "status": "placeholder"
+    }
+  ],
+  "music": [
+    {
+      "id": "mus_minimal_tech_122",
+      "path": "03_CURATED_ASSETS/music/pulse_minimal_tech_122bpm.wav",
+      "mood": ["analytical", "editorial", "podcast-hook"],
+      "bpm": 122.0,
+      "beat_interval_s": 0.4918,
+      "phrase_bars": 8,
+      "drop_sec": 15.74,
+      "button_hit_s": 58.95,
+      "outro_strategy": "button_ending",
+      "pre_sting_gap_s": 0.25,
+      "ducking_db": -7.5,
+      "duck_attack_s": 0.3,
+      "duck_release_s": 0.5,
+      "license": "royalty-free-commercial",
+      "source_origin": "curated-pack-template",
+      "status": "placeholder"
+    },
+    {
+      "id": "mus_cinematic_ambient_96",
+      "path": "03_CURATED_ASSETS/music/cinematic_pulse_96bpm.wav",
+      "mood": ["documentary", "product-launch", "commentary"],
+      "bpm": 96.0,
+      "beat_interval_s": 0.625,
+      "phrase_bars": 4,
+      "drop_sec": 10.0,
+      "button_hit_s": 42.5,
+      "outro_strategy": "ring_out",
+      "ring_out_s": 2.0,
+      "ducking_db": -6.5,
+      "duck_attack_s": 0.3,
+      "duck_release_s": 0.5,
+      "license": "royalty-free-commercial",
+      "source_origin": "curated-pack-template",
+      "status": "placeholder"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "ovl_grain_35mm_fine",
+      "path": "03_CURATED_ASSETS/overlays/grain_35mm_fine_1080x1920.mp4",
+      "resolution": "1080x1920",
+      "blend_mode": "soft-light",
+      "recommended_opacity": 0.05,
+      "max_opacity": 0.08,
+      "loopable": true,
+      "license": "cc0",
+      "source_origin": "curated-pack-template",
+      "status": "placeholder"
+    },
+    {
+      "id": "ovl_paper_subtle_matte",
+      "path": "03_CURATED_ASSETS/overlays/paper_subtle_matte_1080x1920.png",
+      "resolution": "1080x1920",
+      "blend_mode": "multiply",
+      "recommended_opacity": 0.04,
+      "max_opacity": 0.07,
+      "loopable": false,
+      "license": "cc0",
+      "source_origin": "curated-pack-template",
+      "status": "placeholder"
+    }
+  ],
+  "luts": [
+    {
+      "id": "lut_clean_editorial",
+      "path": "03_CURATED_ASSETS/luts/clean_editorial_rec709_v1.cube",
+      "input_color_space": "Rec.709 / sRGB Gamma 2.4",
+      "intensity_min": 0.35,
+      "intensity_max": 0.60,
+      "bakes_exposure_or_wb": false,
+      "skin_tone_safe": true,
+      "license": "custom-owned",
+      "source_origin": "curated-pack-template",
+      "status": "placeholder"
+    },
+    {
+      "id": "lut_warm_documentary",
+      "path": "03_CURATED_ASSETS/luts/warm_documentary_rec709_v1.cube",
+      "input_color_space": "Rec.709 / sRGB Gamma 2.4",
+      "intensity_min": 0.40,
+      "intensity_max": 0.65,
+      "bakes_exposure_or_wb": false,
+      "skin_tone_safe": true,
+      "license": "custom-owned",
+      "source_origin": "curated-pack-template",
+      "status": "placeholder"
+    }
+  ],
+  "fonts": [
+    {
+      "id": "font_inter_tight",
+      "family": "Inter Tight",
+      "weights": [500, 600, 700, 800],
+      "path": "03_CURATED_ASSETS/fonts/InterTight-Variable.woff2",
+      "role": "ui-and-captions",
+      "tabular_nums": true,
+      "license": "OFL-1.1",
+      "source_origin": "google-fonts",
+      "status": "placeholder"
+    },
+    {
+      "id": "font_jetbrains_mono",
+      "family": "JetBrains Mono",
+      "weights": [500, 700],
+      "path": "03_CURATED_ASSETS/fonts/JetBrainsMono-Variable.woff2",
+      "role": "data-numbers-receipts",
+      "tabular_nums": true,
+      "license": "OFL-1.1",
+      "source_origin": "google-fonts",
+      "status": "placeholder"
+    }
+  ]
+}
