@@ -3,7 +3,10 @@ name: remotion-motion-craft
 description: Executes Phase 2B deterministic Remotion motion graphics, Remocn studio components, 5-layer compositing, markEmphasis captions, sparse overlay rendering, and surgical patch verification via check-env.mjs, lint-rules.mjs, and verify-frames.mjs.
 ---
 
-# Remotion Motion Craft (Fase 2B — Motion Graphics Deterministica & Remocn Craft)
+# Remotion Motion Craft *(Legacy v2.0 — Unificato in v4.0 in `engine/remotion/` + `clip-producer`)*
+
+> [!NOTE] Percorso snello v4.0
+> Tutte le clip condividono ora l'unico progetto `engine/remotion/` (`UniversalOverlay` pilotato da `style.json` + `--props`) orchestrato da `clip-producer`. Questa nota resta per riferimento agli script `check-env.mjs`, `lint-rules.mjs` e `verify-frames.mjs`.
 
 Sintetizza il rigoroso **stack a 5 livelli**, i **preset Remocn (`@remocn`)**, la **captioning energetica `markEmphasis`** (`remotion-captioneer`), l'architettura deterministica **CFR / BT.709 / `--sparse`** (`remotion-ffmpeg-skill`) e le patch chirurgiche (`ai-promo-video`).
 

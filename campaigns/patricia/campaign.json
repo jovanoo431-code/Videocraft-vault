@@ -1,0 +1,63 @@
+{
+  "schema_version": "4.0.0",
+  "campaign_id": "patricia",
+  "name": "Patricia (Work on Patricia) — Whop Clipping Campaign",
+  "platforms": ["tiktok", "reels", "shorts"],
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "color_space": "bt709"
+  },
+  "duration_s": {
+    "min": 25,
+    "max": 60
+  },
+  "hook_max_sec": 2.0,
+  "hook_banner_required": true,
+  "hook_banner_max_end_s": 3.2,
+  "required_tags": [],
+  "require_any_tag": false,
+  "required_caption_phrase": "Patricia is an AI coworker for agencies that work inside Slack and Microsoft Teams",
+  "required_hashtags_min": 3,
+  "required_hashtags_max": 4,
+  "caption_variants": 3,
+  "content_rules": {
+    "preserve_meaning": true,
+    "min_speaker_visibility_pct": 70,
+    "max_fullscreen_broll_s": 4.0,
+    "allow_music": true,
+    "music_max_relative_db": -16,
+    "allow_interstitials": true
+  },
+  "content_restrictions": [
+    "no_cta_links",
+    "no_fake_engagement_bait",
+    "no_misquoting",
+    "no_spam_bot_views",
+    "english_only"
+  ],
+  "brand_requirement": {
+    "required": true,
+    "mode": "both",
+    "logo_asset_id": "ovl_patricia_logo",
+    "outro_asset_id": "ovl_patricia_outro",
+    "outro_duration_s": 2.0,
+    "outro_bg_color": "#07202B",
+    "watermark_position": "top-left",
+    "watermark_opacity": 0.9,
+    "watermark_max_width_px": 175,
+    "safe_top_y_px": 185
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "lufs_tolerance": 1.0,
+    "max_true_peak_dbtp": -1.0,
+    "lra_min": 1.5,
+    "lra_max": 8.0,
+    "cut_fade_ms": 5,
+    "music_duck_db": -10.0,
+    "duck_attack_s": 0.25,
+    "duck_release_s": 0.45
+  }
+}

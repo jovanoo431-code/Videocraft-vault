@@ -1,0 +1,992 @@
+{
+  "schema_version": "4.0.0",
+  "clip_id": "patricia_doctors_make_own_drugs",
+  "campaign_id": "patricia",
+  "source_video": "05_PROJECTS/patricia/2026-12-02_doctors-make-own-drugs/conformed.mp4",
+  "fps": 30,
+  "speaker_default": "chris",
+  "segments": [
+    {
+      "id": "seg_01",
+      "start_s": 17.967,
+      "end_s": 20.8,
+      "camera": "chris_aroll"
+    },
+    {
+      "id": "seg_02",
+      "start_s": 21.767,
+      "end_s": 25.6,
+      "camera": "chris_punch"
+    },
+    {
+      "id": "seg_03",
+      "start_s": 25.6,
+      "end_s": 28.667,
+      "camera": "chris_aroll"
+    },
+    {
+      "id": "seg_04",
+      "start_s": 28.967,
+      "end_s": 33.4,
+      "camera": "chris_punch"
+    },
+    {
+      "id": "seg_05",
+      "start_s": 33.88,
+      "end_s": 38.52,
+      "camera": "wide_split_50_50"
+    },
+    {
+      "id": "seg_06",
+      "start_s": 38.52,
+      "end_s": 42.1,
+      "camera": "chris_aroll"
+    },
+    {
+      "id": "seg_07",
+      "start_s": 42.1,
+      "end_s": 45.2,
+      "camera": "chris_punch"
+    },
+    {
+      "id": "seg_08",
+      "start_s": 45.2,
+      "end_s": 48.367,
+      "camera": "chris_aroll"
+    },
+    {
+      "id": "seg_09",
+      "start_s": 48.367,
+      "end_s": 52.6,
+      "camera": "chris_punch"
+    }
+  ],
+  "banner": {
+    "enabled": true,
+    "mode": "headline-box",
+    "line1": "Should doctors make",
+    "line2": "their own drugs?",
+    "start_s": 0.0,
+    "end_s": 2.8
+  },
+  "lower_thirds": [
+    {
+      "start_s": 0.45,
+      "end_s": 3.45,
+      "name": "Chris Out",
+      "role": "Agency Coach",
+      "position": "mid-left"
+    }
+  ],
+  "interstitials": [
+    {
+      "type": "editorial-pip",
+      "start_s": 10.767,
+      "end_s": 14.167,
+      "bg_color": "#F4F6F8",
+      "eyebrow": "THE AGENCY DILEMMA",
+      "headline": "Build vs. Prescribe",
+      "pip_scale": 1.0,
+      "pip_object_position": "50% 38%",
+      "items": [
+        {
+          "label": "Develop your own drug",
+          "trigger_s": 10.917
+        },
+        {
+          "label": "Test patients for best fit",
+          "trigger_s": 12.167
+        }
+      ]
+    },
+    {
+      "type": "color-block",
+      "start_s": 23.42,
+      "end_s": 25.5,
+      "bg_color": "#07202B",
+      "icon": "alert",
+      "eyebrow": "THE REALITY CHECK",
+      "lines": [
+        "Too many agencies",
+        "are now playing pharma"
+      ],
+      "line_triggers_s": [
+        23.42,
+        24.42
+      ],
+      "word_timings": [
+        {
+          "word": "too",
+          "start_s": 23.42,
+          "end_s": 23.86
+        },
+        {
+          "word": "many",
+          "start_s": 23.86,
+          "end_s": 24.06
+        },
+        {
+          "word": "agencies",
+          "start_s": 24.06,
+          "end_s": 24.42
+        },
+        {
+          "word": "are",
+          "start_s": 24.42,
+          "end_s": 24.64
+        },
+        {
+          "word": "now",
+          "start_s": 24.64,
+          "end_s": 24.78
+        },
+        {
+          "word": "playing",
+          "start_s": 24.78,
+          "end_s": 25.04
+        },
+        {
+          "word": "pharma",
+          "start_s": 25.04,
+          "end_s": 25.5
+        }
+      ],
+      "accent_word": "pharma",
+      "subline": "Big rewards, rare breakthroughs."
+    }
+  ],
+  "captions": [
+    {
+      "id": 1,
+      "start_s": 0.0,
+      "end_s": 1.573,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "Let's say we compare"
+      ],
+      "emphasis_word": "compare",
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "Let's",
+          "start_s": 0.0,
+          "end_s": 0.396,
+          "emph": 1.5
+        },
+        {
+          "word": "say",
+          "start_s": 0.396,
+          "end_s": 0.791,
+          "emph": 1.5
+        },
+        {
+          "word": "we",
+          "start_s": 0.791,
+          "end_s": 1.187,
+          "emph": 1.5
+        },
+        {
+          "word": "compare",
+          "start_s": 1.187,
+          "end_s": 1.573,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "start_s": 1.593,
+      "end_s": 2.813,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "agencies to doctors."
+      ],
+      "emphasis_word": "doctors.",
+      "emphasis_accent": true,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "agencies",
+          "start_s": 1.593,
+          "end_s": 2.033,
+          "emph": 1.83
+        },
+        {
+          "word": "to",
+          "start_s": 2.033,
+          "end_s": 2.313,
+          "emph": 0.82
+        },
+        {
+          "word": "doctors.",
+          "start_s": 2.313,
+          "end_s": 2.613,
+          "emph": 0.99
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "start_s": 2.927,
+      "end_s": 4.707,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "Should doctors",
+        "now develop"
+      ],
+      "emphasis_word": "doctors",
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "Should",
+          "start_s": 3.167,
+          "end_s": 3.667,
+          "emph": 2.08
+        },
+        {
+          "word": "doctors",
+          "start_s": 3.667,
+          "end_s": 4.327,
+          "emph": 2.75
+        },
+        {
+          "word": "now",
+          "start_s": 4.327,
+          "end_s": 4.707,
+          "emph": 1.58
+        },
+        {
+          "word": "develop",
+          "start_s": 4.707,
+          "end_s": 4.887,
+          "emph": 1.24
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "start_s": 4.727,
+      "end_s": 6.667,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "their own drugs",
+        "because"
+      ],
+      "emphasis_word": "drugs",
+      "emphasis_accent": true,
+      "emphasis_secondary": true,
+      "words": [
+        {
+          "word": "their",
+          "start_s": 4.707,
+          "end_s": 4.887,
+          "emph": 1.24
+        },
+        {
+          "word": "own",
+          "start_s": 4.887,
+          "end_s": 5.047,
+          "emph": 1.55
+        },
+        {
+          "word": "drugs",
+          "start_s": 5.047,
+          "end_s": 5.387,
+          "emph": 1.28
+        },
+        {
+          "word": "because",
+          "start_s": 5.387,
+          "end_s": 6.707,
+          "emph": 5.5
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "start_s": 6.707,
+      "end_s": 8.367,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "Claude gives them"
+      ],
+      "emphasis_word": "Claude",
+      "emphasis_accent": true,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "Claude",
+          "start_s": 6.707,
+          "end_s": 7.26,
+          "emph": 1.5
+        },
+        {
+          "word": "gives",
+          "start_s": 7.26,
+          "end_s": 7.814,
+          "emph": 1.5
+        },
+        {
+          "word": "them",
+          "start_s": 7.814,
+          "end_s": 8.367,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "start_s": 8.387,
+      "end_s": 9.717,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "that opportunity,"
+      ],
+      "emphasis_word": null,
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "that",
+          "start_s": 8.367,
+          "end_s": 8.787,
+          "emph": 1.75
+        },
+        {
+          "word": "opportunity,",
+          "start_s": 8.787,
+          "end_s": 9.367,
+          "emph": 2.42
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "start_s": 9.747,
+      "end_s": 11.747,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "or should they test",
+        "with a lot of"
+      ],
+      "emphasis_word": "test",
+      "emphasis_accent": true,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "or",
+          "start_s": 9.747,
+          "end_s": 9.997,
+          "emph": 1.5
+        },
+        {
+          "word": "should",
+          "start_s": 9.997,
+          "end_s": 10.247,
+          "emph": 1.5
+        },
+        {
+          "word": "they",
+          "start_s": 10.247,
+          "end_s": 10.497,
+          "emph": 1.5
+        },
+        {
+          "word": "test",
+          "start_s": 10.497,
+          "end_s": 10.747,
+          "emph": 1.5
+        },
+        {
+          "word": "with",
+          "start_s": 10.747,
+          "end_s": 10.997,
+          "emph": 1.5
+        },
+        {
+          "word": "a",
+          "start_s": 10.997,
+          "end_s": 11.247,
+          "emph": 1.5
+        },
+        {
+          "word": "lot",
+          "start_s": 11.247,
+          "end_s": 11.497,
+          "emph": 1.5
+        },
+        {
+          "word": "of",
+          "start_s": 11.497,
+          "end_s": 11.747,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "start_s": 11.767,
+      "end_s": 12.847,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "different patients"
+      ],
+      "emphasis_word": "patients",
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "different",
+          "start_s": 11.767,
+          "end_s": 12.307,
+          "emph": 1.5
+        },
+        {
+          "word": "patients",
+          "start_s": 12.307,
+          "end_s": 12.847,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "start_s": 12.867,
+      "end_s": 14.147,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "which type of drugs"
+      ],
+      "emphasis_word": "drugs",
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "which",
+          "start_s": 12.867,
+          "end_s": 13.187,
+          "emph": 1.5
+        },
+        {
+          "word": "type",
+          "start_s": 13.187,
+          "end_s": 13.507,
+          "emph": 1.5
+        },
+        {
+          "word": "of",
+          "start_s": 13.507,
+          "end_s": 13.827,
+          "emph": 1.5
+        },
+        {
+          "word": "drugs",
+          "start_s": 13.827,
+          "end_s": 14.147,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "start_s": 14.18,
+      "end_s": 15.74,
+      "speaker": "both",
+      "mode": "pill-box",
+      "placement": "split-seam",
+      "lines": [
+        "have different",
+        "impacts,"
+      ],
+      "emphasis_word": "impacts,",
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "have",
+          "start_s": 14.18,
+          "end_s": 14.7,
+          "emph": 1.5
+        },
+        {
+          "word": "different",
+          "start_s": 14.7,
+          "end_s": 15.22,
+          "emph": 1.5
+        },
+        {
+          "word": "impacts,",
+          "start_s": 15.22,
+          "end_s": 15.74,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "start_s": 15.76,
+      "end_s": 17.46,
+      "speaker": "both",
+      "mode": "pill-box",
+      "placement": "split-seam",
+      "lines": [
+        "different use cases,",
+        "so they"
+      ],
+      "emphasis_word": null,
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "different",
+          "start_s": 15.76,
+          "end_s": 16.1,
+          "emph": 1.5
+        },
+        {
+          "word": "use",
+          "start_s": 16.1,
+          "end_s": 16.44,
+          "emph": 1.5
+        },
+        {
+          "word": "cases,",
+          "start_s": 16.44,
+          "end_s": 16.78,
+          "emph": 1.5
+        },
+        {
+          "word": "so",
+          "start_s": 16.78,
+          "end_s": 17.12,
+          "emph": 1.5
+        },
+        {
+          "word": "they",
+          "start_s": 17.12,
+          "end_s": 17.46,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "start_s": 17.48,
+      "end_s": 18.8,
+      "speaker": "both",
+      "mode": "pill-box",
+      "placement": "split-seam",
+      "lines": [
+        "could prescribe"
+      ],
+      "emphasis_word": "prescribe",
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "could",
+          "start_s": 17.48,
+          "end_s": 18.14,
+          "emph": 1.5
+        },
+        {
+          "word": "prescribe",
+          "start_s": 18.14,
+          "end_s": 18.8,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "start_s": 18.82,
+      "end_s": 20.62,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "the best drugs",
+        "and help them"
+      ],
+      "emphasis_word": "best",
+      "emphasis_accent": true,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "the",
+          "start_s": 18.82,
+          "end_s": 19.12,
+          "emph": 1.5
+        },
+        {
+          "word": "best",
+          "start_s": 19.12,
+          "end_s": 19.42,
+          "emph": 1.5
+        },
+        {
+          "word": "drugs",
+          "start_s": 19.42,
+          "end_s": 19.72,
+          "emph": 1.5
+        },
+        {
+          "word": "and",
+          "start_s": 19.72,
+          "end_s": 20.02,
+          "emph": 1.5
+        },
+        {
+          "word": "help",
+          "start_s": 20.02,
+          "end_s": 20.32,
+          "emph": 1.5
+        },
+        {
+          "word": "them",
+          "start_s": 20.32,
+          "end_s": 20.62,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "start_s": 20.64,
+      "end_s": 22.38,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "with the right",
+        "implementation."
+      ],
+      "emphasis_word": "implementation.",
+      "emphasis_accent": true,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "with",
+          "start_s": 20.64,
+          "end_s": 21.075,
+          "emph": 1.5
+        },
+        {
+          "word": "the",
+          "start_s": 21.075,
+          "end_s": 21.51,
+          "emph": 1.5
+        },
+        {
+          "word": "right",
+          "start_s": 21.51,
+          "end_s": 21.945,
+          "emph": 1.5
+        },
+        {
+          "word": "implementation.",
+          "start_s": 21.945,
+          "end_s": 22.38,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "start_s": 22.4,
+      "end_s": 23.4,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "And I think"
+      ],
+      "emphasis_word": null,
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "And",
+          "start_s": 22.98,
+          "end_s": 23.14,
+          "emph": 1.55
+        },
+        {
+          "word": "I",
+          "start_s": 23.14,
+          "end_s": 23.42,
+          "emph": 1.08
+        },
+        {
+          "word": "think",
+          "start_s": 23.42,
+          "end_s": 23.86,
+          "emph": 1.83
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "start_s": 25.5,
+      "end_s": 27.64,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "because that's where",
+        "you can"
+      ],
+      "emphasis_word": null,
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "because",
+          "start_s": 25.5,
+          "end_s": 26.6,
+          "emph": 4.58
+        },
+        {
+          "word": "that's",
+          "start_s": 26.6,
+          "end_s": 27.44,
+          "emph": 3.5
+        },
+        {
+          "word": "where",
+          "start_s": 27.44,
+          "end_s": 27.54,
+          "emph": 1.51
+        },
+        {
+          "word": "you",
+          "start_s": 27.54,
+          "end_s": 27.64,
+          "emph": 1.01
+        },
+        {
+          "word": "can",
+          "start_s": 27.64,
+          "end_s": 27.76,
+          "emph": 0.62
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "start_s": 27.66,
+      "end_s": 28.667,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "make a lot of money,"
+      ],
+      "emphasis_word": "money,",
+      "emphasis_accent": true,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "make",
+          "start_s": 27.66,
+          "end_s": 27.861,
+          "emph": 1.5
+        },
+        {
+          "word": "a",
+          "start_s": 27.861,
+          "end_s": 28.063,
+          "emph": 1.5
+        },
+        {
+          "word": "lot",
+          "start_s": 28.063,
+          "end_s": 28.264,
+          "emph": 1.5
+        },
+        {
+          "word": "of",
+          "start_s": 28.264,
+          "end_s": 28.466,
+          "emph": 1.5
+        },
+        {
+          "word": "money,",
+          "start_s": 28.466,
+          "end_s": 28.667,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "start_s": 28.72,
+      "end_s": 30.4,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "but not a lot",
+        "of them"
+      ],
+      "emphasis_word": "not",
+      "emphasis_accent": false,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "but",
+          "start_s": 28.72,
+          "end_s": 29.0,
+          "emph": 1.5
+        },
+        {
+          "word": "not",
+          "start_s": 29.0,
+          "end_s": 29.28,
+          "emph": 1.5
+        },
+        {
+          "word": "a",
+          "start_s": 29.28,
+          "end_s": 29.56,
+          "emph": 1.5
+        },
+        {
+          "word": "lot",
+          "start_s": 29.56,
+          "end_s": 29.84,
+          "emph": 1.5
+        },
+        {
+          "word": "of",
+          "start_s": 29.84,
+          "end_s": 30.12,
+          "emph": 1.5
+        },
+        {
+          "word": "them",
+          "start_s": 30.12,
+          "end_s": 30.4,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "start_s": 30.42,
+      "end_s": 31.7,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "really break through"
+      ],
+      "emphasis_word": "through",
+      "emphasis_accent": true,
+      "emphasis_secondary": false,
+      "words": [
+        {
+          "word": "really",
+          "start_s": 30.84,
+          "end_s": 31.18,
+          "emph": 1.32
+        },
+        {
+          "word": "break",
+          "start_s": 31.18,
+          "end_s": 31.48,
+          "emph": 1.14
+        },
+        {
+          "word": "through",
+          "start_s": 31.48,
+          "end_s": 31.98,
+          "emph": 2.08
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "start_s": 31.72,
+      "end_s": 32.88,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "and make all",
+        "that money."
+      ],
+      "emphasis_word": "money.",
+      "emphasis_accent": true,
+      "emphasis_secondary": true,
+      "words": [
+        {
+          "word": "and",
+          "start_s": 31.72,
+          "end_s": 31.952,
+          "emph": 1.5
+        },
+        {
+          "word": "make",
+          "start_s": 31.952,
+          "end_s": 32.184,
+          "emph": 1.5
+        },
+        {
+          "word": "all",
+          "start_s": 32.184,
+          "end_s": 32.416,
+          "emph": 1.5
+        },
+        {
+          "word": "that",
+          "start_s": 32.416,
+          "end_s": 32.648,
+          "emph": 1.5
+        },
+        {
+          "word": "money.",
+          "start_s": 32.648,
+          "end_s": 32.88,
+          "emph": 1.5
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "mode": "both",
+    "outro_duration_s": 2.0
+  },
+  "music": {
+    "enabled": false,
+    "path": null
+  },
+  "hook_variants": {
+    "b": {
+      "banner": {
+        "line1": "Agencies vs Doctors:",
+        "line2": "Stop playing pharma?"
+      }
+    }
+  }
+}

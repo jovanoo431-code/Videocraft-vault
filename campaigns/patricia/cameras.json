@@ -1,0 +1,63 @@
+{
+  "schema_version": "4.0.0",
+  "source_resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "layout_type": "switched-1shot-editorial",
+  "eye_line_target": 0.38,
+  "presets": {
+    "chris_aroll": {
+      "speaker": "chris",
+      "scale": 1.0,
+      "crop": "crop=608:1080:752:0,scale=1080:1920:flags=lanczos,setsar=1",
+      "eye_line": 0.29
+    },
+    "chris_punch": {
+      "speaker": "chris",
+      "scale": 1.125,
+      "crop": "crop=542:964:785:20,scale=1080:1920:flags=lanczos,setsar=1",
+      "eye_line": 0.30
+    },
+    "ricardo_aroll": {
+      "speaker": "ricardo",
+      "scale": 1.0,
+      "crop": "crop=608:1080:436:0,scale=1080:1920:flags=lanczos,setsar=1",
+      "eye_line": 0.35
+    },
+    "ricardo_punch": {
+      "speaker": "ricardo",
+      "scale": 1.125,
+      "crop": "crop=542:964:469:40,scale=1080:1920:flags=lanczos,setsar=1",
+      "eye_line": 0.36
+    },
+    "split_50_50": {
+      "mode": "split_50_50",
+      "speaker": "both",
+      "scale": 1.0,
+      "top_crop": "crop=1216:1080:448:0,scale=1080:960:flags=lanczos,setsar=1",
+      "bottom_crop": "crop=1216:1080:132:0,scale=1080:960:flags=lanczos,setsar=1",
+      "eye_line": 0.35
+    },
+    "wide_left_aroll": {
+      "speaker": "ricardo",
+      "scale": 1.0,
+      "crop": "crop=608:1080:156:0,scale=1080:1920:flags=lanczos,setsar=1",
+      "eye_line": 0.25
+    },
+    "wide_right_aroll": {
+      "speaker": "chris",
+      "scale": 1.0,
+      "crop": "crop=608:1080:1096:0,scale=1080:1920:flags=lanczos,setsar=1",
+      "eye_line": 0.24
+    },
+    "wide_split_50_50": {
+      "mode": "split_50_50",
+      "speaker": "both",
+      "scale": 1.0,
+      "top_crop": "crop=1080:960:0:0,scale=1080:960:flags=lanczos,setsar=1",
+      "bottom_crop": "crop=1080:960:840:0,scale=1080:960:flags=lanczos,setsar=1",
+      "eye_line": 0.26
+    }
+  }
+}

@@ -3,7 +3,10 @@ name: reference-deconstructor
 description: Reverse-engineers benchmark vertical or promo videos into structured, Dataview-ready Obsidian Markdown sheets inside 02_REFERENCE_DECONSTRUCTIONS/ by combining deterministic FFmpeg/scene metrics with visual contact-sheet critique.
 ---
 
-# Reference Deconstructor (Fase 0 — Reverse-Engineering Visivo & Ritmico)
+# Reference Deconstructor *(Legacy v2.0 — Sostituito in v4.0 da `campaign-onboarder`)*
+
+> [!NOTE] Percorso snello v4.0
+> Per creare rapidamente nuove campagne plug-and-play in `campaigns/<id>/`, usa `.agents/skills/campaign-onboarder/SKILL.md` (`python engine/onboard_campaign.py`). Questa skill resta solo come archivio consultivo Obsidian.
 
 Trasforma qualsiasi video di riferimento ad alte prestazioni (MP4/MOV) in conoscenza azionabile per Obsidian e per `video-director`, estraendo parametri misurabili invece di aggettivi vaghi.
 

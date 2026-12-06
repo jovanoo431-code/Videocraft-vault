@@ -3,7 +3,10 @@ name: video-director
 description: Leads Phase 1 editorial planning in VideoCraft-Vault by turning raw transcripts and media probes into validated brief.md, style-tokens.json, and contiguous edit-plan.md blueprints, and gating human approval before any rendering starts.
 ---
 
-# Video Director (Fase 1 — Planning & Architecture Gate)
+# Video Director *(Legacy v2.0 — Unificato in v4.0 in `clip-producer`)*
+
+> [!NOTE] Percorso snello v4.0
+> Per la produzione quotidiana a token ridotti (`engine/CHEATSHEET.md` + `campaigns/<id>/*.json` + `words.tsv` -> `clip.json`), usa `.agents/skills/clip-producer/SKILL.md`. Questa skill resta solo per retrocompatibilità NLE/template v2.0.
 
 > [!IMPORTANT] Ruolo Rigido: Solo Progettazione
 > `video-director` non renderizza clip finali e non esegue taglio video definitivo. Progetta l'intero arco narrativo, seleziona i meccanismi dal Vault, verifica il piano con `scripts/lint_edit.mjs` e **si ferma in attesa di approvazione esplicita dell'utente** prima di passare la mano ai Builder (`talking-head-cutter`, `remotion-motion-craft`, `nle-pro-bridge`).

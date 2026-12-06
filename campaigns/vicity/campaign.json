@@ -1,0 +1,38 @@
+{
+  "schema_version": "4.0.0",
+  "campaign_id": "vicity",
+  "name": "Vi City Podcast — Whop Clipping Campaign",
+  "platforms": ["tiktok", "reels", "shorts"],
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "color_space": "bt709"
+  },
+  "duration_s": {
+    "min": 25,
+    "max": 58
+  },
+  "hook_max_sec": 2.0,
+  "required_tags": ["@vicityclips", "@iamvicity"],
+  "require_any_tag": true,
+  "caption_variants": 3,
+  "content_rules": {
+    "preserve_meaning": true,
+    "min_speaker_visibility_pct": 80,
+    "max_fullscreen_broll_s": 2.5,
+    "allow_music": true,
+    "music_max_relative_db": -20
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "lufs_tolerance": 1.0,
+    "max_true_peak_dbtp": -1.0,
+    "lra_min": 3.5,
+    "lra_max": 9.0,
+    "cut_fade_ms": 5,
+    "music_duck_db": -8.0,
+    "duck_attack_s": 0.3,
+    "duck_release_s": 0.5
+  }
+}

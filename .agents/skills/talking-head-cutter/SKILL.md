@@ -3,7 +3,10 @@ name: talking-head-cutter
 description: Executes approved Phase 2A talking-head, podcast, and vertical reframe edits with deterministic CFR/BT.709 conform, VAD/DeepFilterNet silence trimming preserving human breaths, 4-15ms anti-click fades, eye-line punch-in jump-cut masking, and -14 LUFS loudness normalization.
 ---
 
-# Talking-Head Cutter (Fase 2A — Taglio Parlato, Reframe & Audio Chain)
+# Talking-Head Cutter *(Legacy v2.0 — Unificato in v4.0 in `clip-producer` & `engine/render_clip.py`)*
+
+> [!NOTE] Percorso snello v4.0
+> Tagli FFmpeg, valley snap, punch `110–114%` e mastering audio `-14 LUFS` sono ora eseguiti dal motore unico `engine/render_clip.py` guidato da `clip-producer`.
 
 Implementa fedelmente un `edit-plan.md` approvato su clip talking-head o multi-speaker via FFmpeg CLI, `ffmpeg-skill` MCP o `kinocut` MCP, integrando i guardrail di `video-editing-skill`, `video-short`, `mortemtrimmer`, `speakframe` e `auto-vertical-reframe`.
 

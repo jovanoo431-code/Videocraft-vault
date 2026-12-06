@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VideoCraft Campaign Schema",
+  "type": "object",
+  "required": ["schema_version", "campaign_id", "name", "platforms", "format", "duration_s", "hook_max_sec", "required_tags", "audio"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "campaign_id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "platforms": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "format": {
+      "type": "object",
+      "required": ["width", "height", "fps", "color_space"],
+      "properties": {
+        "width": { "type": "integer", "const": 1080 },
+        "height": { "type": "integer", "const": 1920 },
+        "fps": { "type": "number", "minimum": 24, "maximum": 60 },
+        "color_space": { "type": "string", "enum": ["bt709"] }
+      }
+    },
+    "duration_s": {
+      "type": "object",
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "number", "minimum": 1 },
+        "max": { "type": "number", "maximum": 180 }
+      }
+    },
+    "hook_max_sec": { "type": "number", "minimum": 0.5, "maximum": 5.0 },
+    "hook_banner_required": { "type": "boolean" },
+    "hook_banner_max_end_s": { "type": "number", "minimum": 0.5, "maximum": 6.0 },
+    "required_tags": { "type": "array", "items": { "type": "string" } },
+    "require_any_tag": { "type": "boolean" },
+    "required_caption_phrase": { "type": "string" },
+    "required_hashtags_min": { "type": "integer", "minimum": 0, "maximum": 30 },
+    "required_hashtags_max": { "type": "integer", "minimum": 0, "maximum": 30 },
+    "caption_variants": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "content_rules": { "type": "object" },
+    "content_restrictions": { "type": "array", "items": { "type": "string" } },
+    "brand_requirement": {
+      "type": "object",
+      "properties": {
+        "required": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["watermark", "outro", "both", "none"] },
+        "logo_asset_id": { "type": "string" },
+        "outro_asset_id": { "type": "string" },
+        "outro_duration_s": { "type": "number", "minimum": 0.5, "maximum": 5.0 },
+        "outro_bg_color": { "type": "string" },
+        "watermark_position": { "type": "string", "enum": ["top-left", "top-right", "bottom-left"] },
+        "watermark_opacity": { "type": "number", "minimum": 0.05, "maximum": 1.0 },
+        "watermark_max_width_px": { "type": "integer", "minimum": 40, "maximum": 400 },
+        "safe_top_y_px": { "type": "number", "minimum": 0, "maximum": 600 }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "required": ["target_lufs", "max_true_peak_dbtp"],
+      "properties": {
+        "target_lufs": { "type": "number", "minimum": -16.5, "maximum": -12.5 },
+        "lufs_tolerance": { "type": "number", "minimum": 0.2, "maximum": 2.0 },
+        "max_true_peak_dbtp": { "type": "number", "maximum": -1.0 },
+        "lra_min": { "type": "number" },
+        "lra_max": { "type": "number" },
+        "cut_fade_ms": { "type": "number", "minimum": 4 },
+        "music_duck_db": { "type": "number", "maximum": 0 }
+      }
+    }
+  }
+}

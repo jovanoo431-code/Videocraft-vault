@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VideoCraft Style Schema",
+  "type": "object",
+  "required": ["schema_version", "style_id", "colors", "craft_guards", "typography", "banner_mode", "caption_mode", "pacing", "safe_zone"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "style_id": { "type": "string", "minLength": 1 },
+    "reference_source": { "type": "string" },
+    "colors": {
+      "type": "object",
+      "required": ["background", "surface", "accent", "speakers", "stroke"],
+      "properties": {
+        "background": { "type": "string" },
+        "surface": { "type": "string" },
+        "accent": { "type": "string" },
+        "accent_secondary": { "type": "string" },
+        "accents": { "type": "array", "items": { "type": "string" }, "maxItems": 2 },
+        "speakers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "stroke": { "type": "string" },
+        "text_muted": { "type": "string" },
+        "pill_bg": { "type": "string" },
+        "pill_text": { "type": "string" },
+        "interstitial_bg": { "type": "string" },
+        "brand_navy": { "type": "string" },
+        "brand_lime": { "type": "string" }
+      }
+    },
+    "craft_guards": {
+      "type": "object",
+      "required": ["max_accent_colors", "allow_glow_halo", "allow_gradient_text", "allow_linear_easing"],
+      "properties": {
+        "max_accent_colors": { "type": "integer", "maximum": 2 },
+        "allow_glow_halo": { "type": "boolean", "const": false },
+        "allow_gradient_text": { "type": "boolean", "const": false },
+        "allow_linear_easing": { "type": "boolean", "const": false }
+      }
+    },
+    "typography": { "type": "object" },
+    "banner_mode": { "type": "string", "enum": ["bicolor-2line", "pill-tag", "headline-box", "none"] },
+    "caption_mode": { "type": "string", "enum": ["clean-block", "active-word", "editorial-minimal", "dim-highlight", "pill-box"] },
+    "caption_backing": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "color": { "type": "string" },
+        "border_radius_px": { "type": "number" },
+        "padding_x_px": { "type": "number" },
+        "padding_y_px": { "type": "number" }
+      }
+    },
+    "card_style": { "type": "string" },
+    "pacing": {
+      "type": "object",
+      "required": ["max_static_shot_sec"],
+      "properties": {
+        "max_static_shot_sec": { "type": "number", "minimum": 1.0, "maximum": 9.5 },
+        "hard_max_static_shot_sec": { "type": "number", "minimum": 1.0, "maximum": 12.0 },
+        "first_camera_change_max_sec": { "type": "number", "minimum": 0.5, "maximum": 10.0 },
+        "punch_scale_range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "preserve_natural_pause_every_n": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "post_fx": {
+      "type": "object",
+      "properties": {
+        "eq": { "type": "string" },
+        "unsharp": { "type": ["string", "null"] },
+        "grain_noise": { "type": ["string", "null"] },
+        "vignette": { "type": "boolean" }
+      }
+    },
+    "safe_zone": {
+      "type": "object",
+      "required": ["symmetric_x_padding_px", "caption_y_px", "caption_max_y_px"],
+      "properties": {
+        "top_px": { "type": "number", "minimum": 180 },
+        "symmetric_x_padding_px": { "type": "number", "minimum": 160 },
+        "caption_y_px": { "type": "number", "maximum": 1480 },
+        "caption_max_y_px": { "type": "number", "maximum": 1480 }
+      }
+    }
+  }
+}

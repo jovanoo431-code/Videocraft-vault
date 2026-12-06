@@ -3,20 +3,33 @@ _upstream/
 
 # Dependencies & virtual environments
 node_modules/
+engine/remotion/node_modules/
+engine/remotion/.remotion/
+05_PROJECTS/*/remotion/node_modules/
 .venv/
 __pycache__/
 *.pyc
 
-# Render outputs, scratch & heavy media files
+# Render outputs, scratch, debug visuals & heavy media files
 out/
 tmp/
+**/out/qc/
+**/out/qc_*/
+**/out/frames*/
 *.mp4
 *.mov
 *.mkv
 *.wav
 *.mp3
+*.m4a
+*.log
+*.jpg
+*.png
+!03_CURATED_ASSETS/overlays/**/*.png
+!03_CURATED_ASSETS/overlays/**/*.jpg
 
-# Obsidian local workspace state
+# Obsidian local plugins & workspace state
+.obsidian/plugins/
 .obsidian/workspace*.json
 
 # OS metadata

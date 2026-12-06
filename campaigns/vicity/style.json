@@ -1,0 +1,60 @@
+{
+  "schema_version": "4.0.0",
+  "style_id": "vicity-podcast-ref005",
+  "reference_source": "02_REFERENCE_DECONSTRUCTIONS/Ref-005-ViCity-Podcast-Style.md",
+  "colors": {
+    "background": "#0B0D10",
+    "surface": "#141820",
+    "accent": "#EF4444",
+    "speakers": {
+      "host": "#38BDF8",
+      "guest": "#FFFFFF"
+    },
+    "stroke": "#000000",
+    "text_muted": "#CBD5E1"
+  },
+  "craft_guards": {
+    "max_accent_colors": 1,
+    "allow_glow_halo": false,
+    "allow_gradient_text": false,
+    "allow_linear_easing": false
+  },
+  "typography": {
+    "font_family": "\"Arial Black\", \"Impact\", \"Inter\", sans-serif",
+    "card_font_family": "\"Arial\", \"Inter\", sans-serif",
+    "mono_font_family": "\"Consolas\", \"JetBrains Mono\", monospace",
+    "caption_font_size_px": 44,
+    "banner_font_size_px": 48,
+    "stroke_width_px": 10,
+    "emphasis_font_boost": 1.15,
+    "uppercase_captions": true
+  },
+  "banner_mode": "bicolor-2line",
+  "caption_mode": "clean-block",
+  "card_style": "top-wall-dark",
+  "pacing": {
+    "max_static_shot_sec": 6.5,
+    "punch_scale_range": [1.10, 1.14],
+    "preserve_natural_pause_every_n": 3
+  },
+  "safe_zone": {
+    "top_px": 180,
+    "bottom_px": 440,
+    "symmetric_x_padding_px": 164,
+    "right_rail_x_px": 920,
+    "banner_y_px": 285,
+    "caption_y_px": 1220,
+    "caption_y_multiline_px": 1190,
+    "caption_max_y_px": 1480
+  },
+  "post_fx": {
+    "unsharp": "3:3:0.35",
+    "grain_noise": "alls=2:allf=t+u",
+    "vignette": false
+  },
+  "audio_defaults": {
+    "sfx_gain_db": -18.0,
+    "music_enabled": false,
+    "music_path": null
+  }
+}

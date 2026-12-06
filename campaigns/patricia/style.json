@@ -1,0 +1,85 @@
+{
+  "schema_version": "4.0.0",
+  "style_id": "patricia-agency-editorial",
+  "reference_source": "tmp/The End of Forgotten Work_1080p.mp4",
+  "colors": {
+    "background": "#07202B",
+    "surface": "#0B2C3B",
+    "surface_light": "#F4F6F8",
+    "interstitial_bg": "#07202B",
+    "accent": "#D9F95F",
+    "accent_secondary": "#FF5A1F",
+    "accents": ["#D9F95F", "#FF5A1F"],
+    "speakers": {
+      "ricardo": "#FFFFFF",
+      "chris": "#F8FAFC",
+      "host": "#F8FAFC",
+      "guest": "#FFFFFF",
+      "both": "#FFFFFF"
+    },
+    "stroke": "#07202B",
+    "text_muted": "rgba(255, 255, 255, 0.74)",
+    "ink_dark": "#07202B",
+    "ink_muted": "#4B6470",
+    "pill_bg": "#D9F95F",
+    "pill_text": "#07202B",
+    "brand_navy": "#07202B",
+    "brand_lime": "#D9F95F"
+  },
+  "craft_guards": {
+    "max_accent_colors": 2,
+    "allow_glow_halo": false,
+    "allow_gradient_text": false,
+    "allow_linear_easing": false
+  },
+  "typography": {
+    "font_family": "\"Inter\", \"Helvetica Neue\", \"Arial\", sans-serif",
+    "card_font_family": "\"Inter\", \"Helvetica Neue\", \"Arial\", sans-serif",
+    "mono_font_family": "\"Consolas\", \"JetBrains Mono\", monospace",
+    "caption_font_size_px": 58,
+    "caption_pill_font_size_px": 50,
+    "banner_font_size_px": 34,
+    "stroke_width_px": 8,
+    "emphasis_font_boost": 1.08,
+    "uppercase_captions": false
+  },
+  "banner_mode": "headline-box",
+  "caption_mode": "dim-highlight",
+  "caption_backing": {
+    "enabled": true,
+    "color": "rgba(7, 32, 43, 0.72)",
+    "border_radius_px": 14,
+    "padding_x_px": 20,
+    "padding_y_px": 8
+  },
+  "card_style": "editorial-dark",
+  "pacing": {
+    "max_static_shot_sec": 4.8,
+    "hard_max_static_shot_sec": 6.5,
+    "first_camera_change_max_sec": 4.5,
+    "punch_scale_range": [1.1, 1.14],
+    "preserve_natural_pause_every_n": 3
+  },
+  "safe_zone": {
+    "top_px": 180,
+    "bottom_px": 440,
+    "symmetric_x_padding_px": 164,
+    "right_rail_x_px": 920,
+    "banner_y_px": 175,
+    "caption_y_px": 1240,
+    "caption_y_multiline_px": 1200,
+    "caption_y_split_seam_px": 960,
+    "caption_max_y_px": 1480
+  },
+  "post_fx": {
+    "eq": "contrast=1.05:saturation=1.07:brightness=0.01",
+    "unsharp": "3:3:0.30",
+    "grain_noise": "alls=1:allf=t+u",
+    "vignette": false
+  },
+  "audio_defaults": {
+    "sfx_gain_db": -18.0,
+    "music_enabled": false,
+    "music_path": null
+  }
+}

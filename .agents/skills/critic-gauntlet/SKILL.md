@@ -3,7 +3,10 @@ name: critic-gauntlet
 description: Executes independent Phase 3 Gauntlet Loop verification (builder != judge) by generating contact sheets, opening grids, cut inspection strips, ebur128 loudness and tblend frozen-time telemetry, scoring against Human-Feel-Scorecard (>=88/100), and filing surgical interval patches in critic-ledger.md.
 ---
 
-# Critic Gauntlet (Fase 3 — Giudizio Indipendente & Loop Chirurgico)
+# Critic Gauntlet *(Legacy v2.0 — Sostituito in v4.0 da `engine/sanitize_clip.py` + `engine/qc_gate.py`)*
+
+> [!NOTE] Percorso snello v4.0
+> Nel workflow v4.0 zero-bloat il controllo pre-render (`sanitize_clip.py`) e il gate numerico FFmpeg/ffprobe post-render (`qc_gate.py`, zero screenshot salvati) sostituiscono il loop su 4 griglie JPG per ogni singola clip. Usa `--debug-visual` solo in caso di debugging esplicito.
 
 > [!IMPORTANT] Separazione Invalicabile: `builder ≠ judge`
 > `critic-gauntlet` non genera animazioni, non scrive scene Remotion e non rilancia cut FFmpeg. Il suo unico compito è misurare oggettivamente il render, ispezionare i frame generati come un editor umano severo, assegnare un punteggio da `0` a `100` in base a [[Human-Feel-Scorecard]] e bloccare ogni AI-slop sotto **`88 / 100`**.

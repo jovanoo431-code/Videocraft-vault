@@ -126,6 +126,30 @@
       "license": "cc0",
       "source_origin": "curated-pack-template",
       "status": "placeholder"
+    },
+    {
+      "id": "ovl_patricia_logo",
+      "path": "03_CURATED_ASSETS/overlays/patricia/logo.png",
+      "resolution": "2172x724",
+      "blend_mode": "normal",
+      "recommended_opacity": 0.9,
+      "max_opacity": 1.0,
+      "loopable": false,
+      "license": "brand-owned",
+      "source_origin": "client-brand-kit-patricia",
+      "status": "ready"
+    },
+    {
+      "id": "ovl_patricia_outro",
+      "path": "03_CURATED_ASSETS/overlays/patricia/outro.png",
+      "resolution": "941x1672",
+      "blend_mode": "normal",
+      "recommended_opacity": 1.0,
+      "max_opacity": 1.0,
+      "loopable": false,
+      "license": "brand-owned",
+      "source_origin": "client-brand-kit-patricia",
+      "status": "ready"
     }
   ],
   "luts": [

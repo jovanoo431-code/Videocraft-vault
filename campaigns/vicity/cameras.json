@@ -1,0 +1,29 @@
+{
+  "schema_version": "4.0.0",
+  "source_resolution": {
+    "width": 1280,
+    "height": 720
+  },
+  "layout_type": "2-shot-fixed",
+  "eye_line_target": 0.37,
+  "presets": {
+    "host": {
+      "speaker": "host",
+      "scale": 1.0,
+      "crop": "crop=378:672:770:0,scale=1080:1920:flags=lanczos,setsar=1",
+      "eye_line": 0.36
+    },
+    "guest_aroll": {
+      "speaker": "guest",
+      "scale": 1.0,
+      "crop": "crop=378:672:170:0,scale=1080:1920:flags=lanczos,setsar=1",
+      "eye_line": 0.36
+    },
+    "guest_punch": {
+      "speaker": "guest",
+      "scale": 1.125,
+      "crop": "crop=336:598:186:20,scale=1080:1920:flags=lanczos,setsar=1",
+      "eye_line": 0.37
+    }
+  }
+}

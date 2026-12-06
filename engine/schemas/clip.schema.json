@@ -1,0 +1,210 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VideoCraft Clip Schema",
+  "type": "object",
+  "required": ["clip_id", "campaign_id", "source_video", "segments", "captions"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "clip_id": { "type": "string", "minLength": 1 },
+    "campaign_id": { "type": "string", "minLength": 1 },
+    "source_video": { "type": "string", "minLength": 1 },
+    "fps": { "type": "number", "minimum": 24, "maximum": 60 },
+    "speaker_default": { "type": "string" },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "start_s", "end_s", "camera"],
+        "properties": {
+          "id": { "type": "string" },
+          "start_s": { "type": "number", "minimum": 0 },
+          "end_s": { "type": "number", "exclusiveMinimum": 0 },
+          "camera": { "type": "string", "minLength": 1 },
+          "snap_valley": { "type": "boolean" },
+          "allow_short_reaction": { "type": "boolean" },
+          "top_start_s": { "type": "number", "minimum": 0 },
+          "bottom_start_s": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "banner": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["bicolor-2line", "pill-tag", "headline-box", "none"] },
+        "line1": { "type": "string" },
+        "line2": { "type": "string" },
+        "start_s": { "type": "number", "minimum": 0 },
+        "end_s": { "type": "number", "minimum": 0 }
+      }
+    },
+    "captions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "start_s", "end_s", "speaker", "lines"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "start_s": { "type": "number", "minimum": 0 },
+          "end_s": { "type": "number", "exclusiveMinimum": 0 },
+          "speaker": { "type": "string" },
+          "mode": { "type": "string", "enum": ["clean-block", "active-word", "editorial-minimal", "dim-highlight", "pill-box"] },
+          "placement": { "type": "string", "enum": ["default", "split-seam"] },
+          "lines": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 2 },
+          "emphasis_word": { "type": ["string", "null"] },
+          "emphasis_accent": { "type": "boolean" },
+          "emphasis_secondary": { "type": "boolean" },
+          "emoji": { "type": ["string", "null"] },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["word", "start_s", "end_s"],
+              "properties": {
+                "word": { "type": "string" },
+                "start_s": { "type": "number" },
+                "end_s": { "type": "number" },
+                "emph": { "type": "number" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "start_s", "end_s"],
+        "properties": {
+          "type": { "type": "string", "enum": ["progress", "quote", "stat"] },
+          "start_s": { "type": "number", "minimum": 0 },
+          "end_s": { "type": "number", "exclusiveMinimum": 0 },
+          "position": { "type": "string", "enum": ["lower-safe", "top-wall"] }
+        }
+      }
+    },
+    "lower_thirds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["start_s", "end_s", "name"],
+        "properties": {
+          "start_s": { "type": "number", "minimum": 0 },
+          "end_s": { "type": "number", "exclusiveMinimum": 0 },
+          "name": { "type": "string", "minLength": 1 },
+          "role": { "type": "string" },
+          "position": { "type": "string", "enum": ["bottom-left", "mid-left", "lower-left"] }
+        }
+      }
+    },
+    "interstitials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "start_s", "end_s"],
+        "properties": {
+          "type": { "type": "string", "enum": ["color-block", "editorial-pip"] },
+          "start_s": { "type": "number", "minimum": 0 },
+          "end_s": { "type": "number", "exclusiveMinimum": 0 },
+          "bg_color": { "type": "string" },
+          "eyebrow": { "type": "string" },
+          "headline": { "type": "string" },
+          "accent_word": { "type": "string" },
+          "subline": { "type": "string" },
+          "lines": { "type": "array", "items": { "type": "string" } },
+          "pip_size_px": { "type": "number" },
+          "pip_pos": { "type": "string", "enum": ["center", "top-right", "top-center"] },
+          "pip_source": { "type": "string", "enum": ["base-circle", "card-only"] },
+          "pip_scale": { "type": "number" },
+          "pip_object_position": { "type": "string" },
+          "icon": { "type": "string", "enum": ["trojan", "shield", "alert", "bolt", "chart", "none"] },
+          "hide_captions": { "type": "boolean" },
+          "line_triggers_s": { "type": "array", "items": { "type": "number" } },
+          "word_timings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["word", "start_s"],
+              "properties": {
+                "word": { "type": "string" },
+                "start_s": { "type": "number" },
+                "end_s": { "type": "number" }
+              }
+            }
+          },
+          "items": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    "chevron_lists": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["start_s", "end_s", "items"],
+        "properties": {
+          "start_s": { "type": "number", "minimum": 0 },
+          "end_s": { "type": "number", "exclusiveMinimum": 0 },
+          "eyebrow": { "type": "string" },
+          "title": { "type": "string" },
+          "theme": { "type": "string", "enum": ["dark", "light"] },
+          "position": { "type": "string", "enum": ["lower-safe", "top-wall"] },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["label", "trigger_s"],
+              "properties": {
+                "label": { "type": "string" },
+                "trigger_s": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["watermark", "outro", "both", "none"] },
+        "logo_asset_id": { "type": "string" },
+        "outro_asset_id": { "type": "string" },
+        "logo_src": { "type": "string" },
+        "outro_src": { "type": "string" },
+        "outro_duration_s": { "type": "number", "minimum": 0.5, "maximum": 5.0 },
+        "outro_bg_color": { "type": "string" },
+        "watermark_position": { "type": "string", "enum": ["top-left", "top-right", "bottom-left"] },
+        "watermark_opacity": { "type": "number", "minimum": 0.05, "maximum": 1.0 },
+        "watermark_max_width_px": { "type": "integer", "minimum": 40, "maximum": 400 },
+        "safe_top_y_px": { "type": "number", "minimum": 0, "maximum": 600 }
+      }
+    },
+    "sfx": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at_s"],
+        "properties": {
+          "id": { "type": "string" },
+          "path": { "type": "string" },
+          "at_s": { "type": "number", "minimum": 0 },
+          "gain_db": { "type": "number" }
+        }
+      }
+    },
+    "music": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "path": { "type": ["string", "null"] },
+        "gain_db": { "type": "number" },
+        "duck_db": { "type": "number" }
+      }
+    },
+    "hook_variants": { "type": "object" },
+    "style_overrides": { "type": "object" }
+  }
+}

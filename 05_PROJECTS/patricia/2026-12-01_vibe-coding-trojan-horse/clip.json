@@ -1,0 +1,1076 @@
+{
+  "schema_version": "4.0.0",
+  "clip_id": "patricia_vibe_coding_trojan_horse",
+  "campaign_id": "patricia",
+  "source_video": "05_PROJECTS/patricia/2026-12-01_vibe-coding-trojan-horse/conformed.mp4",
+  "fps": 30,
+  "speaker_default": "chris",
+  "segments": [
+    {
+      "id": "seg_01",
+      "start_s": 18.333,
+      "end_s": 22.8,
+      "camera": "chris_aroll"
+    },
+    {
+      "id": "seg_02",
+      "start_s": 23.45,
+      "end_s": 26.8,
+      "camera": "chris_punch"
+    },
+    {
+      "id": "seg_03",
+      "start_s": 26.8,
+      "end_s": 30.8,
+      "camera": "chris_aroll"
+    },
+    {
+      "id": "seg_04",
+      "start_s": 30.8,
+      "end_s": 34.36,
+      "camera": "chris_punch"
+    },
+    {
+      "id": "seg_05",
+      "start_s": 34.36,
+      "end_s": 36.6,
+      "camera": "ricardo_aroll"
+    },
+    {
+      "id": "seg_06",
+      "start_s": 36.6,
+      "end_s": 42.0,
+      "camera": "chris_aroll"
+    },
+    {
+      "id": "seg_07",
+      "start_s": 42.4,
+      "end_s": 46.8,
+      "camera": "chris_aroll"
+    },
+    {
+      "id": "seg_08a",
+      "start_s": 46.8,
+      "end_s": 49.9,
+      "camera": "chris_punch"
+    },
+    {
+      "id": "seg_08b",
+      "start_s": 49.9,
+      "end_s": 53.24,
+      "camera": "chris_aroll"
+    },
+    {
+      "id": "seg_09",
+      "start_s": 53.24,
+      "end_s": 58.48,
+      "camera": "wide_split_50_50"
+    },
+    {
+      "id": "seg_10",
+      "start_s": 58.48,
+      "end_s": 60.3,
+      "camera": "chris_punch"
+    }
+  ],
+  "banner": {
+    "enabled": false,
+    "mode": "none"
+  },
+  "lower_thirds": [
+    {
+      "start_s": 0.4,
+      "end_s": 3.4,
+      "name": "Chris Out",
+      "role": "Agency Coach",
+      "position": "mid-left"
+    },
+    {
+      "start_s": 15.5,
+      "end_s": 17.55,
+      "name": "Ricardo Ghekiere",
+      "role": "Founder, Patricia",
+      "position": "mid-left"
+    }
+  ],
+  "chevron_lists": [
+    {
+      "start_s": 7.95,
+      "end_s": 15.2,
+      "eyebrow": "THE TRAP",
+      "title": "What feels like progress",
+      "theme": "dark",
+      "position": "lower-safe",
+      "items": [
+        {
+          "label": "Building internal tools",
+          "trigger_s": 8.1
+        },
+        {
+          "label": "Zero rejection risk",
+          "trigger_s": 11.4
+        }
+      ]
+    }
+  ],
+  "interstitials": [
+    {
+      "type": "editorial-pip",
+      "start_s": 17.7,
+      "end_s": 22.9,
+      "bg_color": "#F4F4F5",
+      "eyebrow": "THE REAL WORK",
+      "headline": "Chasing 3 new clients",
+      "pip_size_px": 410,
+      "pip_pos": "center",
+      "pip_scale": 1.0,
+      "pip_object_position": "50% 38%",
+      "items": [
+        {
+          "label": "Prospecting & outreach",
+          "trigger_s": 18.1
+        },
+        {
+          "label": "Facing real rejection",
+          "trigger_s": 20.0
+        }
+      ]
+    },
+    {
+      "type": "color-block",
+      "start_s": 30.55,
+      "end_s": 33.8,
+      "bg_color": "#EB440D",
+      "icon": "trojan",
+      "eyebrow": "THE HIDDEN COST",
+      "lines": [
+        "Vibe coding is",
+        "a Trojan horse"
+      ],
+      "accent_word": "Trojan",
+      "subline": "Comfortable distraction from growth."
+    }
+  ],
+  "captions": [
+    {
+      "id": 1,
+      "start_s": 0.0,
+      "end_s": 2.317,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "Should that Google Ad",
+        "specialist work in"
+      ],
+      "emphasis_word": "Google",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "Should",
+          "start_s": 0.107,
+          "end_s": 0.347,
+          "emph": 2.67
+        },
+        {
+          "word": "that",
+          "start_s": 0.347,
+          "end_s": 0.627,
+          "emph": 1.19
+        },
+        {
+          "word": "Google",
+          "start_s": 0.627,
+          "end_s": 1.087,
+          "emph": 1.92
+        },
+        {
+          "word": "Ad",
+          "start_s": 1.087,
+          "end_s": 1.287,
+          "emph": 1.23
+        },
+        {
+          "word": "specialist",
+          "start_s": 1.287,
+          "end_s": 1.727,
+          "emph": 1.83
+        },
+        {
+          "word": "work",
+          "start_s": 1.727,
+          "end_s": 2.267,
+          "emph": 2.25
+        },
+        {
+          "word": "in",
+          "start_s": 2.267,
+          "end_s": 2.567,
+          "emph": 0.86
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "start_s": 2.517,
+      "end_s": 4.217,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "Claude Code to build",
+        "something,"
+      ],
+      "emphasis_word": "Claude",
+      "emphasis_accent": true,
+      "words": [
+        {
+          "word": "Claude",
+          "start_s": 2.567,
+          "end_s": 2.847,
+          "emph": 1.16
+        },
+        {
+          "word": "Code",
+          "start_s": 2.847,
+          "end_s": 3.187,
+          "emph": 1.45
+        },
+        {
+          "word": "to",
+          "start_s": 3.187,
+          "end_s": 3.527,
+          "emph": 0.89
+        },
+        {
+          "word": "build",
+          "start_s": 3.527,
+          "end_s": 3.767,
+          "emph": 1.42
+        },
+        {
+          "word": "something,",
+          "start_s": 3.767,
+          "end_s": 4.167,
+          "emph": 1.67
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "start_s": 4.6,
+      "end_s": 6.35,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "or should they",
+        "go after"
+      ],
+      "emphasis_word": "after",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "or",
+          "start_s": 4.64,
+          "end_s": 5.0,
+          "emph": 1.5
+        },
+        {
+          "word": "should",
+          "start_s": 5.0,
+          "end_s": 5.6,
+          "emph": 2.5
+        },
+        {
+          "word": "they",
+          "start_s": 5.6,
+          "end_s": 5.92,
+          "emph": 1.45
+        },
+        {
+          "word": "go",
+          "start_s": 5.92,
+          "end_s": 6.32,
+          "emph": 1.67
+        },
+        {
+          "word": "after",
+          "start_s": 6.32,
+          "end_s": 6.62,
+          "emph": 1.33
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "start_s": 6.58,
+      "end_s": 7.55,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "three new clients?"
+      ],
+      "emphasis_word": "clients?",
+      "emphasis_accent": true,
+      "words": [
+        {
+          "word": "three",
+          "start_s": 6.62,
+          "end_s": 6.88,
+          "emph": 0.92
+        },
+        {
+          "word": "new",
+          "start_s": 6.88,
+          "end_s": 7.04,
+          "emph": 1.07
+        },
+        {
+          "word": "clients?",
+          "start_s": 7.04,
+          "end_s": 7.44,
+          "emph": 1.67
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "start_s": 8.0,
+      "end_s": 9.6,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "The building in",
+        "Claude Code"
+      ],
+      "emphasis_word": "Claude",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "The",
+          "start_s": 8.0,
+          "end_s": 8.32,
+          "emph": 1.5
+        },
+        {
+          "word": "building",
+          "start_s": 8.32,
+          "end_s": 8.64,
+          "emph": 1.5
+        },
+        {
+          "word": "in",
+          "start_s": 8.64,
+          "end_s": 8.96,
+          "emph": 1.5
+        },
+        {
+          "word": "Claude",
+          "start_s": 8.96,
+          "end_s": 9.28,
+          "emph": 1.5
+        },
+        {
+          "word": "Code",
+          "start_s": 9.28,
+          "end_s": 9.6,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "start_s": 9.62,
+      "end_s": 11.0,
+      "speaker": "chris",
+      "mode": "pill-box",
+      "placement": "default",
+      "lines": [
+        "is very comfortable."
+      ],
+      "emphasis_word": "comfortable.",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "is",
+          "start_s": 9.62,
+          "end_s": 10.08,
+          "emph": 1.5
+        },
+        {
+          "word": "very",
+          "start_s": 10.08,
+          "end_s": 10.54,
+          "emph": 1.5
+        },
+        {
+          "word": "comfortable.",
+          "start_s": 10.54,
+          "end_s": 11.0,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "start_s": 11.34,
+      "end_s": 13.72,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "Like you can show",
+        "things have changed."
+      ],
+      "emphasis_word": "changed.",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "Like",
+          "start_s": 11.34,
+          "end_s": 11.68,
+          "emph": 1.5
+        },
+        {
+          "word": "you",
+          "start_s": 11.68,
+          "end_s": 12.02,
+          "emph": 1.5
+        },
+        {
+          "word": "can",
+          "start_s": 12.02,
+          "end_s": 12.36,
+          "emph": 1.5
+        },
+        {
+          "word": "show",
+          "start_s": 12.36,
+          "end_s": 12.7,
+          "emph": 1.5
+        },
+        {
+          "word": "things",
+          "start_s": 12.7,
+          "end_s": 13.04,
+          "emph": 1.5
+        },
+        {
+          "word": "have",
+          "start_s": 13.04,
+          "end_s": 13.38,
+          "emph": 1.5
+        },
+        {
+          "word": "changed.",
+          "start_s": 13.38,
+          "end_s": 13.72,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "start_s": 14.22,
+      "end_s": 15.62,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "Look at what",
+        "we have built."
+      ],
+      "emphasis_word": "built.",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "Look",
+          "start_s": 14.22,
+          "end_s": 14.453,
+          "emph": 1.5
+        },
+        {
+          "word": "at",
+          "start_s": 14.453,
+          "end_s": 14.687,
+          "emph": 1.5
+        },
+        {
+          "word": "what",
+          "start_s": 14.687,
+          "end_s": 14.92,
+          "emph": 1.5
+        },
+        {
+          "word": "we",
+          "start_s": 14.92,
+          "end_s": 15.153,
+          "emph": 1.5
+        },
+        {
+          "word": "have",
+          "start_s": 15.153,
+          "end_s": 15.387,
+          "emph": 1.5
+        },
+        {
+          "word": "built.",
+          "start_s": 15.387,
+          "end_s": 15.62,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "start_s": 16.02,
+      "end_s": 17.05,
+      "speaker": "ricardo",
+      "mode": "pill-box",
+      "placement": "default",
+      "lines": [
+        "That's comfortable."
+      ],
+      "emphasis_word": "comfortable.",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "That's",
+          "start_s": 16.04,
+          "end_s": 16.58,
+          "emph": 2.25
+        },
+        {
+          "word": "comfortable.",
+          "start_s": 16.58,
+          "end_s": 17.0,
+          "emph": 1.75
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "start_s": 17.68,
+      "end_s": 19.52,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "Going after the",
+        "three new clients,"
+      ],
+      "emphasis_word": "clients,",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "Going",
+          "start_s": 17.68,
+          "end_s": 18.16,
+          "emph": 2.0
+        },
+        {
+          "word": "after",
+          "start_s": 18.16,
+          "end_s": 18.5,
+          "emph": 1.2
+        },
+        {
+          "word": "the",
+          "start_s": 18.5,
+          "end_s": 18.66,
+          "emph": 0.63
+        },
+        {
+          "word": "three",
+          "start_s": 18.66,
+          "end_s": 18.84,
+          "emph": 0.69
+        },
+        {
+          "word": "new",
+          "start_s": 18.84,
+          "end_s": 19.0,
+          "emph": 1.11
+        },
+        {
+          "word": "clients,",
+          "start_s": 19.0,
+          "end_s": 19.48,
+          "emph": 2.0
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "start_s": 19.7,
+      "end_s": 21.25,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "being faced",
+        "with rejection."
+      ],
+      "emphasis_word": "rejection.",
+      "emphasis_accent": true,
+      "words": [
+        {
+          "word": "being",
+          "start_s": 19.72,
+          "end_s": 19.96,
+          "emph": 0.8
+        },
+        {
+          "word": "faced",
+          "start_s": 19.96,
+          "end_s": 20.3,
+          "emph": 1.25
+        },
+        {
+          "word": "with",
+          "start_s": 20.3,
+          "end_s": 20.5,
+          "emph": 0.59
+        },
+        {
+          "word": "rejection.",
+          "start_s": 20.5,
+          "end_s": 21.18,
+          "emph": 2.83
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "start_s": 21.76,
+      "end_s": 22.78,
+      "speaker": "chris",
+      "mode": "pill-box",
+      "placement": "default",
+      "lines": [
+        "That's uncomfortable."
+      ],
+      "emphasis_word": "uncomfortable.",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "That's",
+          "start_s": 21.78,
+          "end_s": 22.32,
+          "emph": 2.25
+        },
+        {
+          "word": "uncomfortable.",
+          "start_s": 22.32,
+          "end_s": 22.72,
+          "emph": 1.67
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "start_s": 23.16,
+      "end_s": 25.4,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "So I think a lot",
+        "of agencies aren't"
+      ],
+      "emphasis_word": "agencies",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "So",
+          "start_s": 23.16,
+          "end_s": 23.44,
+          "emph": 1.5
+        },
+        {
+          "word": "I",
+          "start_s": 23.44,
+          "end_s": 23.72,
+          "emph": 1.5
+        },
+        {
+          "word": "think",
+          "start_s": 23.72,
+          "end_s": 24.0,
+          "emph": 1.5
+        },
+        {
+          "word": "a",
+          "start_s": 24.0,
+          "end_s": 24.28,
+          "emph": 1.5
+        },
+        {
+          "word": "lot",
+          "start_s": 24.28,
+          "end_s": 24.56,
+          "emph": 1.5
+        },
+        {
+          "word": "of",
+          "start_s": 24.56,
+          "end_s": 24.84,
+          "emph": 1.5
+        },
+        {
+          "word": "agencies",
+          "start_s": 24.84,
+          "end_s": 25.12,
+          "emph": 1.5
+        },
+        {
+          "word": "aren't",
+          "start_s": 25.12,
+          "end_s": 25.4,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "start_s": 25.42,
+      "end_s": 30.0,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "aware that actually",
+        "all this vibe coding"
+      ],
+      "emphasis_word": "vibe",
+      "emphasis_accent": true,
+      "words": [
+        {
+          "word": "aware",
+          "start_s": 25.76,
+          "end_s": 26.86,
+          "emph": 4.58
+        },
+        {
+          "word": "that",
+          "start_s": 26.86,
+          "end_s": 28.26,
+          "emph": 5.83
+        },
+        {
+          "word": "actually",
+          "start_s": 28.26,
+          "end_s": 28.88,
+          "emph": 2.58
+        },
+        {
+          "word": "all",
+          "start_s": 28.88,
+          "end_s": 29.16,
+          "emph": 1.17
+        },
+        {
+          "word": "this",
+          "start_s": 29.16,
+          "end_s": 29.5,
+          "emph": 1.38
+        },
+        {
+          "word": "vibe",
+          "start_s": 29.5,
+          "end_s": 29.96,
+          "emph": 1.92
+        },
+        {
+          "word": "coding",
+          "start_s": 29.96,
+          "end_s": 30.34,
+          "emph": 1.58
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "start_s": 30.02,
+      "end_s": 31.68,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "and Claude Code",
+        "and all this stuff"
+      ],
+      "emphasis_word": "Claude",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "and",
+          "start_s": 30.34,
+          "end_s": 30.62,
+          "emph": 1.69
+        },
+        {
+          "word": "Claude",
+          "start_s": 30.62,
+          "end_s": 31.0,
+          "emph": 1.58
+        },
+        {
+          "word": "Code",
+          "start_s": 31.0,
+          "end_s": 31.14,
+          "emph": 0.56
+        },
+        {
+          "word": "and",
+          "start_s": 31.14,
+          "end_s": 31.24,
+          "emph": 0.83
+        },
+        {
+          "word": "all",
+          "start_s": 31.24,
+          "end_s": 31.36,
+          "emph": 0.7
+        },
+        {
+          "word": "this",
+          "start_s": 31.36,
+          "end_s": 31.64,
+          "emph": 1.02
+        },
+        {
+          "word": "stuff",
+          "start_s": 31.64,
+          "end_s": 32.48,
+          "emph": 3.5
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "start_s": 31.7,
+      "end_s": 33.65,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "is a Trojan horse"
+      ],
+      "emphasis_word": "Trojan",
+      "emphasis_accent": true,
+      "words": [
+        {
+          "word": "is",
+          "start_s": 31.7,
+          "end_s": 32.188,
+          "emph": 1.5
+        },
+        {
+          "word": "a",
+          "start_s": 32.188,
+          "end_s": 32.675,
+          "emph": 1.5
+        },
+        {
+          "word": "Trojan",
+          "start_s": 32.675,
+          "end_s": 33.163,
+          "emph": 1.5
+        },
+        {
+          "word": "horse",
+          "start_s": 33.163,
+          "end_s": 33.65,
+          "emph": 1.5
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "start_s": 34.28,
+      "end_s": 38.08,
+      "speaker": "both",
+      "mode": "pill-box",
+      "placement": "split-seam",
+      "lines": [
+        "to get you to do more",
+        "comfortable stuff,"
+      ],
+      "emphasis_word": "comfortable",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "to",
+          "start_s": 34.3,
+          "end_s": 34.78,
+          "emph": 2.0
+        },
+        {
+          "word": "get",
+          "start_s": 34.78,
+          "end_s": 34.98,
+          "emph": 1.43
+        },
+        {
+          "word": "you",
+          "start_s": 34.98,
+          "end_s": 35.28,
+          "emph": 1.11
+        },
+        {
+          "word": "to",
+          "start_s": 35.28,
+          "end_s": 35.54,
+          "emph": 0.84
+        },
+        {
+          "word": "do",
+          "start_s": 35.54,
+          "end_s": 35.74,
+          "emph": 1.11
+        },
+        {
+          "word": "more",
+          "start_s": 35.74,
+          "end_s": 36.08,
+          "emph": 1.44
+        },
+        {
+          "word": "comfortable",
+          "start_s": 36.08,
+          "end_s": 36.96,
+          "emph": 3.67
+        },
+        {
+          "word": "stuff,",
+          "start_s": 36.96,
+          "end_s": 37.5,
+          "emph": 2.25
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "start_s": 38.12,
+      "end_s": 39.06,
+      "speaker": "both",
+      "mode": "pill-box",
+      "placement": "split-seam",
+      "lines": [
+        "which is not"
+      ],
+      "emphasis_word": "not",
+      "emphasis_accent": false,
+      "words": [
+        {
+          "word": "which",
+          "start_s": 38.18,
+          "end_s": 38.66,
+          "emph": 2.0
+        },
+        {
+          "word": "is",
+          "start_s": 38.66,
+          "end_s": 38.84,
+          "emph": 0.53
+        },
+        {
+          "word": "not",
+          "start_s": 38.84,
+          "end_s": 39.16,
+          "emph": 1.34
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "start_s": 39.1,
+      "end_s": 40.8,
+      "speaker": "chris",
+      "mode": "dim-highlight",
+      "placement": "default",
+      "lines": [
+        "actually going to move",
+        "the needle for you."
+      ],
+      "emphasis_word": "needle",
+      "emphasis_accent": true,
+      "words": [
+        {
+          "word": "actually",
+          "start_s": 39.16,
+          "end_s": 39.52,
+          "emph": 1.5
+        },
+        {
+          "word": "going",
+          "start_s": 39.52,
+          "end_s": 39.7,
+          "emph": 1.03
+        },
+        {
+          "word": "to",
+          "start_s": 39.7,
+          "end_s": 39.76,
+          "emph": 0.9
+        },
+        {
+          "word": "move",
+          "start_s": 39.76,
+          "end_s": 39.94,
+          "emph": 1.24
+        },
+        {
+          "word": "the",
+          "start_s": 39.94,
+          "end_s": 40.12,
+          "emph": 0.65
+        },
+        {
+          "word": "needle",
+          "start_s": 40.12,
+          "end_s": 40.32,
+          "emph": 1.08
+        },
+        {
+          "word": "for",
+          "start_s": 40.32,
+          "end_s": 40.56,
+          "emph": 1.0
+        },
+        {
+          "word": "you.",
+          "start_s": 40.56,
+          "end_s": 40.74,
+          "emph": 0.66
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "mode": "both",
+    "outro_duration_s": 2.0
+  },
+  "music": {
+    "enabled": false,
+    "path": null
+  },
+  "hook_variants": {
+    "b": {
+      "captions_override": [
+        {
+          "id": 1,
+          "lines": [
+            "Should your Ad pro",
+            "actually build in"
+          ],
+          "emphasis_word": "Ad"
+        }
+      ]
+    }
+  }
+}
