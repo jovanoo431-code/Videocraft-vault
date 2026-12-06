@@ -1,0 +1,61 @@
+{
+  "sfx": {
+    "whoosh": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\whoosh.wav",
+      "source": "synth_fallback"
+    },
+    "pop": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\pop.wav",
+      "source": "synth_fallback"
+    },
+    "thud": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\thud.wav",
+      "source": "synth_fallback"
+    },
+    "boom": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\boom.wav",
+      "source": "synth_fallback"
+    },
+    "coin_cascade": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\coin_cascade.wav",
+      "source": "synth_fallback"
+    },
+    "zap": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\zap.wav",
+      "source": "synth_fallback"
+    },
+    "tick": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\tick.wav",
+      "source": "synth_fallback"
+    },
+    "riser": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\riser.wav",
+      "source": "synth_fallback"
+    },
+    "alarm": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\alarm.wav",
+      "source": "synth_fallback"
+    },
+    "freeze": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\freeze.wav",
+      "source": "synth_fallback"
+    },
+    "click": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\click.wav",
+      "source": "synth_fallback"
+    },
+    "lever": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\lever.wav",
+      "source": "synth_fallback"
+    },
+    "cash_register": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\cash_register.wav",
+      "source": "synth_fallback"
+    },
+    "glimmer": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\glimmer.wav",
+      "source": "synth_fallback"
+    }
+  },
+  "music": []
+}

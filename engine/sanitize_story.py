@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""
+Blocking Pre-Render Sanitizer for VideoCraft-Vault v5.0 3D Storyboards.
+Validates storyboard.json against storyboard.schema.json + live Python stage catalogs,
+timeline contiguity, pacing hard limits (<= 3.6s), hook presence, and SFX coverage.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, List
+
+import jsonschema
+
+ENGINE_DIR = Path(__file__).resolve().parent
+REPO_ROOT = ENGINE_DIR.parent
+if str(ENGINE_DIR) not in sys.path:
+    sys.path.insert(0, str(ENGINE_DIR))
+
+from blender_studio.camera_director import CAM_MOVES  # noqa: E402
+from blender_studio.character_rig import ACCESSORIES, EXPRESSIONS, HAIR_STYLES, OUTFIT_STYLES, POSES  # noqa: E402
+from blender_studio.environments import ENV_CATALOG, LIGHTING_MOODS  # noqa: E402
+from blender_studio.props_and_fx import FX_CATALOG, PROP_CATALOG  # noqa: E402
+from blender_studio.screen_animator import SCREEN_TEMPLATES  # noqa: E402
+from sfx_bootstrap import SFX_KEYS  # noqa: E402
+
+
+def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
+    sb_path = story_target / "storyboard.json" if story_target.is_dir() else story_target
+    if not sb_path.exists():
+        return {"status": "fail", "errors": [f"storyboard.json not found: {sb_path}"], "warnings": []}
+
+    sb = json.loads(sb_path.read_text(encoding="utf-8-sig"))
+    schema = json.loads((ENGINE_DIR / "schemas" / "storyboard.schema.json").read_text(encoding="utf-8"))
+
+    errors: List[str] = []
+    warnings: List[str] = []
+
+    try:
+        jsonschema.validate(instance=sb, schema=schema)
+    except jsonschema.ValidationError as exc:
+        errors.append(f"SCHEMA_ERROR: {exc.message} (at {'/'.join(str(p) for p in exc.path)})")
+        return {"status": "fail", "errors": errors, "warnings": warnings}
+
+    cast = sb.get("cast", {})
+    for cid, cspec in cast.items():
+        if cspec["hair_style"] not in HAIR_STYLES:
+            errors.append(f"CAST_UNKNOWN_HAIR: {cid}.{cspec['hair_style']}")
+        if cspec["outfit_style"] not in OUTFIT_STYLES:
+            errors.append(f"CAST_UNKNOWN_OUTFIT: {cid}.{cspec['outfit_style']}")
+        for acc in cspec.get("accessories") or []:
+            if acc not in ACCESSORIES:
+                errors.append(f"CAST_UNKNOWN_ACC: {cid}.{acc}")
+
+    shots = sb.get("shots", [])
+    if not shots:
+        errors.append("EMPTY_SHOTS: storyboard must define at least 1 shot")
+        return {"status": "fail", "errors": errors, "warnings": warnings}
+
+    if float(shots[0]["start_s"]) > 0.05:
+        errors.append(f"TIMELINE_GAP_START: first shot starts at {shots[0]['start_s']}s (must start at 0.0s)")
+
+    first_hook_ok = any(
+        float(s["start_s"]) < 3.0
+        and (s.get("kind") == "comic_2d" or bool(s.get("actors")) or bool(s.get("screens")) or bool(s.get("props")))
+        for s in shots
+    )
+    if not first_hook_ok:
+        errors.append("MISSING_OPENING_HOOK: first 3.0s must contain an actor, screen, prop, or comic_2d card")
+
+    prev_end = None
+    for s in shots:
+        sid = s["id"]
+        st, en = float(s["start_s"]), float(s["end_s"])
+        dur = en - st
+        if dur <= 0:
+            errors.append(f"NON_POSITIVE_SHOT: {sid} duration={dur:.2f}s")
+        elif dur < 0.8:
+            errors.append(f"FLASH_SHOT_TOO_SHORT: {sid} duration={dur:.2f}s (< 0.8s)")
+        elif dur > 3.6:
+            errors.append(f"SHOT_TOO_LONG: {sid} duration={dur:.2f}s (hard max 3.6s)")
+        elif dur > 3.0:
+            warnings.append(f"SHOT_PACING_WARN: {sid} duration={dur:.2f}s (> 3.0s target)")
+
+        if prev_end is not None:
+            gap = st - prev_end
+            if abs(gap) > 0.02:
+                errors.append(f"TIMELINE_NON_CONTIGUOUS: before {sid} prev_end={prev_end:.3f}s != start={st:.3f}s")
+        prev_end = en
+
+        kind = s["kind"]
+        if kind == "3d":
+            env = s.get("env")
+            if env not in ENV_CATALOG:
+                errors.append(f"UNKNOWN_ENV: {sid}.{env}")
+                continue
+            env_cfg = ENV_CATALOG[env]
+            if s.get("cam_view") not in env_cfg["cam_views"]:
+                errors.append(f"UNKNOWN_CAM_VIEW: {sid}.{s.get('cam_view')} in {env}")
+            if s.get("cam_move") not in CAM_MOVES:
+                errors.append(f"UNKNOWN_CAM_MOVE: {sid}.{s.get('cam_move')}")
+            if s.get("lighting_mood") not in LIGHTING_MOODS:
+                errors.append(f"UNKNOWN_LIGHTING: {sid}.{s.get('lighting_mood')}")
+
+            for a in s.get("actors") or []:
+                aid = a["id"]
+                if aid not in cast:
+                    errors.append(f"UNKNOWN_CAST_ID: {sid} references '{aid}' not in cast")
+                if a["slot"] not in env_cfg["slots"]:
+                    errors.append(f"UNKNOWN_SLOT: {sid} actor '{aid}' uses slot '{a['slot']}' not in {env} {list(env_cfg['slots'].keys())}")
+                if a["pose"] not in POSES:
+                    errors.append(f"UNKNOWN_POSE: {sid}.{a['pose']}")
+                if a["expr"] not in EXPRESSIONS:
+                    errors.append(f"UNKNOWN_EXPR: {sid}.{a['expr']}")
+
+            for sc in s.get("screens") or []:
+                if sc["template"] not in SCREEN_TEMPLATES:
+                    errors.append(f"UNKNOWN_SCREEN_TPL: {sid}.{sc['template']}")
+                sl = sc.get("slot", "bg_screen")
+                if sl not in env_cfg["slots"]:
+                    errors.append(f"UNKNOWN_SCREEN_SLOT: {sid}.{sl} not in {env}")
+
+            for p in s.get("props") or []:
+                if p["type"] not in PROP_CATALOG:
+                    errors.append(f"UNKNOWN_PROP: {sid}.{p['type']}")
+                sl = p.get("slot", "hero_prop")
+                if sl not in env_cfg["slots"]:
+                    errors.append(f"UNKNOWN_PROP_SLOT: {sid}.{sl} not in {env}")
+
+            for f in s.get("fx") or []:
+                if f["type"] not in FX_CATALOG:
+                    errors.append(f"UNKNOWN_FX: {sid}.{f['type']}")
+                sl = f.get("slot", "center_hero")
+                if sl not in env_cfg["slots"]:
+                    errors.append(f"UNKNOWN_FX_SLOT: {sid}.{sl} not in {env}")
+
+        for sfx_item in s.get("sfx") or []:
+            skey = sfx_item if isinstance(sfx_item, str) else sfx_item.get("key")
+            if skey not in SFX_KEYS:
+                errors.append(f"UNKNOWN_SFX: {sid}.{skey}")
+
+        high_impact = (
+            kind == "comic_2d"
+            or s.get("cam_move") == "impact_shake"
+            or any(fx.get("type") in ("shockwave_ring", "freeze_beam", "electric_arcs") for fx in (s.get("fx") or []))
+        )
+        if high_impact and not (s.get("sfx")):
+            warnings.append(f"MISSING_IMPACT_SFX: {sid} has high-impact motion/cutaway without explicit sfx[]")
+
+    return {
+        "status": "pass" if not errors else "fail",
+        "slug": sb["meta"]["slug"],
+        "shot_count": len(shots),
+        "total_duration_s": round(float(shots[-1]["end_s"]), 3),
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Pre-Render Storyboard Gate v5.0")
+    parser.add_argument("target", help="Story directory or storyboard.json")
+    args = parser.parse_args()
+
+    res = sanitize_storyboard(Path(args.target))
+    print(f"SanitizeStory [{res.get('slug', '?')}]: {res['status'].upper()} ({len(res['errors'])} error(s), {len(res['warnings'])} warning(s))")
+    for w in res["warnings"]:
+        print(f"  WARN: {w}")
+    for e in res["errors"]:
+        print(f"  ERR:  {e}")
+    return 0 if res["status"] == "pass" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

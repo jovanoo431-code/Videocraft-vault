@@ -1,26 +1,27 @@
-# VideoCraft-Vault v4.0 — Lean Multi-Campaign Factory
+# VideoCraft-Vault v5.0 — Lean Clip Factory & 3D Viral Shorts Studio
 
-Fabbrica short-form 9:16 (**TikTok / Instagram Reels / YouTube Shorts / Whop**) plug-and-play per cambiare video di riferimento, sorgente podcast/live e brand rules in pochi minuti — con **zero screenshot salvati per clip**, **zero file Markdown duplicati (`1 clip = clip.json + post-caption.txt`)**, **`-80/-85%` token per clip** ed un unico progetto **`engine/remotion/`** condiviso.
+Fabbrica short-form 9:16 (**TikTok / Instagram Reels / YouTube Shorts / Whop**) con **due pipeline modulari parallele**:
+- **v4.1 Podcast/Whop Factory:** cambia reference, sorgente podcast e brand kit in pochi minuti (`1 clip = clip.json + post-caption.txt`).
+- **v5.0 3D Viral Shorts Studio:** produce YouTube Shorts 3D originali da 60–75s in Blender EEVEE (`hybrid_textured` / `cel_comic`) + Geometry Nodes + compilazione caption 0-token (`viral-3d-pop`) + cutaway `ComicImpactCard` + Hash-Caching per singolo shot.
 
 ---
 
-## Architettura v4.0 (Plug-and-Play)
+## Architettura Unificata (v4.1 + v5.0)
 
 ```text
-  campaigns/<campaign_id>/             engine/ (Motore Unico)               05_PROJECTS/<campaign>/<slug>/
-  ├── campaign.json (regole Whop)  ──▶  ├── CHEATSHEET.md (<= 2KB)      ──▶ ├── conformed.mp4
-  ├── style.json    (DNA visivo)       ├── onboard_campaign.py              ├── words.tsv (< 3KB)
-  └── cameras.json  (crop locked)      ├── scout.py + valley_snap.py        ├── clip.json (Single Truth)
-                                       ├── sanitize_clip.py + qc_gate.py    ├── post-caption.txt (3 var.)
-                                       ├── render_clip.py (--skip-base)     └── out/final_<slug>.mp4
-                                       └── remotion/ (UniversalOverlay)
-                                                                            └── 05_PROJECTS/TRACKER.md
+  [v4.1 Whop Clips]                    engine/ (Motore Unico)               [v5.0 YouTube 3D Shorts]
+  campaigns/<id>/                ──▶   ├── CHEATSHEET.md / STORY_CHEATSHEET  ◀──  script.md + voice_pipeline.py
+  ├── campaign/style/cameras           ├── render_clip.py / render_story.py       ├── words.tsv + speech_envelope.json
+  └── 05_PROJECTS/<id>/<slug>/         ├── blender_studio/ (7 env, 9 scr)         ├── storyboard.json (Stage Anchors)
+                                       ├── compile_story_captions.py (0 tok)      └── out/final_<slug>.mp4
+                                       ├── sanitize_clip / sanitize_story
+                                       └── remotion/ (UniversalOverlay)     ──▶  05_PROJECTS/TRACKER.md
 ```
 
-### Skills Antigravity Attive (Solo 3 Essenziali)
-1. **`campaign-onboarder`**: clona stile + inquadrature di una nuova campagna in `campaigns/<id>/` usando `engine/onboard_campaign.py` e 2 strisce temporanee auto-rimosse.
-2. **`clip-scout`**: scova i 6–8 momenti migliori da un podcast/live tramite `tmp/<stem>_scout.tsv` compatto ed estrae slice conformati con `words.tsv`.
-3. **`clip-producer`**: legge **solo** `engine/CHEATSHEET.md`, `campaigns/<id>/*.json` e `words.tsv` → scrive `clip.json` + `post-caption.txt` → gate `sanitize_clip.py` → `render_clip.py` → `qc_gate.py` (`READY_FOR_WHOP` + update [[05_PROJECTS/TRACKER|TRACKER.md]]).
+### Skills Antigravity Attive
+- **Podcast v4.1:** `campaign-onboarder`, `clip-scout`, `clip-producer`, `nle-pro-bridge`
+- **3D Shorts v5.0:** `story-architect` (script 7-Beat + CTR meta) · `story-producer` (storyboard Stage Anchors + 1-grid `--precheck` + cached `--render`)
+*(Le 5 skill legacy v2 sono archiviate in `.agents/skills/_legacy_v2/`.)*
 
 ---
 
@@ -46,9 +47,17 @@ python engine/render_clip.py "05_PROJECTS/mio_show/clip_01" --snap-valley --upda
 
 ---
 
+## I 3 Comandi Rapidi per 1 Short 3D Reale da 70s (`v5.0`)
+```powershell
+python engine/voice_pipeline.py --out-dir "05_PROJECTS/yt_shorts_3d/mio_short" --script "05_PROJECTS/yt_shorts_3d/mio_short/script.md" --draft-tts
+python engine/render_story.py "05_PROJECTS/yt_shorts_3d/mio_short" --precheck
+python engine/render_story.py "05_PROJECTS/yt_shorts_3d/mio_short" --render --keep-cache --update-tracker
+```
+
 ## Diagnostica & Pulizia Disco
 ```powershell
-node .agents/skills/remotion-motion-craft/scripts/check-env.mjs
+node engine/remotion/scripts/check-env.mjs
+node engine/remotion/scripts/lint-rules.mjs engine/remotion/src
 python engine/cleanup.py --dry-run
 ```
 

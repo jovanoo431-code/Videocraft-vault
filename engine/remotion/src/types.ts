@@ -10,7 +10,8 @@ export type CaptionMode =
   | 'active-word'
   | 'editorial-minimal'
   | 'dim-highlight'
-  | 'pill-box';
+  | 'pill-box'
+  | 'viral-3d-pop';
 
 export interface CaptionCue {
   id: number;
@@ -116,6 +117,18 @@ export interface BrandSpec {
   safe_top_y_px: number;
 }
 
+export interface ComicCardSpec {
+  id: string;
+  start_s: number;
+  end_s: number;
+  headline: string;
+  subline?: string;
+  bg_primary?: string;
+  bg_secondary?: string;
+  accent_color?: string;
+  icon?: 'hooded' | 'bolt' | 'money' | 'lock' | 'skull' | 'chart' | 'none';
+}
+
 export interface StyleConfig {
   style_id: string;
   colors: {
@@ -187,6 +200,7 @@ export interface ResolvedClipSpec extends Record<string, unknown> {
   lower_thirds?: LowerThirdSpec[];
   interstitials?: InterstitialSpec[];
   chevron_lists?: ChevronListSpec[];
+  comic_cards?: ComicCardSpec[];
   brand?: BrandSpec;
 }
 
@@ -237,4 +251,5 @@ export const DEFAULT_CLIP_SPEC: ResolvedClipSpec = {
   lower_thirds: [],
   interstitials: [],
   chevron_lists: [],
+  comic_cards: [],
 };

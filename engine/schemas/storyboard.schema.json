@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VideoCraft-Vault v5.0 3D Viral Short Storyboard",
+  "type": "object",
+  "required": ["meta", "cast", "shots"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["slug", "title", "world_render_style", "caption_accent_color", "voice_file"],
+      "properties": {
+        "slug": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+        "title": { "type": "string", "minLength": 2 },
+        "world_render_style": { "type": "string", "enum": ["hybrid_textured", "cel_comic"] },
+        "caption_accent_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "voice_file": { "type": "string", "minLength": 1 },
+        "music_track": { "type": ["string", "null"] },
+        "music_gain_db": { "type": "number", "minimum": -36, "maximum": 0 },
+        "rehook_drop_s": { "type": ["number", "null"], "minimum": 0 },
+        "fps": { "type": "integer", "enum": [30] },
+        "samples": { "type": "integer", "minimum": 8, "maximum": 48 }
+      }
+    },
+    "cast": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["skin", "hair_style", "hair_color", "outfit_style", "outfit_color"],
+        "properties": {
+          "skin": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "hair_style": {
+            "type": "string",
+            "enum": ["short_neat", "spiky", "side_part", "curly_top", "hooded_none", "bald", "bob"]
+          },
+          "hair_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "outfit_style": {
+            "type": "string",
+            "enum": ["knit_sweater", "hoodie", "shirt_tie", "hivis_vest", "flannel", "mystery_hood", "tshirt"]
+          },
+          "outfit_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "accent_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "accessories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "headphones",
+                "hard_hat",
+                "beanie",
+                "glasses",
+                "megaphone",
+                "lanyard_badge",
+                "hood_shadow",
+                "smartphone"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "start_s", "end_s", "kind"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^S\\d{2}[a-z]?$" },
+          "start_s": { "type": "number", "minimum": 0 },
+          "end_s": { "type": "number", "exclusiveMinimum": 0 },
+          "kind": { "type": "string", "enum": ["3d", "comic_2d"] },
+          "render_style_override": { "type": ["string", "null"], "enum": ["hybrid_textured", "cel_comic", null] },
+          "hide_captions": { "type": "boolean" },
+          "env": {
+            "type": "string",
+            "enum": [
+              "warehouse_giant",
+              "bedroom_desk",
+              "tech_lab_vault",
+              "suburban_street",
+              "retail_store",
+              "city_skyline",
+              "factory_exterior"
+            ]
+          },
+          "cam_view": {
+            "type": "string",
+            "enum": ["hero_med", "wide_establish", "over_shoulder", "screen_closeup", "low_dramatic", "drone_high"]
+          },
+          "cam_move": {
+            "type": "string",
+            "enum": [
+              "static_breathe",
+              "push_in",
+              "pull_back",
+              "orbit_left",
+              "orbit_right",
+              "crane_up",
+              "pan_reveal",
+              "drone_flyover",
+              "dutch_punch",
+              "impact_shake"
+            ]
+          },
+          "lighting_mood": {
+            "type": "string",
+            "enum": ["bright_day", "dramatic_lab", "moody_overcast", "neon_hype", "cold_freeze"]
+          },
+          "actors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "slot", "pose", "expr"],
+              "properties": {
+                "id": { "type": "string" },
+                "slot": { "type": "string" },
+                "pose": {
+                  "type": "string",
+                  "enum": [
+                    "stand_idle",
+                    "talk_gesturing",
+                    "point_up",
+                    "arms_raised_celebrate",
+                    "sit_desk_lean",
+                    "sit_curb_sad",
+                    "hands_on_head_panic",
+                    "window_peek",
+                    "pull_lever",
+                    "hold_megaphone"
+                  ]
+                },
+                "expr": {
+                  "type": "string",
+                  "enum": [
+                    "neutral",
+                    "smug",
+                    "shocked",
+                    "angry",
+                    "happy",
+                    "worried",
+                    "deadpan",
+                    "manic_grin",
+                    "sad_curb"
+                  ]
+                },
+                "look_at": { "type": "string" },
+                "speaking": { "type": "boolean" },
+                "sweat_drop": { "type": "boolean" },
+                "offset": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            }
+          },
+          "screens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["template", "title"],
+              "properties": {
+                "slot": { "type": "string" },
+                "template": {
+                  "type": "string",
+                  "enum": [
+                    "counter_hero",
+                    "progress_upgrade",
+                    "task_manager",
+                    "stadium_flipboard",
+                    "live_feed_wall",
+                    "price_sign",
+                    "hang_tag",
+                    "countdown_clock",
+                    "desk_calendar"
+                  ]
+                },
+                "title": { "type": "string" },
+                "subtitle": { "type": "string" },
+                "start_val": { "type": "number" },
+                "end_val": { "type": "number" },
+                "prefix": { "type": "string" },
+                "suffix": { "type": "string" },
+                "year": { "type": "string" },
+                "accent_color": { "type": "string" },
+                "rows": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "props": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "object_pile",
+                    "giant_padlock",
+                    "quantum_chandelier",
+                    "truck_stage",
+                    "freeze_console",
+                    "pallet_stacks"
+                  ]
+                },
+                "slot": { "type": "string" },
+                "variant": { "type": "string" },
+                "count": { "type": "integer", "minimum": 1, "maximum": 3000 },
+                "label": { "type": "string" },
+                "scale": { "type": "number", "minimum": 0.2, "maximum": 4.0 },
+                "offset": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            }
+          },
+          "fx": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["coin_river_rain", "electric_arcs", "shockwave_ring", "freeze_beam"]
+                },
+                "slot": { "type": "string" },
+                "variant": { "type": "string" },
+                "color": { "type": "string" },
+                "intensity": { "type": "number", "minimum": 0.1, "maximum": 3.0 },
+                "offset": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            }
+          },
+          "sfx": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "type": "string" },
+                {
+                  "type": "object",
+                  "required": ["key"],
+                  "properties": {
+                    "key": { "type": "string" },
+                    "at_s": { "type": "number", "minimum": 0 },
+                    "gain_db": { "type": "number", "minimum": -36, "maximum": 0 }
+                  }
+                }
+              ]
+            }
+          },
+          "comic_card": {
+            "type": "object",
+            "required": ["headline"],
+            "properties": {
+              "headline": { "type": "string" },
+              "subline": { "type": "string" },
+              "bg_primary": { "type": "string" },
+              "bg_secondary": { "type": "string" },
+              "accent_color": { "type": "string" },
+              "icon": { "type": "string", "enum": ["hooded", "bolt", "money", "lock", "skull", "chart", "none"] }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "kind": { "const": "3d" } } },
+            "then": { "required": ["env", "cam_view", "cam_move", "lighting_mood"] }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "comic_2d" } } },
+            "then": { "required": ["comic_card"] }
+          }
+        ]
+      }
+    }
+  }
+}

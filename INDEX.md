@@ -1,24 +1,28 @@
 ---
-title: "VideoCraft-Vault v4.0 — Lean Multi-Campaign Factory (MOC)"
+title: "VideoCraft-Vault v5.0 — Whop Clips & 3D Viral Shorts Studio (MOC)"
 type: moc
 category: navigation
 status: active
-tags: [videocraft, moc, obsidian, antigravity, v4, dataview]
-updated: 2026-12-01
+tags: [videocraft, moc, obsidian, antigravity, v4, v5, 3d, dataview]
+updated: 2026-12-06
 ---
 
-# VideoCraft-Vault v4.0 — Lean Multi-Campaign Factory (MOC)
+# VideoCraft-Vault v5.0 — Multi-Campaign Factory & 3D Viral Shorts Studio (MOC)
 
-Indice centrale del Knowledge Graph e della fabbrica short-form multi-campagna zero-bloat (**`1 Clip = clip.json + post-caption.txt`**).
+Indice centrale del Knowledge Graph per le due pipeline parallele zero-bloat:
+1. **v4.1 Whop Podcast/Clip Factory** (`campaigns/` -> `clip.json + post-caption.txt`)
+2. **v5.0 3D Viral YouTube Shorts Studio** (`engine/blender_studio/` -> `script.md + storyboard.json`)
 
 ---
 
-## Motore & Campagne v4.0 (`engine/` & `campaigns/`)
+## Motore v4.1 & Studio 3D v5.0 (`engine/` & `campaigns/`)
 
-- **`engine/CHEATSHEET.md`** — Unico file regole `<= 2.0 KB` per produzione quotidiana (`clip-producer`).
-- **Campagne plug-and-play (`campaigns/`)**: `_TEMPLATE_campaign/` · `vicity/` · `patricia/` (`campaign.json`, `style.json`, `cameras.json`).
-- **Pipeline deterministica (`engine/`)**: `onboard_campaign.py` · `scout.py` · `analyze_audio_words.py` · `valley_snap.py` · `map_timeline.py` · `sanitize_clip.py` · `render_clip.py` · `render_batch.py` · `qc_gate.py` · `cleanup.py`.
-- **Remotion Condiviso (`engine/remotion/`)**: `UniversalOverlay` dinamico via `--props` (`HookBanner`, `SmartCaptions` [`dim-highlight`/`pill-box`/`clean-block`], `SpeakerLowerThird`, `InterstitialScene`, `ChevronListCallout`, `BrandOutroAndWatermark`, `ProgressCard`, `QuoteReceiptCard`, `StatCallout`).
+- **`engine/CHEATSHEET.md`** — Guida compatta `<= 2.0 KB` per clip podcast v4.1 (`clip-producer`).
+- **`engine/STORY_CHEATSHEET.md`** — Guida compatta `<= 2.2 KB` per Short 3D v5.0 (`story-producer`).
+- **Campagne Podcast plug-and-play (`campaigns/`)**: `_TEMPLATE_campaign/` · `vicity/` · `patricia/`.
+- **Pipeline v4.1 (`engine/`)**: `onboard_campaign.py` · `scout.py` · `analyze_audio_words.py` · `valley_snap.py` · `map_timeline.py` · `sanitize_clip.py` · `render_clip.py` · `render_batch.py` · `qc_gate.py` · `cleanup.py`.
+- **Pipeline 3D v5.0 (`engine/` & `engine/blender_studio/`)**: `voice_pipeline.py` · `compile_story_captions.py` · `sfx_bootstrap.py` · `sanitize_story.py` · `render_story.py` (`--precheck` / `--render` con Hash-Cache) · `blender_env.py` · `materials.py` · `character_rig.py` · `screen_animator.py` · `environments.py` · `props_and_fx.py` · `camera_director.py` · `render_shot.py`.
+- **Remotion Condiviso (`engine/remotion/`)**: `UniversalOverlay` dinamico via `--props` (`HookBanner`, `SmartCaptions` [`dim-highlight`/`pill-box`/`clean-block`/`viral-3d-pop`], `ComicImpactCard`, `SpeakerLowerThird`, `InterstitialScene`, `ChevronListCallout`, `BrandOutroAndWatermark`, `ProgressCard`, `QuoteReceiptCard`, `StatCallout`).
 - **Registro Centrale Performance & QC:** [[05_PROJECTS/TRACKER|TRACKER.md]]
 
 ---
@@ -59,9 +63,12 @@ Indice centrale del Knowledge Graph e della fabbrica short-form multi-campagna z
 
 ---
 
-## Tooling & Skills Antigravity v4.0
+## Tooling & Skills Antigravity v5.0
 
-- **Skills Attive v4.0 (`.agents/skills/`):** `campaign-onboarder`, `clip-scout`, `clip-producer`, `nle-pro-bridge`. *(Archiviate v2.0: `reference-deconstructor`, `video-director`, `talking-head-cutter`, `remotion-motion-craft`, `critic-gauntlet`.)*
+- **Skills Attive (`.agents/skills/`):**
+  - *Podcast/Whop v4.1:* `campaign-onboarder`, `clip-scout`, `clip-producer`, `nle-pro-bridge`
+  - *3D YouTube Shorts v5.0:* `story-architect`, `story-producer`
+- **Archiviate v2.0 (`.agents/skills/_legacy_v2/`):** `reference-deconstructor`, `video-director`, `talking-head-cutter`, `remotion-motion-craft`, `critic-gauntlet`.
 - [[MCP_SETUP]] — Configurazione MCP opzionale NLE / Remocn.
 
 ---

@@ -103,7 +103,7 @@ export const SmartCaptions: React.FC<{
 
   const allTokens = activeCue.lines.flatMap((ln) => ln.split(' ').filter(Boolean));
   let activeWordIdx = -1;
-  if (mode === 'active-word' || mode === 'dim-highlight') {
+  if (mode === 'active-word' || mode === 'dim-highlight' || mode === 'viral-3d-pop') {
     if (activeCue.words && activeCue.words.length > 0) {
       activeWordIdx = activeCue.words.findIndex((w) => sec >= w.start_s && sec < (w.end_s ?? activeCue.end_s));
       if (activeWordIdx === -1) {
@@ -122,9 +122,11 @@ export const SmartCaptions: React.FC<{
   let runningIdx = 0;
   const topY = isSplitSeam
     ? styleCfg.safe_zone.caption_y_split_seam_px ?? 960
-    : activeCue.lines.length > 1
-      ? styleCfg.safe_zone.caption_y_multiline_px ?? styleCfg.safe_zone.caption_y_px - 36
-      : styleCfg.safe_zone.caption_y_px;
+    : mode === 'viral-3d-pop'
+      ? styleCfg.safe_zone.caption_y_px ?? 1420
+      : activeCue.lines.length > 1
+        ? styleCfg.safe_zone.caption_y_multiline_px ?? styleCfg.safe_zone.caption_y_px - 36
+        : styleCfg.safe_zone.caption_y_px;
 
   const seamOffset = isSplitSeam ? '-50%' : '0%';
   const isLightSurface = activeInterstitial?.type === 'editorial-pip';
@@ -152,7 +154,72 @@ export const SmartCaptions: React.FC<{
         transform: `translateY(${seamOffset}) translateY(${cueY.toFixed(2)}px) scale(${cueScale.toFixed(4)})`,
       }}
     >
-      {mode === 'pill-box' ? (
+      {mode === 'viral-3d-pop' ? (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            gap: 4,
+            maxWidth: 920,
+          }}
+        >
+          {activeCue.lines.map((lineText, lineIdx) => {
+            const wordsInLine = lineText.split(' ').filter(Boolean);
+            const popSize = Math.max(64, baseFont);
+            return (
+              <div
+                key={`${activeCue.id}-3dpop-${lineIdx}`}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  alignItems: 'baseline',
+                  gap: '0 16px',
+                }}
+              >
+                {wordsInLine.map((rawTok, wIdx) => {
+                  const curIdx = runningIdx++;
+                  const isSpoken = curIdx === activeWordIdx;
+                  const isEmph = Boolean(empClean && normalizeToken(rawTok) === empClean);
+                  const wStart = activeCue.words?.[curIdx]?.start_s ?? activeCue.start_s;
+                  const wSpring = spring({
+                    frame: Math.max(0, frame - Math.round(wStart * fps)),
+                    fps,
+                    config: { damping: 14, stiffness: 360, mass: 0.6 },
+                  });
+                  const wScale = isSpoken ? interpolate(wSpring, [0, 1], [1.0, 1.09]) : 1.0;
+                  const highlight =
+                    isSpoken || (isEmph && activeCue.emphasis_accent && curIdx <= Math.max(0, activeWordIdx));
+                  return (
+                    <span
+                      key={`${rawTok}-${wIdx}`}
+                      style={{
+                        display: 'inline-block',
+                        fontFamily: styleCfg.typography.font_family,
+                        fontSize: popSize,
+                        fontWeight: 900,
+                        lineHeight: 1.06,
+                        letterSpacing: '-0.02em',
+                        color: highlight ? activeEmphColor : '#FFFFFF',
+                        WebkitTextStroke: `${Math.max(10, styleCfg.typography.stroke_width_px)}px #000000`,
+                        paintOrder: 'stroke fill',
+                        textShadow: '0 5px 0 #000000',
+                        transform: `scale(${wScale.toFixed(4)})`,
+                      }}
+                    >
+                      {rawTok.toUpperCase()}
+                    </span>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      ) : mode === 'pill-box' ? (
         <div
           style={{
             backgroundColor: styleCfg.colors.pill_bg || primaryAccent,

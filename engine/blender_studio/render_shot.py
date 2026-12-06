@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""
+Headless Blender Shot Renderer for VideoCraft-Vault v5.0.
+Runs inside Blender (`blender --background --python engine/blender_studio/render_shot.py -- ...`)
+and renders one or more 3D shots in a single Blender launch using clean factory resets.
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List
+
+import bpy  # type: ignore
+
+STUDIO_DIR = Path(__file__).resolve().parent
+ENGINE_DIR = STUDIO_DIR.parent
+if str(ENGINE_DIR) not in sys.path:
+    sys.path.insert(0, str(ENGINE_DIR))
+
+from blender_studio.blender_env import configure_eevee  # noqa: E402
+from blender_studio.camera_director import setup_camera  # noqa: E402
+from blender_studio.character_rig import build_character  # noqa: E402
+from blender_studio.environments import ENV_CATALOG, build_environment  # noqa: E402
+from blender_studio.props_and_fx import build_props_and_fx  # noqa: E402
+
+
+def render_single_shot(
+    shot: Dict[str, Any],
+    meta: Dict[str, Any],
+    cast: Dict[str, Any],
+    shot_assets: Dict[str, Any],
+    envelope_frames: List[float],
+    out_path: Path,
+    mode: str,
+    samples: int,
+) -> float:
+    t0 = time.perf_counter()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    fps = int(meta.get("fps", 30))
+    dur_s = max(0.25, float(shot["end_s"]) - float(shot["start_s"]))
+    num_frames = int(shot_assets.get("num_frames") or max(1, int(round(dur_s * fps))))
+
+    render_style = str(shot.get("render_style_override") or meta["world_render_style"])
+    env_name = str(shot["env"])
+    lighting_mood = str(shot.get("lighting_mood", "bright_day"))
+    cam_view = str(shot.get("cam_view", "hero_med"))
+    cam_move = str(shot.get("cam_move", "static_breathe"))
+
+    is_precheck = (mode == "precheck")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    configure_eevee(
+        scene,
+        width=1080,
+        height=1920,
+        fps=fps,
+        samples=samples,
+        is_precheck=is_precheck,
+        output_path=out_path,
+    )
+
+    screens_assets = list(shot_assets.get("screens") or [])
+    env_cfg = build_environment(env_name, render_style, lighting_mood, screens_assets, scene=scene)
+    build_props_and_fx(
+        env_cfg,
+        shot.get("props") or [],
+        shot.get("fx") or [],
+        render_style=render_style,
+        num_frames=num_frames,
+        scene=scene,
+    )
+
+    # Compute actor world positions first so `look_at` targets another actor accurately
+    actor_locs: Dict[str, Any] = {}
+    for a in shot.get("actors") or []:
+        sl = a.get("slot") or "center_hero"
+        base_loc = list(env_cfg["slots"].get(sl, env_cfg["slots"]["center_hero"])["loc"])
+        off = a.get("offset") or [0.0, 0.0, 0.0]
+        actor_locs[a["id"]] = (base_loc[0] + float(off[0]), base_loc[1] + float(off[1]), base_loc[2] + float(off[2]))
+
+    start_fr = max(0, int(round(float(shot["start_s"]) * fps)))
+    env_slice = envelope_frames[start_fr : start_fr + num_frames] if envelope_frames else [0.0] * num_frames
+    if len(env_slice) < num_frames:
+        env_slice = env_slice + [0.0] * (num_frames - len(env_slice))
+
+    actors_assets = shot_assets.get("actors") or {}
+    for a in shot.get("actors") or []:
+        aid = str(a["id"])
+        sl = a.get("slot") or "center_hero"
+        slot_tf = env_cfg["slots"].get(sl, env_cfg["slots"]["center_hero"])
+        look_key = a.get("look_at")
+        look_target = actor_locs.get(look_key) if look_key and look_key in actor_locs else None
+        build_character(
+            actor_spec=a,
+            cast_spec=cast[aid],
+            slot_tf=slot_tf,
+            asset_paths=actors_assets[aid],
+            envelope_slice=env_slice,
+            num_frames=num_frames,
+            render_style=render_style,
+            look_target_loc=look_target,
+        )
+
+    view_spec = env_cfg["cam_views"].get(cam_view, ENV_CATALOG[env_name]["cam_views"]["hero_med"])
+    setup_camera(scene, view_spec, cam_move=cam_move, num_frames=num_frames, fps=fps)
+
+    if is_precheck:
+        mid_f = max(1, num_frames // 2)
+        scene.frame_start = mid_f
+        scene.frame_end = mid_f
+        scene.frame_set(mid_f)
+        bpy.ops.render.render(write_still=True)
+    else:
+        scene.frame_start = 1
+        scene.frame_end = num_frames
+        scene.frame_set(1)
+        bpy.ops.render.render(animation=True)
+
+    dt = time.perf_counter() - t0
+    print(f"[SHOT_DONE] id={shot['id']} mode={mode} style={render_style} frames={num_frames} sec={dt:.2f}")
+    return dt
+
+
+def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    parser = argparse.ArgumentParser(description="Blender Headless Shot Renderer v5.0")
+    parser.add_argument("--manifest", required=True, help="JSON job manifest with story + resolved shot assets + targets")
+    args = parser.parse_args(argv)
+
+    job = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    story = job["story"]
+    meta = story["meta"]
+    cast = story["cast"]
+    envelope_frames = job.get("envelope_frames") or []
+    mode = job["mode"]
+    samples = int(job.get("samples", 16))
+    shots_by_id = {s["id"]: s for s in story["shots"]}
+
+    for task in job["tasks"]:
+        sid = task["shot_id"]
+        render_single_shot(
+            shot=shots_by_id[sid],
+            meta=meta,
+            cast=cast,
+            shot_assets=task["assets"],
+            envelope_frames=envelope_frames,
+            out_path=Path(task["output_path"]),
+            mode=mode,
+            samples=samples,
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

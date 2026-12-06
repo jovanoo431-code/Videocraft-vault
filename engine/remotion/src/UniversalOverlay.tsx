@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrandOutroAndWatermark } from './components/BrandOutroAndWatermark';
 import { ChevronListCallout } from './components/ChevronListCallout';
+import { ComicImpactCard } from './components/ComicImpactCard';
 import { HookBanner } from './components/HookBanner';
 import { InterstitialScene } from './components/InterstitialScene';
 import { ProgressCard } from './components/ProgressCard';
@@ -21,6 +22,7 @@ export const UniversalOverlay: React.FC<ResolvedClipSpec> = (props) => {
     lower_thirds,
     interstitials,
     chevron_lists,
+    comic_cards,
     brand,
   } = props;
 
@@ -34,6 +36,8 @@ export const UniversalOverlay: React.FC<ResolvedClipSpec> = (props) => {
         overflow: 'hidden',
       }}
     >
+      <ComicImpactCard cards={comic_cards} />
+
       <InterstitialScene interstitials={interstitials} styleCfg={style} />
 
       <HookBanner banner={banner} styleCfg={style} />

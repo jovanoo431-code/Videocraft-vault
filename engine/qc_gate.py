@@ -138,6 +138,7 @@ def run_qc(
     allow_short: bool = False,
     clip_id: Optional[str] = None,
     should_update_tracker: bool = False,
+    profile: str = "whop_podcast",
 ) -> Dict[str, Any]:
     meta = run_ffprobe(video_path)
     v = next((s for s in meta.get("streams", []) if s.get("codec_type") == "video"), None)
@@ -161,11 +162,12 @@ def run_qc(
     black_segs = measure_black_segments(video_path)
     max_frozen = measure_max_frozen(video_path)
 
+    is_yt = profile == "youtube_shorts_3d"
     target_lufs = float(campaign["audio"]["target_lufs"]) if campaign else -14.0
     lufs_tol = float(campaign["audio"].get("lufs_tolerance", 1.0)) if campaign else 1.0
     max_tp = float(campaign["audio"].get("max_true_peak_dbtp", -1.0)) if campaign else -1.0
-    lra_min = float(campaign["audio"].get("lra_min", 3.5)) if campaign else 3.5
-    lra_max = float(campaign["audio"].get("lra_max", 9.0)) if campaign else 9.0
+    lra_min = float(campaign["audio"].get("lra_min", 1.5 if is_yt else 3.5)) if campaign else (1.5 if is_yt else 3.5)
+    lra_max = float(campaign["audio"].get("lra_max", 10.0 if is_yt else 9.0)) if campaign else (10.0 if is_yt else 9.0)
 
     fixes: List[str] = []
     if (w, h) != (1080, 1920):
@@ -186,19 +188,25 @@ def run_qc(
         fixes.append(f"Detected {len(black_segs)} black segment(s) >= 0.25s: {black_segs}")
     if max_frozen > 2.5:
         fixes.append(f"Max frozen stretch {max_frozen}s > 2.5s")
-    if campaign and not allow_short:
-        dmin, dmax = float(campaign["duration_s"]["min"]), float(campaign["duration_s"]["max"])
-        if not (dmin <= v_dur <= dmax):
-            fixes.append(f"Duration {v_dur:.2f}s outside campaign [{dmin}, {dmax}]s")
+    if not allow_short:
+        if campaign:
+            dmin, dmax = float(campaign["duration_s"]["min"]), float(campaign["duration_s"]["max"])
+            if not (dmin <= v_dur <= dmax):
+                fixes.append(f"Duration {v_dur:.2f}s outside campaign [{dmin}, {dmax}]s")
+        elif is_yt:
+            if not (55.0 <= v_dur <= 78.0):
+                fixes.append(f"Duration {v_dur:.2f}s outside YouTube Shorts 3D [55.0, 78.0]s")
 
+    pass_verdict = "READY_FOR_YOUTUBE" if is_yt else "READY_FOR_WHOP"
     score = 100
     if fixes:
         score = max(0, 95 - 15 * len(fixes))
-    verdict = "READY_FOR_WHOP" if not fixes else "FAIL"
+    verdict = pass_verdict if not fixes else "FAIL"
 
-    if should_update_tracker and verdict == "READY_FOR_WHOP" and campaign:
+    if should_update_tracker and verdict == pass_verdict:
         cid = clip_id or video_path.stem.replace("final_", "")
-        update_tracker(cid, campaign["campaign_id"], "READY", score, v_dur, audio["lufs"], "Auto-promoted via qc_gate.py")
+        camp_name = campaign["campaign_id"] if campaign else ("yt_shorts_3d" if is_yt else "unknown")
+        update_tracker(cid, camp_name, "READY", score, v_dur, audio["lufs"], "Auto-promoted via qc_gate.py")
 
     return {
         "verdict": verdict,
@@ -230,6 +238,7 @@ def main() -> int:
     parser.add_argument("--clip-id", help="Clip ID for TRACKER.md update")
     parser.add_argument("--allow-short", action="store_true", help="Skip duration/LRA bounds for synthetic smoke tests")
     parser.add_argument("--update-tracker", action="store_true", help="Write READY status to 05_PROJECTS/TRACKER.md")
+    parser.add_argument("--profile", choices=["whop_podcast", "youtube_shorts_3d"], default="whop_podcast", help="QC profile")
     args = parser.parse_args()
 
     res = run_qc(
@@ -238,9 +247,10 @@ def main() -> int:
         allow_short=args.allow_short,
         clip_id=args.clip_id,
         should_update_tracker=args.update_tracker,
+        profile=args.profile,
     )
     print(json.dumps(res, indent=2))
-    return 0 if res["verdict"] == "READY_FOR_WHOP" else 1
+    return 0 if res["verdict"] in ("READY_FOR_WHOP", "READY_FOR_YOUTUBE") else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,720 @@
+#!/usr/bin/env python3
+"""
+Unified v5.0 3D Viral Shorts Studio Orchestrator (`engine/render_story.py`).
+- Validates storyboard via `sanitize_story.py`
+- Generates host-Python Pillow assets (faces + outfits + animated screens)
+- `--precheck`: builds 1 numbered 4xN grid `tmp/_precheck_<slug>.jpg` (0.25-1.5s/shot)
+- `--render`: SHA-256 per-shot cache (`out/shots_cache/`), `--only-shot`, `--skip-blender`,
+  broadcast VO (-14 LUFS) + auto/explicit SFX + dynamic Beat-5 drop music,
+  0-token Remotion captions (`viral-3d-pop` + `ComicImpactCard`),
+  and `qc_gate.py --profile youtube_shorts_3d` -> `READY_FOR_YOUTUBE` + auto-cleanup!
+"""
+import argparse
+import hashlib
+import json
+import math
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from PIL import Image, ImageDraw, ImageFont
+
+ENGINE_DIR = Path(__file__).resolve().parent
+REPO_ROOT = ENGINE_DIR.parent
+REMOTION_DIR = ENGINE_DIR / "remotion"
+
+if str(ENGINE_DIR) not in sys.path:
+    sys.path.insert(0, str(ENGINE_DIR))
+
+from blender_studio.blender_env import find_blender, probe_blender_version  # noqa: E402
+from blender_studio.character_rig import generate_actor_face_sequence, generate_outfit_texture  # noqa: E402
+from blender_studio.screen_animator import generate_screen_sequence  # noqa: E402
+from compile_story_captions import compile_captions  # noqa: E402
+from qc_gate import run_qc  # noqa: E402
+from sanitize_story import sanitize_storyboard  # noqa: E402
+from sfx_bootstrap import bootstrap_sfx_manifest  # noqa: E402
+
+
+def _run_cmd(cmd: List[str], cwd: Optional[Path] = None, capture: bool = False) -> subprocess.CompletedProcess:
+    res = subprocess.run(
+        cmd,
+        cwd=str(cwd) if cwd else None,
+        capture_output=capture,
+        text=True,
+        check=False,
+        shell=(sys.platform == "win32" and cmd[0].lower() in ("npx", "npm")),
+    )
+    if res.returncode != 0:
+        tail = (res.stderr or res.stdout or "")[-1200:] if capture else ""
+        raise RuntimeError(f"Command failed ({res.returncode}): {' '.join(cmd)}\n{tail}")
+    return res
+
+
+def _resolve_path(raw: str, story_dir: Path) -> Path:
+    p = Path(raw)
+    if p.is_absolute():
+        return p
+    cand = story_dir / p
+    if cand.exists():
+        return cand
+    return REPO_ROOT / p
+
+
+def _probe_video_duration(mp4: Path) -> float:
+    res = _run_cmd(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "default=nw=1:nk=1", str(mp4)],
+        capture=True,
+    )
+    return float(res.stdout.strip())
+
+
+def _shot_hash(
+    shot: Dict[str, Any],
+    meta: Dict[str, Any],
+    cast: Dict[str, Any],
+    env_slice: List[float],
+    samples: int,
+) -> str:
+    relevant_cast = {a["id"]: cast[a["id"]] for a in (shot.get("actors") or []) if a["id"] in cast}
+    has_speaker = any(bool(a.get("speaking")) for a in (shot.get("actors") or []))
+    payload = {
+        "v": "5.0.0",
+        "shot": shot,
+        "world_render_style": meta["world_render_style"],
+        "fps": meta.get("fps", 30),
+        "samples": samples,
+        "cast": relevant_cast,
+        "env_slice": env_slice if has_speaker else [],
+    }
+    raw = json.dumps(payload, sort_keys=True, ensure_ascii=True).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:12]
+
+
+def _prepare_shot_assets(
+    shot: Dict[str, Any],
+    cast: Dict[str, Any],
+    envelope_frames: List[float],
+    assets_root: Path,
+    fps: int,
+    precheck_only: bool,
+) -> Dict[str, Any]:
+    sid = shot["id"]
+    dur_s = max(0.25, float(shot["end_s"]) - float(shot["start_s"]))
+    num_frames = max(1, int(round(dur_s * fps)))
+    s_dir = assets_root / sid
+    if s_dir.exists():
+        shutil.rmtree(s_dir)
+    s_dir.mkdir(parents=True, exist_ok=True)
+
+    st_f = max(0, int(round(float(shot["start_s"]) * fps)))
+    env_slice = envelope_frames[st_f : st_f + num_frames] if envelope_frames else [0.0] * num_frames
+    if len(env_slice) < num_frames:
+        env_slice = env_slice + [0.0] * (num_frames - len(env_slice))
+
+    actors_assets: Dict[str, Any] = {}
+    for a in shot.get("actors") or []:
+        aid = a["id"]
+        cspec = cast[aid]
+        seed = sum(ord(c) for c in (sid + aid))
+        face_info = generate_actor_face_sequence(
+            actor_spec=a,
+            cast_spec=cspec,
+            envelope_slice=env_slice,
+            num_frames=num_frames,
+            out_dir=s_dir / f"face_{aid}",
+            seed=seed,
+            precheck_only=precheck_only,
+        )
+        outfit_path = generate_outfit_texture(cspec, s_dir / f"outfit_{aid}.png")
+        actors_assets[aid] = {"face_seq": face_info, "outfit_tex": outfit_path}
+
+    screens_assets: List[Dict[str, Any]] = []
+    for idx, sc in enumerate(shot.get("screens") or []):
+        sc_info = generate_screen_sequence(
+            screen_spec=sc,
+            out_dir=s_dir / f"screen_{idx}",
+            num_frames=num_frames,
+            fps=fps,
+            precheck_only=precheck_only,
+        )
+        screens_assets.append(sc_info)
+
+    return {
+        "num_frames": num_frames,
+        "actors": actors_assets,
+        "screens": screens_assets,
+    }
+
+
+def _render_comic_preview_tile(shot: Dict[str, Any], out_png: Path) -> None:
+    w, h = 270, 480
+    card = shot["comic_card"]
+    bg1 = card.get("bg_primary", "#F97316").lstrip("#")
+    bg2 = card.get("bg_secondary", "#FACC15").lstrip("#")
+    c1 = tuple(int(bg1[i : i + 2], 16) for i in (0, 2, 4)) if len(bg1) == 6 else (249, 115, 22)
+    c2 = tuple(int(bg2[i : i + 2], 16) for i in (0, 2, 4)) if len(bg2) == 6 else (250, 204, 21)
+
+    img = Image.new("RGB", (w, h), c1)
+    d = ImageDraw.Draw(img)
+    cx, cy = w // 2, int(h * 0.44)
+    for idx in range(14):
+        a0 = (idx * 2 * math.pi) / 14
+        a1 = ((idx * 2 + 1) * math.pi) / 14
+        pts = [(cx, cy), (cx + 420 * math.cos(a0), cy + 420 * math.sin(a0)), (cx + 420 * math.cos(a1), cy + 420 * math.sin(a1))]
+        d.polygon(pts, fill=c2)
+    # Draw crisp comic hooded silhouette above headline
+    d.polygon([(cx, 95), (cx - 46, 215), (cx + 46, 215)], fill=(17, 24, 39), outline=(0, 0, 0))
+    d.ellipse([cx - 20, 125, cx + 20, 175], fill=(5, 7, 11))
+    d.ellipse([cx - 12, 145, cx - 4, 152], fill=(250, 204, 21))
+    d.ellipse([cx + 4, 145, cx + 12, 152], fill=(250, 204, 21))
+    d.rectangle([8, 8, w - 8, h - 8], outline=(0, 0, 0), width=5)
+
+    try:
+        font = ImageFont.truetype(r"C:\Windows\Fonts\impact.ttf", 34)
+    except Exception:
+        font = ImageFont.load_default()  # type: ignore
+    head = str(card.get("headline", "BOOM!")).upper()
+    bbox = d.textbbox((0, 0), head, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    tx, ty = max(12, (w - tw) // 2), (h - th) // 2
+    d.text((tx + 3, ty + 3), head, font=font, fill=(0, 0, 0))
+    d.text((tx, ty), head, font=font, fill=(255, 255, 255))
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_png, format="PNG")
+
+
+def _build_precheck_grid(tiles: List[Tuple[str, Path]], out_jpg: Path) -> None:
+    cols = min(4, max(1, len(tiles)))
+    rows = max(1, math.ceil(len(tiles) / cols))
+    tw, th = 270, 480
+    pad = 12
+    grid = Image.new("RGB", (cols * tw + (cols + 1) * pad, rows * th + (rows + 1) * pad), (15, 23, 42))
+    draw = ImageDraw.Draw(grid)
+    try:
+        font = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 22)
+    except Exception:
+        font = ImageFont.load_default()  # type: ignore
+
+    for idx, (label, tp) in enumerate(tiles):
+        r = idx // cols
+        c = idx % cols
+        x0 = pad + c * (tw + pad)
+        y0 = pad + r * (th + pad)
+        if tp.exists():
+            tile_im = Image.open(tp).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
+            grid.paste(tile_im, (x0, y0))
+        draw.rectangle([x0 + 6, y0 + 6, x0 + 96, y0 + 38], fill=(0, 0, 0))
+        draw.text((x0 + 14, y0 + 10), label, font=font, fill=(250, 204, 21))
+
+    out_jpg.parent.mkdir(parents=True, exist_ok=True)
+    grid.save(out_jpg, format="JPEG", quality=88)
+
+
+def _auto_spot_sfx(story: Dict[str, Any], sfx_map: Dict[str, Dict[str, str]]) -> List[Dict[str, Any]]:
+    """Collect explicit SFX plus deterministic coherent auto-SFX micro-hits."""
+    events: List[Dict[str, Any]] = []
+    for sh in story["shots"]:
+        st = float(sh["start_s"])
+        explicit_keys = set()
+        for item in sh.get("sfx") or []:
+            if isinstance(item, str):
+                key, at_s, gain = item, st, -16.0
+            else:
+                key = item["key"]
+                at_s = float(item.get("at_s", st))
+                gain = float(item.get("gain_db", -16.0))
+            explicit_keys.add(key)
+            if key in sfx_map:
+                events.append({"key": key, "path": sfx_map[key]["path"], "at_s": max(0.0, at_s), "gain_db": gain})
+
+        # Automatic coherent micro-SFX spotting when not already specified
+        if sh.get("kind") == "comic_2d" and "pop" not in explicit_keys and "pop" in sfx_map:
+            events.append({"key": "pop", "path": sfx_map["pop"]["path"], "at_s": st, "gain_db": -15.5})
+        if sh.get("cam_move") == "impact_shake" and "thud" not in explicit_keys and "boom" not in explicit_keys and "thud" in sfx_map:
+            events.append({"key": "thud", "path": sfx_map["thud"]["path"], "at_s": st, "gain_db": -16.0})
+        for fx in sh.get("fx") or []:
+            ft = fx["type"]
+            if ft == "electric_arcs" and "zap" not in explicit_keys and "zap" in sfx_map:
+                events.append({"key": "zap", "path": sfx_map["zap"]["path"], "at_s": st, "gain_db": -18.5})
+            elif ft == "freeze_beam" and "freeze" not in explicit_keys and "freeze" in sfx_map:
+                events.append({"key": "freeze", "path": sfx_map["freeze"]["path"], "at_s": st, "gain_db": -17.5})
+        for sc in sh.get("screens") or []:
+            if sc["template"] in ("counter_hero", "stadium_flipboard") and "tick" not in explicit_keys and "tick" in sfx_map:
+                events.append({"key": "tick", "path": sfx_map["tick"]["path"], "at_s": st + 0.15, "gain_db": -20.0})
+    return events
+
+
+def _build_base_video(story: Dict[str, Any], shot_mp4s: Dict[str, Path], out_base: Path) -> None:
+    fps = int(story["meta"].get("fps", 30))
+    inputs: List[str] = []
+    f_parts: List[str] = []
+    concat_labels: List[str] = []
+    in_idx = 0
+
+    for idx, sh in enumerate(story["shots"]):
+        sid = sh["id"]
+        dur_s = max(0.25, float(sh["end_s"]) - float(sh["start_s"]))
+        dur_f = max(1, int(round(dur_s * fps)))
+        if sh["kind"] == "3d":
+            inputs.extend(["-i", str(shot_mp4s[sid])])
+            f_parts.append(
+                f"[{in_idx}:v]fps={fps}/1,scale=1080:1920:flags=lanczos,setsar=1,trim=end_frame={dur_f},setpts=PTS-STARTPTS,format=yuv420p[v{idx}]"
+            )
+            in_idx += 1
+        else:
+            f_parts.append(
+                f"color=c=0x111827:s=1080x1920:r={fps}:d={(dur_f + 1)/fps:.6f},trim=end_frame={dur_f},format=yuv420p[v{idx}]"
+            )
+        concat_labels.append(f"[v{idx}]")
+
+    f_parts.append(f"{''.join(concat_labels)}concat=n={len(concat_labels)}:v=1:a=0,fps={fps}/1,format=yuv420p[vout]")
+    _run_cmd([
+        "ffmpeg", "-y", "-loglevel", "error",
+        *inputs,
+        "-filter_complex", ";".join(f_parts),
+        "-map", "[vout]",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "15",
+        "-pix_fmt", "yuv420p",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+        "-an",
+        str(out_base),
+    ])
+
+
+def _build_story_audio(
+    story: Dict[str, Any],
+    story_dir: Path,
+    work_dir: Path,
+    exact_dur_s: float,
+    dst_wav: Path,
+) -> None:
+    meta = story["meta"]
+    vo_src = _resolve_path(meta["voice_file"], story_dir)
+    if not vo_src.exists():
+        alt = story_dir / "voice_48k.wav"
+        if alt.exists():
+            vo_src = alt
+        else:
+            raise FileNotFoundError(f"Voice file not found: {meta['voice_file']}")
+
+    vo_clean = work_dir / "_vo_clean.wav"
+    vo_norm = work_dir / "_vo_norm.wav"
+
+    _run_cmd([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-i", str(vo_src),
+        "-af", "highpass=f=80,afftdn=nf=-26:nr=6,alimiter=limit=0.80:level=disabled",
+        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le",
+        str(vo_clean),
+    ])
+
+    p1 = _run_cmd(
+        ["ffmpeg", "-hide_banner", "-i", str(vo_clean), "-af", "loudnorm=I=-14.0:TP=-1.8:LRA=7.0:print_format=json", "-f", "null", "-"],
+        capture=True,
+    )
+    m = re.search(r"\{[\s\S]*?\}", p1.stderr)
+    if not m:
+        raise RuntimeError(f"loudnorm pass-1 JSON missing:\n{p1.stderr}")
+    ln = json.loads(m.group(0))
+    ln_filter = (
+        f"loudnorm=I=-14.0:TP=-1.8:LRA=7.0:"
+        f"measured_I={ln['input_i']}:measured_LRA={ln['input_lra']}:"
+        f"measured_TP={ln['input_tp']}:measured_thresh={ln['input_thresh']}:"
+        f"offset={ln['target_offset']}:linear=true"
+    )
+    _run_cmd([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-i", str(vo_clean),
+        "-af", ln_filter,
+        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le",
+        str(vo_norm),
+    ])
+
+    sfx_manifest = bootstrap_sfx_manifest(ensure_synth=True)
+    sfx_events = _auto_spot_sfx(story, sfx_manifest["sfx"])
+    music_raw = meta.get("music_track")
+    music_path = _resolve_path(music_raw, story_dir) if music_raw else None
+    has_music = bool(music_path and music_path.exists())
+
+    inputs = ["-i", str(vo_norm)]
+    fg = ["[0:a]aformat=sample_rates=48000:channel_layouts=stereo[voice]"]
+    mix_labels = ["[voice]"]
+    nxt = 1
+
+    if has_music and music_path is not None:
+        inputs.extend(["-stream_loop", "-1", "-i", str(music_path)])
+        m_gain = float(meta.get("music_gain_db", -18.0))
+        drop_s = meta.get("rehook_drop_s")
+        drop_filter = ""
+        if drop_s is not None:
+            ds = float(drop_s)
+            # Dramatic -18 dB dip for 1.5s centered on Beat-5 Re-Hook ("Wait, what's the problem?")
+            drop_filter = f",volume='if(between(t,{max(0.0, ds - 0.75):.3f},{ds + 0.75:.3f}),0.125,1.0)':eval=frame"
+        fade_st = max(0.0, exact_dur_s - 0.6)
+        fg.append(
+            f"[{nxt}:a]atrim=0:{exact_dur_s:.6f},asetpts=PTS-STARTPTS,"
+            f"volume={m_gain:.1f}dB{drop_filter},afade=t=out:st={fade_st:.4f}:d=0.60,"
+            f"aformat=sample_rates=48000:channel_layouts=stereo[mus_raw];"
+            f"[voice]asplit=2[v_main][v_sc];"
+            f"[mus_raw][v_sc]sidechaincompress=threshold=0.02:ratio=6:attack=250:release=450[mus_duck]"
+        )
+        mix_labels = ["[v_main]", "[mus_duck]"]
+        nxt += 1
+
+    for ev in sfx_events:
+        sp = Path(ev["path"])
+        if not sp.exists():
+            continue
+        inputs.extend(["-i", str(sp)])
+        delay_ms = max(0, int(round(float(ev["at_s"]) * 1000)))
+        fg.append(
+            f"[{nxt}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+            f"volume={float(ev['gain_db']):.1f}dB,adelay={delay_ms}|{delay_ms}[sfx{nxt}]"
+        )
+        mix_labels.append(f"[sfx{nxt}]")
+        nxt += 1
+
+    out_st = max(0.0, exact_dur_s - 0.006)
+    fg.append(
+        f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,"
+        f"alimiter=limit=0.82:level=disabled,apad,atrim=0:{exact_dur_s:.6f},"
+        f"afade=t=out:st={out_st:.6f}:d=0.006[aout]"
+    )
+    _run_cmd([
+        "ffmpeg", "-y", "-loglevel", "error",
+        *inputs,
+        "-filter_complex", ";".join(fg),
+        "-map", "[aout]",
+        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le",
+        str(dst_wav),
+    ])
+
+    vo_clean.unlink(missing_ok=True)
+    vo_norm.unlink(missing_ok=True)
+
+
+def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: float) -> Dict[str, Any]:
+    meta = story["meta"]
+    fps = int(meta.get("fps", 30))
+    accent = meta.get("caption_accent_color", "#FACC15")
+    cues = compile_captions(words_tsv, story, accent_color=accent)
+    total_frames = max(1, int(round(exact_dur_s * fps)))
+
+    comic_cards = []
+    for sh in story["shots"]:
+        if sh["kind"] == "comic_2d":
+            cc = sh["comic_card"]
+            comic_cards.append({
+                "id": sh["id"],
+                "start_s": float(sh["start_s"]),
+                "end_s": float(sh["end_s"]),
+                "headline": cc["headline"],
+                "subline": cc.get("subline"),
+                "bg_primary": cc.get("bg_primary", "#F97316"),
+                "bg_secondary": cc.get("bg_secondary", "#FACC15"),
+                "accent_color": cc.get("accent_color", "#FEF08A"),
+                "icon": cc.get("icon", "hooded"),
+            })
+
+    return {
+        "clip_id": meta["slug"],
+        "campaign_id": "yt_shorts_3d",
+        "width": 1080,
+        "height": 1920,
+        "fps": fps,
+        "duration_frames": total_frames,
+        "duration_s": round(exact_dur_s, 4),
+        "style": {
+            "style_id": "viral_3d_pop",
+            "colors": {
+                "background": "#0B0D10",
+                "surface": "#141820",
+                "accent": accent,
+                "speakers": {"narrator": "#FFFFFF"},
+                "stroke": "#000000",
+            },
+            "typography": {
+                "font_family": "\"Arial Black\", \"Impact\", \"Inter\", sans-serif",
+                "card_font_family": "\"Inter\", \"Arial Black\", sans-serif",
+                "mono_font_family": "\"Consolas\", monospace",
+                "caption_font_size_px": 66,
+                "banner_font_size_px": 48,
+                "stroke_width_px": 14,
+                "emphasis_font_boost": 1.09,
+                "uppercase_captions": True,
+            },
+            "banner_mode": "none",
+            "caption_mode": "viral-3d-pop",
+            "safe_zone": {
+                "top_px": 160,
+                "bottom_px": 420,
+                "symmetric_x_padding_px": 80,
+                "right_rail_x_px": 920,
+                "banner_y_px": 220,
+                "caption_y_px": 1420,
+                "caption_max_y_px": 1580,
+            },
+        },
+        "banner": {"enabled": False, "mode": "none"},
+        "captions": cues,
+        "cards": [],
+        "lower_thirds": [],
+        "interstitials": [],
+        "chevron_lists": [],
+        "comic_cards": comic_cards,
+        "brand": {"enabled": False, "mode": "none", "outro_duration_s": 0, "outro_frames": 0, "outro_start_s": exact_dur_s, "outro_bg_color": "#000000", "watermark_position": "top-left", "watermark_opacity": 0, "watermark_max_width_px": 120, "safe_top_y_px": 160},
+    }
+
+
+def render_story(
+    story_dir: Path,
+    precheck: bool = False,
+    render: bool = False,
+    only_shot: Optional[str] = None,
+    skip_blender: bool = False,
+    keep_cache: bool = False,
+    samples: Optional[int] = None,
+    allow_short: bool = False,
+    update_tracker: bool = False,
+    port: int = 3405,
+) -> Dict[str, Any]:
+    t_total_0 = time.perf_counter()
+    sb_path = story_dir / "storyboard.json"
+    san = sanitize_storyboard(sb_path)
+    if san["status"] != "pass":
+        raise RuntimeError("sanitize_story.py FAILED:\n" + "\n".join(san["errors"]))
+
+    story = json.loads(sb_path.read_text(encoding="utf-8-sig"))
+    meta = story["meta"]
+    slug = meta["slug"]
+    fps = int(meta.get("fps", 30))
+    use_samples = int(samples or meta.get("samples", 16))
+    cast = story["cast"]
+    out_dir = story_dir / "out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    env_json = story_dir / "speech_envelope.json"
+    envelope_frames = json.loads(env_json.read_text(encoding="utf-8")).get("frames", []) if env_json.exists() else []
+    words_tsv = story_dir / "words.tsv"
+
+    blender_info = probe_blender_version()
+    blender_exe = Path(blender_info["path"])
+
+    if precheck:
+        t_pre0 = time.perf_counter()
+        tiles_dir = out_dir / "_precheck_tiles"
+        assets_root = out_dir / "_shot_assets"
+        if tiles_dir.exists():
+            shutil.rmtree(tiles_dir)
+        tiles_dir.mkdir(parents=True, exist_ok=True)
+
+        blender_tasks = []
+        tiles_order: List[Tuple[str, Path]] = []
+        shots_3d_count = 0
+
+        for sh in story["shots"]:
+            sid = sh["id"]
+            if only_shot and sid != only_shot:
+                continue
+            tile_png = tiles_dir / f"{sid}.png"
+            tiles_order.append((sid, tile_png))
+            if sh["kind"] == "comic_2d":
+                _render_comic_preview_tile(sh, tile_png)
+            else:
+                shots_3d_count += 1
+                s_assets = _prepare_shot_assets(sh, cast, envelope_frames, assets_root, fps, precheck_only=True)
+                blender_tasks.append({"shot_id": sid, "assets": s_assets, "output_path": str(tile_png.resolve())})
+
+        if blender_tasks:
+            manifest_p = out_dir / "_precheck_manifest.json"
+            manifest_p.write_text(
+                json.dumps({"mode": "precheck", "samples": 4, "story": story, "envelope_frames": envelope_frames, "tasks": blender_tasks}),
+                encoding="utf-8",
+            )
+            res = _run_cmd(
+                [str(blender_exe), "--background", "--python", str(ENGINE_DIR / "blender_studio" / "render_shot.py"), "--", "--manifest", str(manifest_p.resolve())],
+                capture=True,
+            )
+            for ln in res.stdout.splitlines():
+                if "[SHOT_DONE]" in ln:
+                    print(ln)
+            manifest_p.unlink(missing_ok=True)
+
+        grid_jpg = REPO_ROOT / "tmp" / f"_precheck_{slug}.jpg"
+        _build_precheck_grid(tiles_order, grid_jpg)
+        shutil.rmtree(tiles_dir, ignore_errors=True)
+        shutil.rmtree(assets_root, ignore_errors=True)
+        dt = time.perf_counter() - t_pre0
+        out = {
+            "mode": "precheck",
+            "blender_version": blender_info["version_str"],
+            "grid_path": str(grid_jpg),
+            "shots_3d": shots_3d_count,
+            "elapsed_s": round(dt, 2),
+        }
+        print(json.dumps(out, indent=2))
+        if not render:
+            return out
+
+    # Full render pipeline
+    cache_dir = out_dir / "shots_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    assets_root = out_dir / "_shot_assets"
+    shot_mp4s: Dict[str, Path] = {}
+    blender_tasks = []
+    cache_hits = 0
+    cache_misses = 0
+
+    for sh in story["shots"]:
+        sid = sh["id"]
+        if sh["kind"] != "3d":
+            continue
+        dur_s = max(0.25, float(sh["end_s"]) - float(sh["start_s"]))
+        num_f = max(1, int(round(dur_s * fps)))
+        st_f = max(0, int(round(float(sh["start_s"]) * fps)))
+        env_slice = envelope_frames[st_f : st_f + num_f] if envelope_frames else []
+        r_style = str(sh.get("render_style_override") or meta["world_render_style"])
+        sh_hash = _shot_hash(sh, {**meta, "world_render_style": r_style}, cast, env_slice, use_samples)
+        c_path = cache_dir / f"{sid}_{sh_hash}.mp4"
+        shot_mp4s[sid] = c_path
+
+        force_re = bool(only_shot and sid == only_shot)
+        if c_path.exists() and not force_re:
+            cache_hits += 1
+            print(f"[CACHE HIT] {sid} -> {c_path.name}")
+        elif skip_blender:
+            if not c_path.exists():
+                raise RuntimeError(f"--skip-blender specified but cached shot missing: {c_path}")
+            cache_hits += 1
+            print(f"[CACHE HIT] {sid} -> {c_path.name}")
+        else:
+            cache_misses += 1
+            print(f"[RENDER] {sid} (cache miss -> {c_path.name})")
+            s_assets = _prepare_shot_assets(sh, cast, envelope_frames, assets_root, fps, precheck_only=False)
+            blender_tasks.append({"shot_id": sid, "assets": s_assets, "output_path": str(c_path.resolve())})
+
+    blender_elapsed_s = 0.0
+    if blender_tasks and not skip_blender:
+        t_b0 = time.perf_counter()
+        manifest_p = out_dir / "_render_manifest.json"
+        manifest_p.write_text(
+            json.dumps({"mode": "render", "samples": use_samples, "story": story, "envelope_frames": envelope_frames, "tasks": blender_tasks}),
+            encoding="utf-8",
+        )
+        res = _run_cmd(
+            [str(blender_exe), "--background", "--python", str(ENGINE_DIR / "blender_studio" / "render_shot.py"), "--", "--manifest", str(manifest_p.resolve())],
+            capture=True,
+        )
+        for ln in res.stdout.splitlines():
+            if "[SHOT_DONE]" in ln:
+                print(ln)
+        manifest_p.unlink(missing_ok=True)
+        blender_elapsed_s = time.perf_counter() - t_b0
+
+    base_3d = out_dir / "base_3d.mp4"
+    _build_base_video(story, shot_mp4s, base_3d)
+    exact_v_dur = _probe_video_duration(base_3d)
+
+    audio_master = out_dir / "_audio_story_master.wav"
+    _build_story_audio(story, story_dir, out_dir, exact_v_dur, audio_master)
+
+    props = _build_remotion_props(story, words_tsv, exact_v_dur)
+    props_path = out_dir / "_resolved_story.json"
+    props_path.write_text(json.dumps(props, indent=2), encoding="utf-8")
+
+    overlay_mov = out_dir / "_overlay_story_alpha.mov"
+    _run_cmd([
+        "npx", "remotion", "render",
+        "src/index.ts", "UniversalOverlay",
+        str(overlay_mov.resolve()),
+        f"--props={props_path.resolve()}",
+        f"--port={port}",
+    ], cwd=REMOTION_DIR)
+
+    final_mp4 = out_dir / f"final_{slug}.mp4"
+    _run_cmd([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-i", str(base_3d),
+        "-i", str(overlay_mov),
+        "-i", str(audio_master),
+        "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[v]",
+        "-map", "[v]", "-map", "2:a",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+        "-pix_fmt", "yuv420p",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+        "-t", f"{exact_v_dur:.6f}",
+        "-movflags", "+faststart",
+        str(final_mp4),
+    ])
+
+    qc = run_qc(
+        final_mp4,
+        campaign_path=None,
+        allow_short=allow_short,
+        clip_id=slug,
+        should_update_tracker=update_tracker,
+        profile="youtube_shorts_3d",
+    )
+
+    # Cleanup heavy intermediates; remove precheck grid automatically upon READY_FOR_YOUTUBE
+    overlay_mov.unlink(missing_ok=True)
+    audio_master.unlink(missing_ok=True)
+    props_path.unlink(missing_ok=True)
+    base_3d.unlink(missing_ok=True)
+    shutil.rmtree(assets_root, ignore_errors=True)
+    if qc["verdict"] == "READY_FOR_YOUTUBE":
+        (REPO_ROOT / "tmp" / f"_precheck_{slug}.jpg").unlink(missing_ok=True)
+        if not keep_cache:
+            shutil.rmtree(cache_dir, ignore_errors=True)
+
+    qc["cache_stats"] = {
+        "hits": cache_hits,
+        "misses": cache_misses,
+        "blender_elapsed_s": round(blender_elapsed_s, 2),
+        "total_elapsed_s": round(time.perf_counter() - t_total_0, 2),
+        "blender_version": blender_info["version_str"],
+    }
+    print(json.dumps(qc, indent=2))
+    if qc["verdict"] != "READY_FOR_YOUTUBE":
+        raise RuntimeError(f"QC Gate FAILED: {qc['fixes']}")
+    return qc
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="VideoCraft-Vault v5.0 3D Viral Shorts Render Orchestrator")
+    parser.add_argument("target", help="Story project directory containing storyboard.json")
+    parser.add_argument("--precheck", action="store_true", help="Render fast 270x480 4-sample preview grid tmp/_precheck_<slug>.jpg")
+    parser.add_argument("--render", action="store_true", help="Run full 3D render + audio mix + Remotion + QC Gate")
+    parser.add_argument("--only-shot", help="Force re-render only the given shot ID (e.g. S04)")
+    parser.add_argument("--skip-blender", action="store_true", help="Reuse cached shots & re-mix audio/captions/Remotion only")
+    parser.add_argument("--keep-cache", action="store_true", help="Keep out/shots_cache/ after READY_FOR_YOUTUBE")
+    parser.add_argument("--samples", type=int, help="Override EEVEE render samples (default 16)")
+    parser.add_argument("--allow-short", action="store_true", help="Skip 55-78s length requirement for short smoke tests")
+    parser.add_argument("--update-tracker", action="store_true", help="Update 05_PROJECTS/TRACKER.md on pass")
+    parser.add_argument("--port", type=int, default=3405, help="Remotion port (default 3405)")
+    args = parser.parse_args()
+
+    do_pre = args.precheck
+    do_ren = args.render or (not args.precheck)
+    render_story(
+        story_dir=Path(args.target),
+        precheck=do_pre,
+        render=do_ren,
+        only_shot=args.only_shot,
+        skip_blender=args.skip_blender,
+        keep_cache=args.keep_cache,
+        samples=args.samples,
+        allow_short=args.allow_short,
+        update_tracker=args.update_tracker,
+        port=args.port,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

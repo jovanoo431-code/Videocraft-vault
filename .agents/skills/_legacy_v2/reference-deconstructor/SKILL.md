@@ -56,4 +56,4 @@ Generare e completare una scheda canonica `02_REFERENCE_DECONSTRUCTIONS/Ref-NNN-
 
 - [ ] `02_REFERENCE_DECONSTRUCTIONS/Ref-NNN-<Slug>.md` possiede tutti i campi YAML frontmatter di [[_TEMPLATE_Reference]] compilati senza `TODO` o `null` indebiti.
 - [ ] `deconstruct_metrics.json`, `opening_grid.jpg` e `contact_sheet.jpg` sono stati letti realmente prima della stesura narrativa.
-- [ ] Zero `[[wikilink]]` rotti nel file generato.
+- [ ] Zero ``[[wikilink]]`` rotti nel file generato.
