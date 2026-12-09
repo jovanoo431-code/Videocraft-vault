@@ -20,50 +20,51 @@ except ImportError:
 if HAS_BPY:
     from .blender_env import ensure_node_tree
     from .materials import add_ink_outline, hex_to_linear_rgba, make_image_sequence_material, make_material
+    from .props_and_fx import try_import_glb
 
 
 LIGHTING_MOODS: Dict[str, Dict[str, Any]] = {
     "bright_day": {
-        "sky_top": "#4A90E2",
-        "sky_horizon": "#CFE7FF",
-        "sun_energy": 4.2,
+        "sky_top": "#2563EB",
+        "sky_horizon": "#93C5FD",
+        "sun_energy": 3.8,
         "sun_color": "#FFF6E5",
-        "sun_rot_deg": (48, 12, -32),
-        "sun_elev_deg": 38.0,
-        "fill_energy": 115.0,
-        "fill_color": "#DCEBFF",
-        "rim_energy": 160.0,
+        "sun_rot_deg": (46, 12, -32),
+        "sun_elev_deg": 32.0,
+        "fill_energy": 105.0,
+        "fill_color": "#DBEAFE",
+        "rim_energy": 145.0,
         "rim_color": "#FFFBEB",
-        "world_strength": 0.90,
+        "world_strength": 0.65,
         "physical_sky": True,
     },
     "dramatic_lab": {
         "sky_top": "#0F1D3A",
         "sky_horizon": "#1E325C",
-        "sun_energy": 2.6,
+        "sun_energy": 2.4,
         "sun_color": "#E0F2FE",
         "sun_rot_deg": (54, -22, -45),
         "sun_elev_deg": 24.0,
-        "fill_energy": 145.0,
+        "fill_energy": 140.0,
         "fill_color": "#60A5FA",
-        "rim_energy": 220.0,
-        "rim_color": "#F97316",
+        "rim_energy": 145.0,
+        "rim_color": "#38BDF8",
         "world_strength": 0.72,
         "physical_sky": False,
     },
     "moody_overcast": {
-        "sky_top": "#475569",
+        "sky_top": "#334155",
         "sky_horizon": "#94A3B8",
-        "sun_energy": 2.2,
+        "sun_energy": 2.1,
         "sun_color": "#E2E8F0",
-        "sun_rot_deg": (60, 0, -20),
+        "sun_rot_deg": (58, 0, -20),
         "sun_elev_deg": 18.0,
-        "fill_energy": 120.0,
+        "fill_energy": 115.0,
         "fill_color": "#CBD5E1",
-        "rim_energy": 130.0,
-        "rim_color": "#FFFFFF",
-        "world_strength": 0.80,
-        "physical_sky": True,
+        "rim_energy": 125.0,
+        "rim_color": "#E0F2FE",
+        "world_strength": 0.62,
+        "physical_sky": False,
     },
     "neon_hype": {
         "sky_top": "#1A0B2E",
@@ -74,7 +75,7 @@ LIGHTING_MOODS: Dict[str, Dict[str, Any]] = {
         "sun_elev_deg": 12.0,
         "fill_energy": 125.0,
         "fill_color": "#D946EF",
-        "rim_energy": 240.0,
+        "rim_energy": 195.0,
         "rim_color": "#22D3EE",
         "world_strength": 0.70,
         "physical_sky": False,
@@ -82,15 +83,15 @@ LIGHTING_MOODS: Dict[str, Dict[str, Any]] = {
     "cold_freeze": {
         "sky_top": "#0C2D48",
         "sky_horizon": "#7DD3FC",
-        "sun_energy": 3.4,
+        "sun_energy": 3.2,
         "sun_color": "#E0F7FF",
         "sun_rot_deg": (50, -15, -28),
         "sun_elev_deg": 28.0,
         "fill_energy": 130.0,
         "fill_color": "#7DD3FC",
-        "rim_energy": 190.0,
+        "rim_energy": 175.0,
         "rim_color": "#FFFFFF",
-        "world_strength": 0.85,
+        "world_strength": 0.75,
         "physical_sky": True,
     },
 }
@@ -99,6 +100,7 @@ LIGHTING_MOODS: Dict[str, Dict[str, Any]] = {
 # Guaranteed non-clipping Stage Anchors for 9:16 (1080x1920)
 _DEFAULT_CAMS = {
     "hero_med": {"loc": [0.0, -3.75, 1.32], "target": [0.0, 0.25, 1.12], "lens": 36.0},
+    "closeup_reaction": {"loc": [0.38, -2.05, 1.50], "target": [0.0, -0.25, 1.38], "lens": 44.0},
     "two_shot": {"loc": [0.0, -4.65, 1.48], "target": [0.0, 0.35, 1.18], "lens": 33.0},
     "wide_establish": {"loc": [0.22, -5.85, 1.72], "target": [0.0, 0.85, 1.28], "lens": 32.0},
     "over_shoulder": {"loc": [-1.25, -2.55, 1.48], "target": [0.55, 0.75, 1.28], "lens": 40.0},
@@ -130,16 +132,17 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
         "slots": {
             "desk_chair": {"loc": [-0.36, 0.42, 0.0], "rot_z_deg": 135.0},
             "center_hero": {"loc": [-0.45, -0.35, 0.0], "rot_z_deg": 10.0},
-            "window_peek": {"loc": [1.02, 1.50, 0.0], "rot_z_deg": 25.0},
+            "window_peek": {"loc": [1.14, 0.62, 0.0], "rot_z_deg": 52.0},
             "left_actor": {"loc": [-0.88, -0.15, 0.0], "rot_z_deg": -22.0},
-            "right_actor": {"loc": [0.88, -0.15, 0.0], "rot_z_deg": 22.0},
+            "right_actor": {"loc": [1.06, 0.45, 0.0], "rot_z_deg": 45.0},
             "bg_screen": {"loc": [0.18, 1.32, 1.22], "rot_z_deg": 0.0, "scale": 1.05},
             "hero_prop": {"loc": [-0.65, 1.16, 0.78], "rot_z_deg": 12.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
             "hero_med": {"loc": [0.88, -2.55, 1.46], "target": [0.02, 0.85, 1.12], "lens": 34.0},
-            "two_shot": {"loc": [1.05, -3.15, 1.52], "target": [0.12, 0.92, 1.16], "lens": 31.0},
+            "closeup_reaction": {"loc": [1.18, 1.48, 1.38], "target": [-0.36, 0.42, 1.24], "lens": 34.0},
+            "two_shot": {"loc": [1.05, -3.15, 1.52], "target": [0.18, 0.82, 1.16], "lens": 31.0},
             "over_shoulder": {"loc": [-1.25, -2.45, 1.48], "target": [0.15, 1.05, 1.16], "lens": 36.0},
             "screen_closeup": {"loc": [0.18, -0.95, 1.22], "target": [0.18, 1.32, 1.22], "lens": 32.0},
         },
@@ -166,11 +169,14 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "center_hero": {"loc": [0.0, -0.35, 0.0], "rot_z_deg": 0.0},
             "left_actor": {"loc": [-0.82, -0.25, 0.0], "rot_z_deg": -22.0},
             "right_actor": {"loc": [0.82, -0.25, 0.0], "rot_z_deg": 22.0},
-            "curb_seat": {"loc": [0.0, 0.72, 0.0], "rot_z_deg": 0.0},
-            "bg_screen": {"loc": [0.58, 2.55, 1.85], "rot_z_deg": 8.0, "scale": 1.58},
+            "curb_seat": {"loc": [0.0, 0.55, 0.0], "rot_z_deg": 0.0},
+            "bg_screen": {"loc": [0.58, 2.55, 1.95], "rot_z_deg": 8.0, "scale": 1.58},
             "hero_prop": {"loc": [-0.45, 1.85, 0.0], "rot_z_deg": -8.0},
         },
-        "cam_views": _DEFAULT_CAMS,
+        "cam_views": {
+            **_DEFAULT_CAMS,
+            "closeup_reaction": {"loc": [0.42, -1.35, 1.24], "target": [0.0, 0.35, 1.08], "lens": 42.0},
+        },
     },
     "retail_store": {
         "outdoor": False,
@@ -179,12 +185,12 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "desk_chair": {"loc": [-0.35, 0.65, 0.0], "rot_z_deg": 0.0},
             "left_actor": {"loc": [-0.78, -0.25, 0.0], "rot_z_deg": -20.0},
             "right_actor": {"loc": [0.78, -0.25, 0.0], "rot_z_deg": 20.0},
-            "bg_screen": {"loc": [0.55, 1.95, 1.62], "rot_z_deg": 8.0, "scale": 1.32},
+            "bg_screen": {"loc": [0.52, 1.92, 1.78], "rot_z_deg": 8.0, "scale": 1.32},
             "hero_prop": {"loc": [0.55, 0.85, 0.92], "rot_z_deg": 0.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
-            "screen_closeup": {"loc": [0.55, -0.35, 1.62], "target": [0.55, 1.95, 1.62], "lens": 33.0},
+            "screen_closeup": {"loc": [0.52, -0.38, 1.74], "target": [0.52, 1.92, 1.78], "lens": 33.0},
         },
     },
     "city_skyline": {
@@ -271,20 +277,57 @@ def _add_cyl(
     return obj
 
 
-def _add_tree(col: Any, name: str, loc: Tuple[float, float, float], render_style: str) -> None:
+def _add_gable_roof(
+    col: Any,
+    name: str,
+    loc: Tuple[float, float, float],
+    width: float,
+    depth: float,
+    peak_h: float,
+    mat: Any,
+    outline: bool = False,
+) -> Any:
+    """Create a true triangular pitched gable roof prism (never a flat box)."""
+    mesh = bpy.data.meshes.new(name + "_m")
+    bm = bmesh.new()
+    hw, hd = width * 0.5, depth * 0.5
+    v0 = bm.verts.new((-hw, -hd, 0.0))
+    v1 = bm.verts.new((hw, -hd, 0.0))
+    v2 = bm.verts.new((hw, hd, 0.0))
+    v3 = bm.verts.new((-hw, hd, 0.0))
+    vp_f = bm.verts.new((0.0, -hd, peak_h))
+    vp_b = bm.verts.new((0.0, hd, peak_h))
+    bm.faces.new((v0, v1, vp_f))
+    bm.faces.new((v2, v3, vp_b))
+    bm.faces.new((v0, vp_f, vp_b, v3))
+    bm.faces.new((v1, v2, vp_b, vp_f))
+    bm.faces.new((v3, v2, v1, v0))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = loc
+    obj.data.materials.append(mat)
+    col.objects.link(obj)
+    if outline:
+        add_ink_outline(obj, 0.008)
+    return obj
+
+
+def _add_tree(col: Any, name: str, loc: Tuple[float, float, float], render_style: str, scale: float = 1.0) -> None:
     trunk_m = make_material(f"{name}_trunk", "#78350F", render_style, "wood", 0.8)
     leaf_m = make_material(f"{name}_leaf", "#16A34A", render_style, "matte", 0.72)
-    _add_cyl(col, f"{name}_t", (loc[0], loc[1], 0.55), 0.14, 1.1, trunk_m, segments=10)
+    _add_cyl(col, f"{name}_t", (loc[0], loc[1], 0.55 * scale), 0.14 * scale, 1.1 * scale, trunk_m, segments=10)
     for idx, (dx, dy, dz, r) in enumerate([(0.0, 0.0, 1.55, 0.65), (-0.28, 0.15, 1.32, 0.48), (0.28, -0.10, 1.36, 0.46)]):
         mesh = bpy.data.meshes.new(f"{name}_c_{idx}_m")
         bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=10, radius=r)
+        bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=10, radius=r * scale)
         bm.to_mesh(mesh)
         bm.free()
         for p in mesh.polygons:
             p.use_smooth = True
         ob = bpy.data.objects.new(f"{name}_c_{idx}", mesh)
-        ob.location = (loc[0] + dx, loc[1] + dy, dz)
+        ob.location = (loc[0] + dx * scale, loc[1] + dy * scale, dz * scale)
         ob.data.materials.append(leaf_m)
         col.objects.link(ob)
 
@@ -310,10 +353,10 @@ def _setup_world_and_lights(scene: Any, col: Any, mood_name: str, render_style: 
         if hasattr(sky, "sun_rotation"):
             sky.sun_rotation = math.radians(28.0)
         if hasattr(sky, "air_density"):
-            sky.air_density = 1.2
+            sky.air_density = 1.6
         if hasattr(sky, "ozone_density"):
-            sky.ozone_density = 1.2
-        bg.inputs["Strength"].default_value = 0.60
+            sky.ozone_density = 1.6
+        bg.inputs["Strength"].default_value = 0.36
         nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     else:
         bg.inputs["Strength"].default_value = float(mood["world_strength"])
@@ -321,15 +364,15 @@ def _setup_world_and_lights(scene: Any, col: Any, mood_name: str, render_style: 
         sep = nt.nodes.new("ShaderNodeSeparateXYZ")
         nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
         cr = nt.nodes.new("ShaderNodeValToRGB")
-        cr.color_ramp.elements[0].position = 0.35
+        cr.color_ramp.elements[0].position = 0.25
         cr.color_ramp.elements[0].color = hex_to_linear_rgba(mood["sky_horizon"], 1.0)
-        cr.color_ramp.elements[1].position = 0.78
+        cr.color_ramp.elements[1].position = 0.72
         cr.color_ramp.elements[1].color = hex_to_linear_rgba(mood["sky_top"], 1.0)
         nt.links.new(sep.outputs["Z"], cr.inputs["Fac"])
         nt.links.new(cr.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
-    # 3-Point Cinema Lighting: Key Sun + Warm/Cool Fill + Rim separation
+    # 3-Point Cinema Lighting: Key Sun + Warm/Cool Fill + Balanced Rim separation
     sun_d = bpy.data.lights.new("VC_KeySun", type="SUN")
     sun_d.energy = float(mood["sun_energy"]) * (1.12 if render_style == "cel_comic" else 1.0)
     sun_d.color = hex_to_linear_rgba(mood["sun_color"])[:3]
@@ -341,7 +384,7 @@ def _setup_world_and_lights(scene: Any, col: Any, mood_name: str, render_style: 
     fill_d = bpy.data.lights.new("VC_FillArea", type="AREA")
     fill_d.energy = float(mood["fill_energy"])
     fill_d.color = hex_to_linear_rgba(mood["fill_color"])[:3]
-    fill_d.size = 4.8
+    fill_d.size = 5.2
     if hasattr(fill_d, "use_shadow"):
         fill_d.use_shadow = False
     fill = bpy.data.objects.new("VC_FillArea", fill_d)
@@ -356,8 +399,8 @@ def _setup_world_and_lights(scene: Any, col: Any, mood_name: str, render_style: 
     if hasattr(rim_d, "use_shadow"):
         rim_d.use_shadow = False
     rim = bpy.data.objects.new("VC_RimArea", rim_d)
-    rim.location = (2.2, 2.8, 3.0)
-    rim.rotation_euler = (math.radians(-62), 0.0, math.radians(145))
+    rim.location = (1.4, 1.5, 3.2)
+    rim.rotation_euler = (math.radians(-52), 0.0, math.radians(155))
     col.objects.link(rim)
 
 
@@ -448,15 +491,17 @@ def build_environment(
         metal_m = make_material("bd_metal", "#475569", render_style, "brushed_metal", 0.3, 0.8)
         rgb_m = make_material("bd_pc_rgb", "#D946EF", render_style, "neon_emission", emission_strength=3.0)
         cyan_m = make_material("bd_pc_cyan", "#38BDF8", render_style, "neon_emission", emission_strength=2.6)
-        sky_w = make_material("bd_win_sky", "#7DD3FC", render_style, "neon_emission", emission_strength=2.2)
+        lamp_glow = make_material("bd_lamp_g", "#FDE68A", render_style, "neon_emission", emission_strength=2.8)
+        sky_w = make_material("bd_win_sky", "#60A5FA", render_style, "neon_emission", emission_strength=1.9)
         curtain_m = make_material("bd_curtain", "#1E40AF", render_style, "matte", 0.85)
 
-        _add_box(col, "bd_floor", (0, 0.5, -0.05), (8, 8, 0.1), fl)
-        _add_box(col, "bd_back_wall", (0, 2.45, 2.0), (8, 0.2, 4.2), wall)
-        _add_box(col, "bd_baseboard", (0, 2.34, 0.08), (8, 0.05, 0.16), trim)
-        _add_box(col, "bd_left_wall", (-2.4, 0.5, 2.0), (0.2, 7, 4.2), wall)
+        _add_box(col, "bd_floor", (0, 0.5, -0.05), (9, 9, 0.1), fl)
+        _add_box(col, "bd_back_wall", (0, 2.45, 2.0), (9, 0.2, 4.2), wall)
+        _add_box(col, "bd_right_wall", (3.2, 0.5, 2.0), (0.2, 8, 4.2), wall)
+        _add_box(col, "bd_baseboard", (0, 2.34, 0.08), (9, 0.05, 0.16), trim)
+        _add_box(col, "bd_left_wall", (-2.4, 0.5, 2.0), (0.2, 8, 4.2), wall)
 
-        # Real framed window with sky light & curtains
+        # Framed window with sky light & curtains
         _add_box(col, "bd_win_outer", (1.42, 2.34, 1.80), (1.36, 0.10, 1.40), trim, outline=cel_out)
         _add_box(col, "bd_win_sky", (1.42, 2.31, 1.80), (1.16, 0.04, 1.20), sky_w)
         _add_box(col, "bd_win_bar_v", (1.42, 2.28, 1.80), (0.05, 0.06, 1.24), trim)
@@ -464,26 +509,43 @@ def build_environment(
         _add_box(col, "bd_curt_l", (0.76, 2.24, 1.82), (0.24, 0.12, 1.65), curtain_m)
         _add_box(col, "bd_curt_r", (2.08, 2.24, 1.82), (0.24, 0.12, 1.65), curtain_m)
 
-        # Framed posters & bookshelf on left side
-        for idx, (px, pz, pcol) in enumerate([(-1.05, 2.05, "#D946EF"), (-0.35, 2.20, "#FACC15")]):
-            _add_box(col, f"bd_pf_{idx}", (px, 2.34, pz), (0.56, 0.04, 0.72), trim)
-            _add_box(col, f"bd_pi_{idx}", (px, 2.31, pz), (0.46, 0.03, 0.62), make_material(f"bd_pcol_{idx}", pcol, render_style, "neon_emission", emission_strength=1.2))
-        _add_box(col, "bd_shelf", (-1.85, 2.15, 0.95), (0.85, 0.36, 1.90), make_material("bd_sh_w", "#78350F", render_style, "wood", 0.55))
-        for bz, bcol in ((0.68, "#EF4444"), (1.12, "#38BDF8"), (1.56, "#22C55E")):
-            _add_box(col, f"bd_books_{bz}", (-1.85, 2.10, bz), (0.55, 0.24, 0.28), make_material(f"bd_bk_{bz}", bcol, render_style, "matte"))
+        # Multi-layered Graphic Art Posters (zero flat monochrome squares!)
+        poster_specs = [
+            (-1.05, 2.05, "#1E1B4B", "#D946EF", "#38BDF8"),
+            (-0.35, 2.18, "#0F172A", "#FACC15", "#EF4444"),
+        ]
+        for idx, (px, pz, pbg, pa1, pa2) in enumerate(poster_specs):
+            _add_box(col, f"bd_pf_{idx}", (px, 2.34, pz), (0.58, 0.04, 0.74), trim)
+            _add_box(col, f"bd_pbg_{idx}", (px, 2.31, pz), (0.48, 0.03, 0.64), make_material(f"bd_pbg_{idx}", pbg, render_style, "matte"))
+            _add_cyl(col, f"bd_psun_{idx}", (px, 2.29, pz + 0.06), 0.14, 0.02, make_material(f"bd_pa1_{idx}", pa1, render_style, "neon_emission", emission_strength=1.5), (90, 0, 0), 18)
+            _add_box(col, f"bd_pbar_{idx}", (px, 2.28, pz - 0.16), (0.36, 0.02, 0.09), make_material(f"bd_pa2_{idx}", pa2, render_style, "neon_emission", emission_strength=1.3))
 
-        # Real 4-legged Studio Desk + Monitor Stand + Mat + Keyboard + Mouse + Gaming RGB PC
-        _add_box(col, "bd_desk_top", (0.0, 1.24, 0.74), (1.92, 0.76, 0.06), desk_m, outline=cel_out)
-        for lx, ly in ((-0.88, 0.92), (0.88, 0.92), (-0.88, 1.56), (0.88, 1.56)):
-            _add_box(col, f"bd_dleg_{lx}_{ly}", (lx, ly, 0.36), (0.055, 0.055, 0.72), metal_m)
-        _add_box(col, "bd_desk_mat", (0.05, 1.12, 0.775), (0.92, 0.42, 0.01), make_material("bd_mat", "#0F172A", render_style, "matte"))
-        _add_box(col, "bd_kb", (0.02, 1.05, 0.79), (0.44, 0.16, 0.025), rgb_m)
-        _add_box(col, "bd_mouse", (0.36, 1.05, 0.79), (0.075, 0.11, 0.03), cyan_m)
-        _add_box(col, "bd_mon_stand", (0.05, 1.38, 0.88), (0.12, 0.08, 0.24), metal_m)
-        # Glass Gaming PC tower with glowing RGB fans
-        _add_box(col, "bd_pc_case", (-0.68, 1.22, 1.02), (0.28, 0.48, 0.50), make_material("bd_pc", "#090D16", render_style, "brushed_metal", 0.3, 0.8), outline=cel_out)
-        _add_box(col, "bd_pc_fan1", (-0.68, 0.97, 1.12), (0.16, 0.02, 0.16), rgb_m)
-        _add_box(col, "bd_pc_fan2", (-0.68, 0.97, 0.92), (0.16, 0.02, 0.16), cyan_m)
+        # Packed Bookcase (frames behind desk & closeup_reaction!)
+        _add_box(col, "bd_shelf", (-1.85, 2.15, 0.95), (0.95, 0.36, 1.90), make_material("bd_sh_w", "#78350F", render_style, "wood", 0.55))
+        book_palette = ("#EF4444", "#38BDF8", "#22C55E", "#FACC15", "#D946EF", "#F97316")
+        for r_i, bz in enumerate((0.46, 0.94, 1.42)):
+            for b_i in range(5):
+                bm_k = make_material(f"bd_bk_{r_i}_{b_i}", book_palette[(r_i + b_i) % len(book_palette)], render_style, "matte")
+                _add_box(col, f"bd_book_{r_i}_{b_i}", (-2.12 + b_i * 0.13, 2.08, bz + 0.13), (0.095, 0.22, 0.26), bm_k, (0, 6 if b_i == 4 else 0, 0))
+
+        # Optional GLB desk setup override or rich procedural 4-legged desk + lamp + mug + RGB PC
+        if try_import_glb("desk_setup", col, loc=(0.0, 1.24, 0.0), scale=1.0, target_height=1.15) is None:
+            _add_box(col, "bd_desk_top", (0.0, 1.24, 0.74), (1.92, 0.76, 0.06), desk_m, outline=cel_out)
+            for lx, ly in ((-0.88, 0.92), (0.88, 0.92), (-0.88, 1.56), (0.88, 1.56)):
+                _add_box(col, f"bd_dleg_{lx}_{ly}", (lx, ly, 0.36), (0.055, 0.055, 0.72), metal_m)
+            _add_box(col, "bd_desk_mat", (0.05, 1.12, 0.775), (0.92, 0.42, 0.01), make_material("bd_mat", "#0F172A", render_style, "matte"))
+            _add_box(col, "bd_kb", (0.02, 1.05, 0.79), (0.44, 0.16, 0.025), rgb_m)
+            _add_box(col, "bd_mouse", (0.36, 1.05, 0.79), (0.075, 0.11, 0.03), cyan_m)
+            _add_box(col, "bd_mon_stand", (0.05, 1.38, 0.88), (0.12, 0.08, 0.24), metal_m)
+            # Warm desk lamp + coffee mug
+            _add_cyl(col, "bd_lamp_base", (0.84, 1.46, 0.79), 0.09, 0.03, metal_m, segments=14)
+            _add_cyl(col, "bd_lamp_stem", (0.84, 1.46, 0.96), 0.018, 0.32, metal_m, (12, -10, 0), segments=10)
+            _add_cyl(col, "bd_lamp_shade", (0.78, 1.42, 1.12), 0.11, 0.14, lamp_glow, (18, -14, 0), segments=14)
+            _add_cyl(col, "bd_mug", (-0.36, 1.02, 0.83), 0.045, 0.11, make_material("bd_mug_m", "#F8FAFC", render_style, "matte"), segments=14)
+            # Glass Gaming PC tower with glowing RGB fans
+            _add_box(col, "bd_pc_case", (-0.68, 1.22, 1.02), (0.28, 0.48, 0.50), make_material("bd_pc", "#090D16", render_style, "brushed_metal", 0.3, 0.8), outline=cel_out)
+            _add_box(col, "bd_pc_fan1", (-0.68, 0.97, 1.12), (0.16, 0.02, 0.16), rgb_m)
+            _add_box(col, "bd_pc_fan2", (-0.68, 0.97, 0.92), (0.16, 0.02, 0.16), cyan_m)
 
     elif env_name == "tech_lab_vault":
         fl = make_material("lv_floor", "#0F172A", render_style, "brushed_metal", 0.22, 0.75)
@@ -496,8 +558,12 @@ def build_environment(
 
         _add_box(col, "lv_floor", (0, 1.0, -0.05), (14, 14, 0.1), fl)
         _add_box(col, "lv_wall", (0, 3.65, 2.6), (14, 0.3, 5.6), wall)
+        # Enclosing side walls & ceiling slab eliminate stray oblique light-leak triangles
+        _add_box(col, "lv_side_l", (-4.2, 0.8, 2.6), (0.3, 10, 5.6), wall)
+        _add_box(col, "lv_side_r", (4.2, 0.8, 2.6), (0.3, 10, 5.6), wall)
+        _add_box(col, "lv_ceil", (0, 1.0, 5.15), (14, 12, 0.3), wall)
 
-        # True 3D Recessed Vault Door Frame & Radial Bolts (clean behind low props)
+        # True 3D Recessed Vault Door Frame & Radial Bolts
         _add_cyl(col, "lv_vault_outer", (0, 3.44, 1.48), 1.38, 0.26, steel, (90, 0, 0), 28, outline=cel_out)
         _add_cyl(col, "lv_vault_inner", (0, 3.36, 1.48), 1.12, 0.22, wall, (90, 0, 0), 28)
         for bi in range(12):
@@ -507,102 +573,194 @@ def build_environment(
             _add_box(col, f"lv_spoke_{ang}", (0, 3.22, 1.48), (0.88, 0.06, 0.06), gold, (0, ang, 0))
         _add_cyl(col, "lv_hub", (0, 3.20, 1.48), 0.18, 0.12, steel, (90, 0, 0), 16)
 
-        # 4 Server Racks with Glowing Status LEDs on Left & Right Wings
+        # 4 Server Racks (or curated GLB racks) with Glowing Status LEDs
         for rx in (-2.25, -1.45, 1.45, 2.25):
-            _add_box(col, f"lv_sr_{rx}", (rx, 2.75, 1.35), (0.68, 0.68, 2.70), rack_m, outline=cel_out)
-            for row_i in range(7):
-                lz = 0.45 + row_i * 0.32
-                _add_box(col, f"lv_led_{rx}_{row_i}", (rx, 2.40, lz), (0.50, 0.02, 0.045), led_b if row_i % 2 == 0 else led_g)
+            if try_import_glb("server_rack", col, loc=(rx, 2.75, 0.0), scale=1.0, target_height=2.70) is None:
+                _add_box(col, f"lv_sr_{rx}", (rx, 2.75, 1.35), (0.68, 0.68, 2.70), rack_m, outline=cel_out)
+                for row_i in range(7):
+                    lz = 0.45 + row_i * 0.32
+                    _add_box(col, f"lv_led_{rx}_{row_i}", (rx, 2.40, lz), (0.50, 0.02, 0.045), led_b if row_i % 2 == 0 else led_g)
 
     elif env_name == "suburban_street":
         asph = make_material("st_road", "#334155", render_style, "asphalt", 0.9)
         stripe = make_material("st_stripe", "#FACC15", render_style, "matte", 0.7)
         curb = make_material("st_curb", "#CBD5E1", render_style, "concrete", 0.85)
-        grass = make_material("st_grass", "#4ADE80", render_style, "grass", 0.85)
+        grass = make_material("st_grass", "#22C55E", render_style, "grass", 0.85)
+        hill_m = make_material("st_hill", "#15803D", render_style, "grass", 0.90)
+        fence_m = make_material("st_fence", "#F8FAFC", render_style, "wood", 0.65)
         house_a = make_material("st_house_a", "#FEF3C7", render_style, "painted_plaster")
         house_b = make_material("st_house_b", "#E0F2FE", render_style, "painted_plaster")
+        house_c = make_material("st_house_c", "#FCE7F3", render_style, "painted_plaster")
         roof_o = make_material("st_roof_o", "#EA580C", render_style, "roof_tile")
         roof_g = make_material("st_roof_g", "#0F766E", render_style, "roof_tile")
-        win_m = make_material("st_win", "#38BDF8", render_style, "neon_emission", emission_strength=1.5)
+        roof_s = make_material("st_roof_s", "#475569", render_style, "roof_tile")
+        win_m = make_material("st_win", "#38BDF8", render_style, "neon_emission", emission_strength=1.4)
+        trim_w = make_material("st_wtrim", "#FFFFFF", render_style, "matte")
         door_m = make_material("st_door", "#78350F", render_style, "wood")
 
-        _add_box(col, "st_road", (0, -0.5, -0.06), (24, 3.6, 0.12), asph)
-        for sx in range(-6, 8, 2):
+        _add_box(col, "st_road", (0, -0.55, -0.06), (34, 3.8, 0.12), asph)
+        for sx in range(-10, 12, 2):
             _add_box(col, f"st_dash_{sx}", (sx, -0.45, 0.005), (0.85, 0.12, 0.01), stripe)
-        # Raised curb right at y=0.95..1.55 (top Z=0.24 matching curb_seat!)
-        _add_box(col, "st_sidewalk", (0, 1.25, 0.12), (24, 1.4, 0.24), curb, outline=cel_out)
-        _add_box(col, "st_lawn", (0, 5.5, 0.05), (24, 7.5, 0.1), grass)
+        # Sidewalk + Lawn extending cleanly into distant rolling hills (zero white horizon void!)
+        _add_box(col, "st_sidewalk", (0, 1.35, 0.12), (34, 1.5, 0.24), curb, outline=cel_out)
+        _add_box(col, "st_lawn", (0, 9.5, 0.05), (42, 16.0, 0.10), grass)
 
-        for idx, (hx, hc, rc) in enumerate([(-2.8, house_a, roof_o), (2.5, house_b, roof_g)]):
-            _add_box(col, f"st_house_{idx}", (hx, 5.2, 1.25), (3.1, 2.6, 2.5), hc, outline=cel_out)
-            _add_box(col, f"st_roof_{idx}", (hx, 5.2, 2.75), (3.45, 2.95, 0.65), rc, outline=cel_out)
-            _add_box(col, f"st_door_{idx}", (hx, 3.88, 0.72), (0.55, 0.06, 1.25), door_m)
-            for wx in (-0.85, 0.85):
-                _add_box(col, f"st_win_{idx}_{wx}", (hx + wx, 3.88, 1.55), (0.62, 0.06, 0.62), win_m)
-        _add_tree(col, "st_tree_L", (-4.8, 3.8, 0.0), render_style)
-        _add_tree(col, "st_tree_R", (4.6, 3.8, 0.0), render_style)
+        # Rolling green hills + background treeline across horizon y=15..20
+        for hi, (hx, hy, rx, rz) in enumerate([(-6.5, 16.5, 7.5, 3.2), (0.5, 18.0, 9.0, 3.8), (7.0, 16.2, 7.2, 3.0)]):
+            mesh = bpy.data.meshes.new(f"st_hill_{hi}_m")
+            bm = bmesh.new()
+            bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1.0)
+            bm.to_mesh(mesh)
+            bm.free()
+            for p in mesh.polygons:
+                p.use_smooth = True
+            hob = bpy.data.objects.new(f"st_hill_{hi}", mesh)
+            hob.location = (hx, hy, -0.6)
+            hob.scale = (rx, 3.8, rz)
+            hob.data.materials.append(hill_m)
+            col.objects.link(hob)
+
+        # White picket fence along front yard edge
+        _add_box(col, "st_f_rail_t", (0, 2.35, 0.72), (18, 0.04, 0.06), fence_m)
+        _add_box(col, "st_f_rail_b", (0, 2.35, 0.36), (18, 0.04, 0.06), fence_m)
+        for px in [x * 0.45 for x in range(-16, 17)]:
+            _add_box(col, f"st_fpick_{px:.2f}", (px, 2.35, 0.56), (0.11, 0.04, 0.75), fence_m)
+
+        # 3 Houses with TRUE triangular gable roofs, recessed framed windows, and front doors
+        house_specs = [
+            (-3.4, 5.4, house_a, roof_o),
+            (0.1, 6.2, house_c, roof_s),
+            (3.6, 5.4, house_b, roof_g),
+        ]
+        for idx, (hx, hy, hc, rc) in enumerate(house_specs):
+            if try_import_glb("house_suburban", col, loc=(hx, hy, 0.0), scale=1.0, target_height=3.6) is None:
+                _add_box(col, f"st_house_{idx}", (hx, hy, 1.30), (2.95, 2.55, 2.40), hc, outline=cel_out)
+                _add_gable_roof(col, f"st_roof_{idx}", (hx, hy, 2.48), 3.35, 2.90, 1.15, rc, outline=cel_out)
+                _add_box(col, f"st_door_{idx}", (hx, hy - 1.29, 0.74), (0.58, 0.06, 1.26), door_m)
+                _add_box(col, f"st_knob_{idx}", (hx + 0.18, hy - 1.33, 0.72), (0.06, 0.04, 0.06), stripe)
+                for wx in (-0.82, 0.82):
+                    _add_box(col, f"st_wfr_{idx}_{wx}", (hx + wx, hy - 1.28, 1.56), (0.68, 0.05, 0.68), trim_w)
+                    _add_box(col, f"st_win_{idx}_{wx}", (hx + wx, hy - 1.31, 1.56), (0.56, 0.04, 0.56), win_m)
+        for ti, (tx, ty, ts) in enumerate([(-5.2, 4.0, 1.05), (-1.6, 4.6, 0.95), (1.9, 4.6, 0.95), (5.2, 4.0, 1.05), (-4.2, 10.5, 1.4), (4.4, 10.5, 1.4)]):
+            _add_tree(col, f"st_tree_{ti}", (tx, ty, 0.0), render_style, scale=ts)
 
     elif env_name == "retail_store":
-        fl = make_material("rs_floor", "#E2E8F0", render_style, "concrete", 0.42)
-        wall = make_material("rs_wall", "#334155", render_style, "painted_plaster", 0.72)
+        fl = make_material("rs_floor", "#CBD5E1", render_style, "concrete", 0.36)
+        wall = make_material("rs_wall", "#1E293B", render_style, "painted_plaster", 0.72)
         cnt = make_material("rs_counter", "#0F172A", render_style, "matte", 0.42)
-        shelf_m = make_material("rs_shelf", "#1E293B", render_style, "brushed_metal", 0.35, 0.7)
-        neon = make_material("rs_neon", "#38BDF8", render_style, "neon_emission", emission_strength=2.5)
-        _add_box(col, "rs_floor", (0, 1.0, -0.05), (10, 10, 0.1), fl)
-        _add_box(col, "rs_wall", (0, 2.85, 2.2), (10, 0.25, 4.6), wall)
-        # Clean Matte Checkout Counter + POS Monitor
+        shelf_m = make_material("rs_shelf", "#334155", render_style, "brushed_metal", 0.32, 0.75)
+        banner_bg = make_material("rs_ban_bg", "#0F172A", render_style, "matte", 0.5)
+        neon = make_material("rs_neon", "#38BDF8", render_style, "neon_emission", emission_strength=2.4)
+        warm_ceil = make_material("rs_ceil_l", "#FEF3C7", render_style, "neon_emission", emission_strength=2.2)
+
+        _add_box(col, "rs_floor", (0, 1.0, -0.05), (12, 12, 0.1), fl)
+        _add_box(col, "rs_wall", (0, 2.85, 2.4), (12, 0.25, 5.0), wall)
+        _add_box(col, "rs_side_l", (-3.8, 1.0, 2.4), (0.25, 10, 5.0), wall)
+        _add_box(col, "rs_side_r", (3.8, 1.0, 2.4), (0.25, 10, 5.0), wall)
+        # Warm interior light panels on ceiling
+        for lx in (-1.4, 1.4):
+            _add_box(col, f"rs_ceil_lamp_{lx}", (lx, 1.4, 3.65), (0.95, 0.45, 0.06), warm_ceil)
+
+        # Clean Checkout Counter + POS Monitor + Scanner
         _add_box(col, "rs_counter", (0.0, 0.85, 0.46), (2.4, 0.65, 0.92), cnt, outline=cel_out)
-        _add_box(col, "rs_pos", (-0.65, 0.82, 1.06), (0.34, 0.05, 0.24), neon)
-        # Stocked Retail Product Shelving Units with Colorful GPU/RAM Boxes
-        box_cols = ("#EF4444", "#22C55E", "#FACC15", "#38BDF8", "#D946EF")
+        _add_box(col, "rs_pos_stand", (-0.65, 0.82, 0.96), (0.10, 0.10, 0.10), shelf_m)
+        _add_box(col, "rs_pos", (-0.65, 0.82, 1.12), (0.38, 0.05, 0.26), neon)
+
+        # Multi-tier 3D Hardware Shelving Units with Detailed GPU/RAM Product Boxes
+        box_cols = ("#EF4444", "#22C55E", "#FACC15", "#38BDF8", "#8B5CF6")
+        badge_m = make_material("rs_bx_badge", "#090D16", render_style, "matte", 0.35)
+        stripe_m = make_material("rs_bx_stripe", "#FFFFFF", render_style, "matte", 0.5)
         for sx in (-1.65, 1.85):
-            _add_box(col, f"rs_rack_{sx}", (sx, 2.50, 1.35), (1.45, 0.42, 2.70), shelf_m)
-            for row_i, rz in enumerate((0.65, 1.25, 1.85)):
-                _add_box(col, f"rs_pl_{sx}_{row_i}", (sx, 2.38, rz), (1.35, 0.40, 0.04), shelf_m)
+            _add_box(col, f"rs_rack_{sx}", (sx, 2.50, 1.35), (1.55, 0.44, 2.70), shelf_m)
+            for row_i, rz in enumerate((0.58, 1.18, 1.78, 2.34)):
+                _add_box(col, f"rs_pl_{sx}_{row_i}", (sx, 2.36, rz), (1.45, 0.42, 0.04), shelf_m)
                 for ci in range(4):
-                    bx = sx - 0.46 + ci * 0.31
+                    bx = sx - 0.48 + ci * 0.32
                     bm_c = make_material(f"rs_bx_{sx}_{row_i}_{ci}", box_cols[(row_i + ci) % len(box_cols)], render_style, "matte")
-                    _add_box(col, f"rs_prod_{sx}_{row_i}_{ci}", (bx, 2.36, rz + 0.16), (0.24, 0.26, 0.26), bm_c)
-        # Glowing store aisle header sign
-        _add_box(col, "rs_aisle_sign", (-0.95, 2.65, 2.52), (1.35, 0.08, 0.32), neon)
+                    _add_box(col, f"rs_prod_{sx}_{row_i}_{ci}", (bx, 2.34, rz + 0.16), (0.24, 0.26, 0.26), bm_c, outline=cel_out)
+                    _add_box(col, f"rs_pbdg_{sx}_{row_i}_{ci}", (bx, 2.20, rz + 0.18), (0.16, 0.02, 0.12), badge_m)
+                    _add_box(col, f"rs_pstr_{sx}_{row_i}_{ci}", (bx, 2.20, rz + 0.08), (0.18, 0.02, 0.03), stripe_m)
+
+        # Glowing Ceiling Aisle Header Sign Frames
+        for ax, ac in ((-1.65, "#38BDF8"), (1.85, "#D946EF")):
+            _add_box(col, f"rs_aisle_fr_{ax}", (ax, 2.45, 2.86), (1.45, 0.10, 0.34), banner_bg)
+            _add_box(col, f"rs_aisle_ln_{ax}", (ax, 2.39, 2.86), (1.30, 0.03, 0.22), make_material(f"rs_an_{ax}", ac, render_style, "neon_emission", emission_strength=2.2))
 
     elif env_name == "city_skyline":
         roof_m = make_material("cs_roof", "#475569", render_style, "concrete", 0.85)
         b1 = make_material("cs_b1", "#1E293B", render_style, "concrete", 0.72)
         b2 = make_material("cs_b2", "#334155", render_style, "concrete", 0.72)
+        b3 = make_material("cs_b3", "#0F172A", render_style, "concrete", 0.78)
         win_c = make_material("cs_win_c", "#38BDF8", render_style, "neon_emission", emission_strength=2.0)
         win_w = make_material("cs_win_w", "#FDE047", render_style, "neon_emission", emission_strength=1.8)
-        _add_box(col, "cs_rooftop", (0, 0.6, -0.15), (4.8, 4.2, 0.3), roof_m, outline=cel_out)
-        _add_box(col, "cs_parapet", (0, 2.62, 0.15), (4.8, 0.16, 0.35), roof_m)
-        for i, (bx, by, bh, bm) in enumerate([
-            (-3.6, 5.2, 8.5, b1),
-            (-1.2, 6.8, 11.2, b2),
-            (1.6, 6.2, 9.6, b1),
-            (3.8, 5.5, 7.8, b2),
-            (0.2, 9.2, 13.0, b1),
-        ]):
-            _add_box(col, f"cs_tower_{i}", (bx, by, bh * 0.5 - 3.5), (1.75, 1.75, bh), bm, outline=cel_out)
-            # Individual illuminated window grid instead of single flat blue stripe
-            for wz_i in range(6):
-                wz = -0.4 + wz_i * 0.82
-                for wx in (-0.36, 0.36):
-                    _add_box(col, f"cs_w_{i}_{wz_i}_{wx}", (bx + wx, by - 0.89, wz), (0.42, 0.04, 0.42), win_c if (wz_i + i) % 3 else win_w)
+        _add_box(col, "cs_rooftop", (0, 0.6, -0.15), (5.2, 4.4, 0.3), roof_m, outline=cel_out)
+        _add_box(col, "cs_parapet", (0, 2.72, 0.15), (5.2, 0.16, 0.35), roof_m)
+        _add_box(col, "cs_ground_deck", (0, 10.0, -3.5), (36, 22, 0.4), b3)
+
+        # 16 buildings across 3 depth tiers with varied heights, rooftop AC units & spire antennas
+        towers = [
+            # Tier 1 foreground/mid
+            (-4.2, 5.2, 8.8, 1.75, b1, True),
+            (-1.9, 6.2, 11.4, 1.80, b2, True),
+            (1.6, 5.8, 9.6, 1.70, b1, True),
+            (3.9, 5.1, 8.2, 1.75, b2, True),
+            # Tier 2 midground
+            (-5.8, 8.8, 12.2, 2.1, b3, True),
+            (-3.0, 9.4, 14.5, 2.0, b1, True),
+            (0.0, 9.0, 13.8, 2.2, b3, True),
+            (2.8, 9.6, 12.8, 1.9, b2, True),
+            (5.6, 8.6, 11.0, 2.1, b1, True),
+            # Tier 3 horizon skyline silhouettes
+            (-7.5, 13.5, 16.0, 2.6, b3, False),
+            (-4.5, 14.2, 18.5, 2.5, b2, False),
+            (-1.5, 14.8, 20.0, 2.6, b3, False),
+            (1.4, 14.4, 17.5, 2.4, b2, False),
+            (4.3, 14.0, 19.0, 2.5, b3, False),
+            (7.2, 13.6, 15.5, 2.6, b2, False),
+            (9.8, 13.8, 14.0, 2.4, b3, False),
+        ]
+        for i, (bx, by, bh, bw, bm, draw_wins) in enumerate(towers):
+            top_z = bh - 3.5
+            _add_box(col, f"cs_tower_{i}", (bx, by, bh * 0.5 - 3.5), (bw, bw, bh), bm, outline=(cel_out and i < 6))
+            _add_box(col, f"cs_ac_{i}", (bx + 0.25, by, top_z + 0.22), (bw * 0.35, bw * 0.35, 0.44), roof_m)
+            if i % 2 == 0:
+                _add_cyl(col, f"cs_ant_{i}", (bx - 0.2, by, top_z + 0.75), 0.04, 1.5, roof_m, segments=8)
+            if draw_wins:
+                for wz_i in range(6):
+                    wz = -0.3 + wz_i * 0.85
+                    for wx in (-0.38, 0.0, 0.38):
+                        _add_box(col, f"cs_w_{i}_{wz_i}_{wx}", (bx + wx, by - bw * 0.5 - 0.02, wz), (0.26, 0.04, 0.40), win_c if (wz_i + i + int(wx * 10)) % 3 else win_w)
 
     elif env_name == "factory_exterior":
         asph = make_material("fe_yard", "#334155", render_style, "asphalt", 0.9)
         fac = make_material("fe_fac", "#475569", render_style, "concrete", 0.85)
         roof_m = make_material("fe_roof", "#1E293B", render_style, "brushed_metal", 0.4, 0.7)
-        tank = make_material("fe_tank", "#CBD5E1", render_style, "brushed_metal", 0.28, 0.82)
+        tank = make_material("fe_tank", "#94A3B8", render_style, "brushed_metal", 0.28, 0.82)
         door_m = make_material("fe_door", "#F59E0B", render_style, "matte", 0.5)
-        win_m = make_material("fe_win", "#7DD3FC", render_style, "neon_emission", emission_strength=1.5)
-        _add_box(col, "fe_yard", (0, 1.5, -0.05), (18, 16, 0.1), asph)
-        _add_box(col, "fe_building", (0, 4.8, 2.2), (9.5, 3.2, 4.4), fac, outline=cel_out)
-        _add_box(col, "fe_roof", (0, 4.8, 4.52), (10.0, 3.6, 0.26), roof_m)
-        _add_box(col, "fe_bay_door", (0, 3.18, 0.95), (1.6, 0.08, 1.9), door_m)
-        for wx in (-2.6, 2.6):
-            _add_box(col, f"fe_win_{wx}", (wx, 3.18, 2.65), (1.2, 0.08, 0.72), win_m)
-        for tx in (-3.4, -2.1, 2.2, 3.5):
-            _add_cyl(col, f"fe_tank_{tx}", (tx, 3.05, 1.65), 0.52, 3.3, tank, (0, 0, 0), 18, outline=cel_out)
+        pipe_m = make_material("fe_pipe", "#64748B", render_style, "brushed_metal", 0.35, 0.85)
+        win_m = make_material("fe_win", "#7DD3FC", render_style, "neon_emission", emission_strength=1.4)
+        hill_m = make_material("fe_hill", "#1E293B", render_style, "concrete", 0.90)
+
+        _add_box(col, "fe_yard", (0, 2.5, -0.05), (26, 22, 0.1), asph)
+        # Articulated factory facade + 3 sawtooth industrial roof bays
+        _add_box(col, "fe_building", (0, 4.9, 2.1), (10.5, 3.2, 4.2), fac, outline=cel_out)
+        for s_i, sx in enumerate((-3.2, 0.0, 3.2)):
+            _add_gable_roof(col, f"fe_saw_{s_i}", (sx, 4.9, 4.18), 3.4, 3.3, 1.05, roof_m, outline=cel_out)
+        # Dual roller bay doors with yellow safety frame + rooftop truss
+        for dx in (-1.35, 1.35):
+            _add_box(col, f"fe_bay_fr_{dx}", (dx, 3.26, 1.05), (1.75, 0.10, 2.05), roof_m)
+            _add_box(col, f"fe_bay_dr_{dx}", (dx, 3.22, 0.98), (1.50, 0.08, 1.85), door_m)
+        _add_box(col, "fe_truss", (0, 3.45, 5.45), (5.2, 0.16, 0.18), roof_m)
+        # Horizontal industrial pipe run + silos + twin smokestacks + horizon wall
+        _add_cyl(col, "fe_pipe_main", (0, 3.05, 3.45), 0.14, 9.6, pipe_m, (0, 90, 0), segments=12)
+        for wx in (-3.6, 3.6):
+            _add_box(col, f"fe_win_{wx}", (wx, 3.26, 2.75), (1.3, 0.08, 0.72), win_m)
+        for tx in (-4.4, 4.4):
+            _add_cyl(col, f"fe_tank_{tx}", (tx, 2.95, 1.75), 0.56, 3.5, tank, (0, 0, 0), 18, outline=cel_out)
+        for sx in (-2.4, 2.4):
+            _add_cyl(col, f"fe_stack_{sx}", (sx, 5.9, 5.2), 0.34, 4.2, roof_m, segments=14)
+        # Background skyline barrier so no void appears at horizon
+        _add_box(col, "fe_horizon", (0, 13.5, 1.4), (30, 1.0, 2.8), hill_m)
 
     # Mount all screens onto calibrated slots
     default_slot = cfg["slots"].get("bg_screen", {"loc": [0.0, 2.6, 2.1], "rot_z_deg": 0.0, "scale": 2.0})

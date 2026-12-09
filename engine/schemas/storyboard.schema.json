@@ -85,7 +85,7 @@
           },
           "cam_view": {
             "type": "string",
-            "enum": ["hero_med", "two_shot", "wide_establish", "over_shoulder", "screen_closeup", "low_dramatic", "drone_high"]
+            "enum": ["hero_med", "closeup_reaction", "two_shot", "wide_establish", "over_shoulder", "screen_closeup", "low_dramatic", "drone_high"]
           },
           "cam_move": {
             "type": "string",

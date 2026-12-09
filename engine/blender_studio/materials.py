@@ -210,12 +210,12 @@ def make_material(
     if mat_kind == "smooth_skin":
         # Clean, warm cartoon skin with zero procedural noise & soft subtle wrap light
         bsdf.inputs["Base Color"].default_value = base_rgba
-        bsdf.inputs["Roughness"].default_value = 0.54
+        bsdf.inputs["Roughness"].default_value = 0.56
         if "Specular IOR Level" in bsdf.inputs:
-            bsdf.inputs["Specular IOR Level"].default_value = 0.22
+            bsdf.inputs["Specular IOR Level"].default_value = 0.15
         if "Emission Color" in bsdf.inputs and "Emission Strength" in bsdf.inputs:
             bsdf.inputs["Emission Color"].default_value = base_rgba
-            bsdf.inputs["Emission Strength"].default_value = max(0.08, float(emission_strength))
+            bsdf.inputs["Emission Strength"].default_value = max(0.20, float(emission_strength))
 
     elif mat_kind == "gold_coin":
         # Bright gleaming metallic gold (never dark brown in EEVEE)

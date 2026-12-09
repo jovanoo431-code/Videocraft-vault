@@ -59,7 +59,13 @@ export const UniversalOverlay: React.FC<ResolvedClipSpec> = (props) => {
         return null;
       })}
 
-      <SmartCaptions captions={captions} styleCfg={style} interstitials={interstitials} brand={brand} />
+      <SmartCaptions
+        captions={captions}
+        styleCfg={style}
+        interstitials={interstitials}
+        comicCards={comic_cards}
+        brand={brand}
+      />
 
       <BrandOutroAndWatermark brand={brand} styleCfg={style} interstitials={interstitials} />
     </div>

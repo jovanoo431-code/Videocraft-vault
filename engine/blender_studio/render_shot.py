@@ -34,8 +34,8 @@ def render_single_shot(
     out_path: Path,
     mode: str,
     samples: int,
-    width: int = 540,
-    height: int = 960,
+    width: int = 720,
+    height: int = 1280,
     profile: str = "laptop_4gb",
 ) -> float:
     t0 = time.perf_counter()
@@ -148,9 +148,9 @@ def main() -> int:
     cast = story["cast"]
     envelope_frames = job.get("envelope_frames") or []
     mode = job["mode"]
-    samples = int(job.get("samples", 4))
-    width = int(job.get("render_width", 540))
-    height = int(job.get("render_height", 960))
+    samples = int(job.get("samples", 6))
+    width = int(job.get("render_width", 720))
+    height = int(job.get("render_height", 1280))
     profile = str(job.get("profile", "laptop_4gb"))
     shots_by_id = {s["id"]: s for s in story["shots"]}
 

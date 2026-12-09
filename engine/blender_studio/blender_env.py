@@ -225,10 +225,10 @@ def enable_compositor_denoise(scene: Any, enabled: bool = True, profile: str = "
 
 def configure_eevee(
     scene: Any,
-    width: int = 540,
-    height: int = 960,
+    width: int = 720,
+    height: int = 1280,
     fps: int = 30,
-    samples: int = 4,
+    samples: int = 6,
     is_precheck: bool = False,
     output_path: Optional[Path] = None,
     profile: str = "laptop_4gb",

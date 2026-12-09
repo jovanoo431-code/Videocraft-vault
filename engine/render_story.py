@@ -78,13 +78,13 @@ def _shot_hash(
     cast: Dict[str, Any],
     env_slice: List[float],
     samples: int,
-    render_res: str = "540x960",
+    render_res: str = "720x1280",
     profile: str = "laptop_4gb",
 ) -> str:
     relevant_cast = {a["id"]: cast[a["id"]] for a in (shot.get("actors") or []) if a["id"] in cast}
     has_speaker = any(bool(a.get("speaking")) for a in (shot.get("actors") or []))
     payload = {
-        "v": "5.1.2",
+        "v": "5.2.0",
         "shot": shot,
         "world_render_style": meta["world_render_style"],
         "fps": meta.get("fps", 30),
@@ -459,8 +459,8 @@ def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: f
                 "symmetric_x_padding_px": 80,
                 "right_rail_x_px": 920,
                 "banner_y_px": 220,
-                "caption_y_px": 1400,
-                "caption_max_y_px": 1580,
+                "caption_y_px": 1465,
+                "caption_max_y_px": 1620,
             },
         },
         "banner": {"enabled": False, "mode": "none"},
@@ -498,9 +498,9 @@ def render_story(
     slug = meta["slug"]
     fps = int(meta.get("fps", 30))
     profile = "full_res" if full_res else "laptop_4gb"
-    render_w, render_h = (1080, 1920) if full_res else (540, 960)
+    render_w, render_h = (1080, 1920) if full_res else (720, 1280)
     render_res = f"{render_w}x{render_h}"
-    use_samples = int(samples if samples is not None else (int(meta.get("samples", 16)) if full_res else 4))
+    use_samples = int(samples if samples is not None else (int(meta.get("samples", 16)) if full_res else 6))
     cast = story["cast"]
     out_dir = story_dir / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -714,8 +714,8 @@ def main() -> int:
     parser.add_argument("--only-shot", help="Force re-render only the given shot ID (e.g. S04)")
     parser.add_argument("--skip-blender", action="store_true", help="Reuse cached shots & re-mix audio/captions/Remotion only")
     parser.add_argument("--keep-cache", action="store_true", help="Keep out/shots_cache/ after READY_FOR_YOUTUBE")
-    parser.add_argument("--samples", type=int, help="Override EEVEE render samples (default 4 on laptop_4gb, 16 on --full-res)")
-    parser.add_argument("--full-res", action="store_true", help="Render 3D shots at native 1080x1920 instead of laptop_4gb 540x960")
+    parser.add_argument("--samples", type=int, help="Override EEVEE render samples (default 6 on laptop_4gb, 16 on --full-res)")
+    parser.add_argument("--full-res", action="store_true", help="Render 3D shots at native 1080x1920 instead of laptop_4gb 720x1280")
     parser.add_argument("--allow-short", action="store_true", help="Skip 55-78s length requirement for short smoke tests")
     parser.add_argument("--update-tracker", action="store_true", help="Update 05_PROJECTS/TRACKER.md on pass")
     parser.add_argument("--port", type=int, default=3405, help="Remotion port (default 3405)")

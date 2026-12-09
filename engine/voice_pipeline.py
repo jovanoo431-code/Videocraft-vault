@@ -26,7 +26,7 @@ if str(ENGINE_DIR) not in sys.path:
 from analyze_audio_words import compute_words_with_emphasis, transcribe_words_numpy, write_words_tsv  # noqa: E402
 from valley_snap import load_mono_16k  # noqa: E402
 
-DEFAULT_VOICE_A = "en-US-AndrewMultilingualNeural"
+DEFAULT_VOICE_A = "en-US-AndrewNeural"
 DEFAULT_VOICE_B = "en-US-BrianNeural"
 
 
@@ -34,15 +34,15 @@ def _parse_script_segments(
     script_path: Path,
     voice_a: str = DEFAULT_VOICE_A,
     voice_b: str = DEFAULT_VOICE_B,
-) -> List[Tuple[str, str]]:
-    """Parse script.md into ordered (voice_id, spoken_text) chunks preserving dialogue alternation."""
+) -> List[Tuple[str, str, float]]:
+    """Parse script.md into ordered (voice_id, spoken_text, pause_before_s) chunks preserving dialogue & re-hook beat."""
     txt = script_path.read_text(encoding="utf-8-sig")
     if txt.lstrip().startswith("---"):
         parts = txt.split("---", 2)
         if len(parts) >= 3:
             txt = parts[2]
 
-    segments: List[Tuple[str, str]] = []
+    segments: List[Tuple[str, str, float]] = []
     quote_turn = 0
     for ln in txt.splitlines():
         s = ln.strip()
@@ -57,6 +57,11 @@ def _parse_script_segments(
         explicit_a = bool(
             re.search(r"\[(?:speaker|voice)\s*:\s*a\]", s, flags=re.IGNORECASE)
             or re.match(r"^(?:\*\*)?(?:Narrator|Alex|Host|Speaker\s*A|Voice\s*A|A)\s*:(?:\*\*)?", s, flags=re.IGNORECASE)
+        )
+
+        is_rehook = bool(
+            re.search(r"\[whispering\]", s, flags=re.IGNORECASE)
+            or re.search(r"\bwait,?\s+so\s+what'?s\s+the\s+catch\b", s, flags=re.IGNORECASE)
         )
 
         is_quoted_line = s.startswith('"') and ('"' in s[1:])
@@ -81,15 +86,17 @@ def _parse_script_segments(
         if not clean:
             continue
 
-        if segments and segments[-1][0] == use_voice:
-            segments[-1] = (use_voice, f"{segments[-1][1]} {clean}")
+        pause_before = 0.35 if is_rehook else 0.10
+        if segments and segments[-1][0] == use_voice and not is_rehook:
+            prev_v, prev_txt, prev_pause = segments[-1]
+            segments[-1] = (prev_v, f"{prev_txt} {clean}", prev_pause)
         else:
-            segments.append((use_voice, clean))
+            segments.append((use_voice, clean, pause_before))
 
     return segments
 
 
-async def _edge_tts_to_file(text: str, voice: str, out_mp3: Path, rate: str = "+4%") -> None:
+async def _edge_tts_to_file(text: str, voice: str, out_mp3: Path, rate: str = "+8%") -> None:
     import edge_tts  # type: ignore
 
     comm = edge_tts.Communicate(text, voice, rate=rate)
@@ -97,11 +104,11 @@ async def _edge_tts_to_file(text: str, voice: str, out_mp3: Path, rate: str = "+
 
 
 def _synth_edge_tts_segments(
-    segments: List[Tuple[str, str]],
+    segments: List[Tuple[str, str, float]],
     work_dir: Path,
     dst_raw_wav: Path,
 ) -> Path:
-    """Synthesize all dialogue/narration chunks exclusively via English neural edge-tts."""
+    """Synthesize all dialogue/narration chunks via US English neural edge-tts with tightened pacing."""
     try:
         import edge_tts  # type: ignore  # noqa: F401
     except ImportError as exc:
@@ -113,11 +120,12 @@ def _synth_edge_tts_segments(
     if not segments:
         raise RuntimeError("No spoken text found in script.md for --draft-tts")
 
-    seg_wavs: List[Path] = []
-    for idx, (voice_id, chunk_txt) in enumerate(segments):
+    silence_af = "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-42dB:stop_periods=-1:stop_duration=0.18:stop_threshold=-42dB"
+    seg_wavs: List[Tuple[Path, float]] = []
+    for idx, (voice_id, chunk_txt, pause_before_s) in enumerate(segments):
         seg_mp3 = work_dir / f"_tts_seg_{idx:02d}.mp3"
         seg_wav = work_dir / f"_tts_seg_{idx:02d}.wav"
-        rate = "+5%" if voice_id == DEFAULT_VOICE_B else "+4%"
+        rate = "+8%"
         try:
             asyncio.run(_edge_tts_to_file(chunk_txt, voice_id, seg_mp3, rate=rate))
         except Exception as exc:
@@ -134,6 +142,7 @@ def _synth_edge_tts_segments(
             [
                 "ffmpeg", "-y", "-loglevel", "error",
                 "-i", str(seg_mp3),
+                "-af", silence_af,
                 "-ar", "48000", "-ac", "1", "-c:a", "pcm_s24le",
                 str(seg_wav),
             ],
@@ -144,19 +153,20 @@ def _synth_edge_tts_segments(
         seg_mp3.unlink(missing_ok=True)
         if res.returncode != 0:
             raise RuntimeError(f"ffmpeg decode failed for edge-tts segment {idx}: {res.stderr}")
-        seg_wavs.append(seg_wav)
+        seg_wavs.append((seg_wav, pause_before_s))
 
     if len(seg_wavs) == 1:
-        seg_wavs[0].replace(dst_raw_wav)
+        seg_wavs[0][0].replace(dst_raw_wav)
         return dst_raw_wav
 
     inputs: List[str] = []
     fg_parts: List[str] = []
     labels: List[str] = []
-    for i, sw in enumerate(seg_wavs):
+    for i, (sw, _pb) in enumerate(seg_wavs):
         inputs.extend(["-i", str(sw)])
         if i < len(seg_wavs) - 1:
-            fg_parts.append(f"[{i}:a]apad=pad_dur=0.09[s{i}]")
+            next_pause = seg_wavs[i + 1][1]
+            fg_parts.append(f"[{i}:a]apad=pad_dur={next_pause:.2f}[s{i}]")
             labels.append(f"[s{i}]")
         else:
             labels.append(f"[{i}:a]")
@@ -175,20 +185,26 @@ def _synth_edge_tts_segments(
         text=True,
         check=False,
     )
-    for sw in seg_wavs:
+    for sw, _pb in seg_wavs:
         sw.unlink(missing_ok=True)
     if res.returncode != 0:
         raise RuntimeError(f"ffmpeg concat failed for edge-tts segments: {res.stderr}")
     return dst_raw_wav
 
 
-def _conform_vo_48k(src_audio: Path, dst_wav: Path) -> None:
+def _conform_vo_48k(src_audio: Path, dst_wav: Path, tighten_silences: bool = True) -> None:
     dst_wav.parent.mkdir(parents=True, exist_ok=True)
+    filters = []
+    if tighten_silences:
+        filters.append(
+            "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-42dB:stop_periods=-1:stop_duration=0.18:stop_threshold=-42dB"
+        )
+    filters.append("highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=10:release=120,alimiter=limit=0.88:level=disabled")
     res = subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error",
             "-i", str(src_audio),
-            "-af", "highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=10:release=120,alimiter=limit=0.88:level=disabled",
+            "-af", ",".join(filters),
             "-ar", "48000", "-ac", "1", "-c:a", "pcm_s24le",
             str(dst_wav),
         ],
@@ -239,7 +255,7 @@ def run_voice_pipeline(
         if not script_path or not script_path.exists():
             raise FileNotFoundError(f"Script file required for --draft-tts: {script_path}")
         segments = _parse_script_segments(script_path, voice_a=voice_a, voice_b=voice_b)
-        voices_used = sorted({v for v, _ in segments})
+        voices_used = sorted({v for v, _, _ in segments})
         raw_tmp = out_dir / "_voice_edge_raw.wav"
         _synth_edge_tts_segments(segments, out_dir, raw_tmp)
         raw_src = raw_tmp
@@ -250,7 +266,7 @@ def run_voice_pipeline(
         raw_src = audio_path
 
     voice_wav = out_dir / "voice_48k.wav"
-    _conform_vo_48k(raw_src, voice_wav)
+    _conform_vo_48k(raw_src, voice_wav, tighten_silences=not draft_tts)
     if raw_tmp is not None:
         raw_tmp.unlink(missing_ok=True)
 

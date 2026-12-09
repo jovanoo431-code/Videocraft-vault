@@ -1,6 +1,6 @@
 import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { BrandSpec, CaptionCue, InterstitialSpec, StyleConfig } from '../types';
+import { BrandSpec, CaptionCue, ComicCardSpec, InterstitialSpec, StyleConfig } from '../types';
 
 const normalizeToken = (s: string): string =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9']/gi, '').toUpperCase();
@@ -49,8 +49,9 @@ export const SmartCaptions: React.FC<{
   captions: CaptionCue[];
   styleCfg: StyleConfig;
   interstitials?: InterstitialSpec[];
+  comicCards?: ComicCardSpec[];
   brand?: BrandSpec;
-}> = ({ captions, styleCfg, interstitials = [], brand }) => {
+}> = ({ captions, styleCfg, interstitials = [], comicCards = [], brand }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const sec = frame / fps;
@@ -58,6 +59,7 @@ export const SmartCaptions: React.FC<{
   if (!captions.length) return null;
 
   if (brand?.has_outro && sec >= brand.outro_start_s - 0.02) return null;
+  if (comicCards.some((c) => sec >= c.start_s && sec < c.end_s)) return null;
   const activeInterstitial = interstitials.find((it) => sec >= it.start_s && sec < it.end_s);
   if (activeInterstitial?.type === 'color-block' || activeInterstitial?.hide_captions) return null;
 

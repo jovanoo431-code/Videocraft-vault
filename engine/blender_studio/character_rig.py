@@ -28,6 +28,7 @@ except ImportError:
 if HAS_BPY:
     from .materials import add_ink_outline, make_image_sequence_material, make_material
     from .blender_env import set_keyframe_interpolation
+    from .props_and_fx import try_import_glb
 
 
 POSES = (
@@ -659,18 +660,21 @@ def _add_accessories(
             _add_wireframe_glasses(col, root.name, head, dark_m, render_style)
 
         elif acc == "megaphone":
-            mega_m = make_material(f"{root.name}_mega_m", "#F97316", render_style, "matte", 0.35)
+            mega_m = make_material(f"{root.name}_mega_m", "#F97316", render_style, "matte", 0.32)
+            dark_grip = make_material(f"{root.name}_mega_g", "#1E293B", render_style, "matte", 0.45)
             mesh = bpy.data.meshes.new(f"{root.name}_mega_mesh")
             bm = bmesh.new()
-            bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.045, radius2=0.14, depth=0.34)
+            # Cone angled slightly outward (-26 deg Z) so megaphone cone silhouette is always readable from front/wide cams
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=18, radius1=0.040, radius2=0.135, depth=0.32)
             bm.to_mesh(mesh)
             bm.free()
             mg = bpy.data.objects.new(f"{root.name}_megaphone", mesh)
             mg.data.materials.append(mega_m)
-            add_ink_outline(mg, 0.007)
-            mg.location = (0.0, -0.15, -0.03)
-            mg.rotation_euler = (math.radians(-85), 0.0, 0.0)
+            add_ink_outline(mg, 0.0065)
+            mg.location = (0.06, -0.16, 0.035)
+            mg.rotation_euler = (math.radians(84), 0.0, math.radians(-26))
             _link_obj(col, mg, r_hand)
+            _add_chair_box(col, r_hand, f"{root.name}_mega_grip", (0.0, -0.05, -0.02), (0.036, 0.045, 0.11), dark_grip, outline=False)
 
         elif acc == "smartphone":
             ph_m = make_material(f"{root.name}_phone_m", "#0F172A", render_style, "brushed_metal", 0.25)
@@ -713,6 +717,10 @@ def _add_chair_box(col: Any, parent: Any, name: str, loc: Tuple[float, float, fl
 
 def _build_desk_chair(col: Any, root: Any, render_style: str, accent_hex: str) -> None:
     """Build real ergonomic office/gaming chair grounded on Z=0 directly beneath sitting actor."""
+    glb = try_import_glb("office_chair", col, loc=(0.0, 0.0, 0.0), scale=1.0, target_height=1.18)
+    if glb is not None:
+        glb.parent = root
+        return
     chr_m = make_material(f"{root.name}_chair_blk", "#1E293B", render_style, "matte", 0.45)
     acc_m = make_material(f"{root.name}_chair_acc", accent_hex or "#7C3AED", render_style, "matte", 0.48)
     metal_m = make_material(f"{root.name}_chair_mtl", "#94A3B8", render_style, "brushed_metal", 0.25, 0.85)
@@ -750,24 +758,32 @@ def _build_desk_chair(col: Any, root: Any, render_style: str, accent_hex: str) -
         _add_chair_box(col, chair, f"{root.name}_carm_t_{side}", (ax, -0.02, 0.64), (0.07, 0.28, 0.04), chr_m, outline=False)
 
 
-# Local-space pose kinematics: torso tilt/yaw, head tilt/yaw, L/R continuous arm points relative to shoulder, L/R leg pose
+def _build_curb_seat_step(col: Any, root: Any, render_style: str) -> None:
+    """Build solid concrete raised 3D curb step right beneath sitting actor (prevents mid-air squats!)."""
+    curb_m = make_material(f"{root.name}_curb_step", "#CBD5E1", render_style, "concrete", 0.85)
+    trim_m = make_material(f"{root.name}_curb_trim", "#94A3B8", render_style, "concrete", 0.85)
+    _add_chair_box(col, root, f"{root.name}_curb_blk", (0.0, 0.10, 0.14), (1.45, 0.56, 0.28), curb_m, outline=True)
+    _add_chair_box(col, root, f"{root.name}_curb_cap", (0.0, 0.10, 0.285), (1.48, 0.58, 0.035), trim_m, outline=False)
+
+
+# Local-space pose kinematics: torso tilt/yaw, head tilt/yaw, L/R continuous arm points relative to shoulder
 POSE_KINEMATICS: Dict[str, Dict[str, Any]] = {
     "stand_idle": {
-        "torso_deg": (0, 0, 0),
+        "torso_deg": (1, 0, 0),
         "head_deg": (0, 0, 0),
-        "arm_L": [(0.0, 0.0, 0.0), (-0.05, -0.03, -0.24), (-0.06, -0.08, -0.46)],
-        "arm_R": [(0.0, 0.0, 0.0), (0.05, -0.03, -0.24), (0.06, -0.08, -0.46)],
+        "arm_L": [(0.0, 0.0, 0.0), (-0.07, -0.04, -0.22), (-0.08, -0.14, -0.43)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.07, -0.04, -0.22), (0.08, -0.14, -0.43)],
     },
     "talk_gesturing": {
         "torso_deg": (3, 0, 0),
         "head_deg": (-4, 0, 4),
-        "arm_L": [(0.0, 0.0, 0.0), (-0.08, -0.08, -0.20), (-0.02, -0.28, -0.14)],
-        "arm_R": [(0.0, 0.0, 0.0), (0.09, -0.10, -0.18), (0.03, -0.32, -0.08)],
+        "arm_L": [(0.0, 0.0, 0.0), (-0.06, -0.10, -0.20), (-0.03, -0.27, -0.14)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.07, -0.12, -0.18), (0.04, -0.31, -0.08)],
     },
     "point_up": {
         "torso_deg": (2, 0, -6),
         "head_deg": (-6, 0, 4),
-        "arm_L": [(0.0, 0.0, 0.0), (-0.06, -0.04, -0.24), (-0.06, -0.10, -0.45)],
+        "arm_L": [(0.0, 0.0, 0.0), (-0.07, -0.05, -0.22), (-0.08, -0.14, -0.43)],
         "arm_R": [(0.0, 0.0, 0.0), (0.14, -0.12, 0.12), (0.18, -0.18, 0.38)],
     },
     "arms_raised_celebrate": {
@@ -784,9 +800,9 @@ POSE_KINEMATICS: Dict[str, Dict[str, Any]] = {
     },
     "sit_curb_sad": {
         "torso_deg": (18, 0, 0),
-        "head_deg": (16, 0, 0),
-        "arm_L": [(0.0, 0.0, 0.0), (-0.08, -0.16, -0.18), (-0.02, -0.26, -0.34)],
-        "arm_R": [(0.0, 0.0, 0.0), (0.08, -0.16, -0.18), (0.02, -0.26, -0.34)],
+        "head_deg": (14, 0, 0),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.08, -0.16, -0.18), (-0.02, -0.26, -0.32)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.08, -0.16, -0.18), (0.02, -0.26, -0.32)],
     },
     "hands_on_head_panic": {
         "torso_deg": (-4, 0, 0),
@@ -795,10 +811,10 @@ POSE_KINEMATICS: Dict[str, Dict[str, Any]] = {
         "arm_R": [(0.0, 0.0, 0.0), (0.24, -0.08, 0.16), (0.08, -0.04, 0.34)],
     },
     "window_peek": {
-        "torso_deg": (10, 0, -12),
-        "head_deg": (-4, 0, 14),
-        "arm_L": [(0.0, 0.0, 0.0), (-0.10, -0.18, -0.14), (-0.04, -0.34, -0.04)],
-        "arm_R": [(0.0, 0.0, 0.0), (0.06, -0.06, -0.24), (0.06, -0.10, -0.44)],
+        "torso_deg": (6, 0, -8),
+        "head_deg": (-3, 0, 10),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.08, -0.12, -0.18), (-0.04, -0.24, -0.08)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.07, -0.05, -0.22), (0.08, -0.13, -0.42)],
     },
     "pull_lever": {
         "torso_deg": (12, 0, -14),
@@ -807,10 +823,10 @@ POSE_KINEMATICS: Dict[str, Dict[str, Any]] = {
         "arm_R": [(0.0, 0.0, 0.0), (0.10, -0.24, -0.08), (0.12, -0.44, 0.04)],
     },
     "hold_megaphone": {
-        "torso_deg": (5, 0, 0),
-        "head_deg": (-6, 0, 0),
-        "arm_L": [(0.0, 0.0, 0.0), (-0.06, -0.04, -0.24), (-0.06, -0.08, -0.46)],
-        "arm_R": [(0.0, 0.0, 0.0), (0.16, -0.14, 0.02), (0.06, -0.26, 0.24)],
+        "torso_deg": (4, 0, 0),
+        "head_deg": (-4, 0, 0),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.07, -0.04, -0.22), (-0.08, -0.12, -0.43)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.14, -0.16, -0.02), (0.11, -0.28, 0.16)],
     },
 }
 
@@ -844,59 +860,72 @@ def build_character(
     off = actor_spec.get("offset") or [0.0, 0.0, 0.0]
     loc = (base_loc[0] + float(off[0]), base_loc[1] + float(off[1]), base_loc[2] + float(off[2]))
     yaw_deg = float(slot_tf.get("rot_z_deg", 0.0))
+    is_desk_sit = pose_name == "sit_desk_lean"
+    is_curb_sit = pose_name == "sit_curb_sad"
+    head_look_yaw_deg = 0.0
 
     if look_target_loc is not None:
         dx = look_target_loc[0] - loc[0]
         dy = look_target_loc[1] - loc[1]
         if abs(dx) > 1e-3 or abs(dy) > 1e-3:
-            yaw_deg = math.degrees(math.atan2(dx, -dy))
+            target_yaw = math.degrees(math.atan2(dx, -dy))
+            if is_desk_sit:
+                # Keep OfficeChair anchored facing desk; turn seated actor's head toward friend!
+                rel = ((target_yaw - yaw_deg + 180.0) % 360.0) - 180.0
+                head_look_yaw_deg = max(-42.0, min(42.0, rel))
+            else:
+                yaw_deg = target_yaw
 
     root = bpy.data.objects.new(f"Actor_{aid}", None)
     root.location = loc
     root.rotation_euler = (0.0, 0.0, math.radians(yaw_deg))
     _link_obj(target_col, root)
 
-    skin_hex = cast_spec.get("skin", "#F5D0B5")
+    skin_hex = cast_spec.get("skin", "#F4C8A8")
     hair_hex = cast_spec.get("hair_color", "#2B2118")
     out_hex = cast_spec.get("outfit_color", "#4B5563")
     acc_hex = cast_spec.get("accent_color", "#FACC15")
 
-    skin_m = make_material(f"{aid}_skin", skin_hex, render_style, "smooth_skin", 0.54, emission_strength=0.08)
+    skin_m = make_material(f"{aid}_skin", skin_hex, render_style, "smooth_skin", 0.56, emission_strength=0.20)
     hair_m = make_material(f"{aid}_hair", hair_hex, render_style, "matte", 0.72)
     outfit_tex = asset_paths.get("outfit_tex")
     torso_m = make_material(f"{aid}_torso_m", out_hex, render_style, "matte", 0.75, texture_path=outfit_tex)
+    sleeve_m = make_material(f"{aid}_sleeve_m", out_hex, render_style, "matte", 0.75)
     pants_m = make_material(f"{aid}_pants_m", "#3B4A62", render_style, "matte", 0.78)
     shoe_m = make_material(f"{aid}_shoe_m", "#1E293B", render_style, "matte", 0.45)
 
-    is_desk_sit = pose_name == "sit_desk_lean"
-    is_curb_sit = pose_name == "sit_curb_sad"
     if is_desk_sit:
         _build_desk_chair(target_col, root, render_style, acc_hex)
+    elif is_curb_sit:
+        _build_curb_seat_step(target_col, root, render_style)
 
     # Vertical hip coordinate so shoes ALWAYS ground at Z = 0.000
-    hip_z = 0.50 if is_desk_sit else (0.30 if is_curb_sit else 0.70)
+    hip_z = 0.50 if is_desk_sit else (0.32 if is_curb_sit else 0.70)
     hips = bpy.data.objects.new(f"{aid}_hips", None)
     hips.location = (0.0, 0.0, hip_z)
     _link_obj(target_col, hips, root)
 
-    # Torso pill (centered at +0.29 above hips -> top ~1.28 standing)
-    torso = _make_capsule_mesh(f"{aid}_torso", 0.188, 0.58, torso_m, outline_thickness=0.008)
+    # Torso pill (centered at +0.29 above hips) calibrated with 720p crisp ink outline
+    torso = _make_capsule_mesh(f"{aid}_torso", 0.188, 0.58, torso_m, outline_thickness=0.009)
     torso.scale = (1.0, 0.78, 1.0)
     torso.location = (0.0, 0.0, 0.29)
     torso.rotation_euler = _deg(kpose["torso_deg"])
     _link_obj(target_col, torso, hips)
 
-    # Smooth neck connecting torso & head seamlessly
-    neck = _make_continuous_limb(f"{aid}_neck", [(0.0, 0.0, 0.26), (0.0, 0.0, 0.32), (0.0, 0.0, 0.38)], 0.055, skin_m, outline=False)
+    # Visible smooth neck connecting torso & head seamlessly
+    neck = _make_continuous_limb(f"{aid}_neck", [(0.0, 0.0, 0.24), (0.0, 0.0, 0.32), (0.0, 0.0, 0.40)], 0.062, skin_m, outline=False)
     _link_obj(target_col, neck, torso)
 
-    # Head pivot on top of torso
+    # Head pivot (+12% expressive head scale)
     head_piv = bpy.data.objects.new(f"{aid}_head_piv", None)
-    head_piv.location = (0.0, 0.0, 0.35)
-    head_piv.rotation_euler = _deg(kpose["head_deg"])
+    head_piv.location = (0.0, 0.0, 0.37)
+    head_piv.scale = (1.12, 1.12, 1.12)
+    base_hdeg = kpose["head_deg"]
+    eff_head_deg = (base_hdeg[0], base_hdeg[1], base_hdeg[2] + head_look_yaw_deg)
+    head_piv.rotation_euler = _deg(eff_head_deg)
     _link_obj(target_col, head_piv, torso)
 
-    head = _make_capsule_mesh(f"{aid}_head", 0.240, 0.480, skin_m, outline_thickness=0.008)
+    head = _make_capsule_mesh(f"{aid}_head", 0.240, 0.480, skin_m, outline_thickness=0.009)
     head.scale = (1.06, 0.96, 1.02)
     head.location = (0.0, 0.0, 0.16)
     _link_obj(target_col, head, head_piv)
@@ -915,43 +944,42 @@ def build_character(
 
     _add_hair(target_col, head, str(cast_spec.get("hair_style", "short_neat")), hair_m)
 
-    # Continuous Legs + Grounded Shoes (Z = 0.000!)
+    # Continuous Legs with subtle athletic bend + Grounded Shoes (Z = 0.000!)
     for side, hx in (("L", -0.105), ("R", 0.105)):
         if is_desk_sit:
             leg_pts = [(hx, 0.0, hip_z + 0.01), (hx, -0.32, 0.47), (hx, -0.34, 0.055)]
             shoe_loc = (hx, -0.39, 0.035)
         elif is_curb_sit:
-            leg_pts = [(hx, 0.0, hip_z + 0.01), (hx, -0.28, 0.27), (hx, -0.30, 0.055)]
-            shoe_loc = (hx, -0.35, 0.035)
+            leg_pts = [(hx, -0.02, hip_z + 0.01), (hx, -0.29, 0.28), (hx, -0.32, 0.055)]
+            shoe_loc = (hx, -0.37, 0.035)
         else:
-            leg_pts = [(hx, 0.0, hip_z + 0.02), (hx, -0.02, 0.37), (hx, 0.0, 0.055)]
-            shoe_loc = (hx, -0.05, 0.035)
+            leg_pts = [(hx, 0.0, hip_z + 0.02), (hx * 1.06, -0.052, 0.36), (hx * 1.08, 0.0, 0.055)]
+            shoe_loc = (hx * 1.08, -0.05, 0.035)
 
-        leg = _make_continuous_limb(f"{aid}_leg_{side}", leg_pts, 0.054, pants_m, outline_thickness=0.0055)
+        leg = _make_continuous_limb(f"{aid}_leg_{side}", leg_pts, 0.054, pants_m, outline_thickness=0.0065)
         _link_obj(target_col, leg, root)
 
-        shoe = _make_capsule_mesh(f"{aid}_shoe_{side}", 0.058, 0.18, shoe_m, outline_thickness=0.006)
+        shoe = _make_capsule_mesh(f"{aid}_shoe_{side}", 0.058, 0.18, shoe_m, outline_thickness=0.0065)
         shoe.rotation_euler = (math.radians(90), 0.0, 0.0)
         shoe.scale = (0.88, 0.62, 1.0)
         shoe.location = shoe_loc
         _link_obj(target_col, shoe, root)
 
-    # Continuous Arms pivoted cleanly at shoulders (no detached upper/forearm seam!)
-    arm_mat = skin_m if cast_spec.get("outfit_style") in ("tshirt", "hivis_vest") else torso_m
+    # Continuous Arms seamlessly rooted inside torso shoulders (untextured solid sleeves — no hoodie strings on arms!)
+    arm_mat = skin_m if cast_spec.get("outfit_style") in ("tshirt", "hivis_vest") else sleeve_m
     arm_pivs: Dict[str, Any] = {}
     hands: Dict[str, Any] = {}
-    for side, sx, arm_key in (("L", -0.215, "arm_L"), ("R", 0.215, "arm_R")):
+    for side, sx, arm_key in (("L", -0.182, "arm_L"), ("R", 0.182, "arm_R")):
         arm_piv = bpy.data.objects.new(f"{aid}_arm_piv_{side}", None)
         arm_piv.location = (sx, 0.0, 0.21)
         _link_obj(target_col, arm_piv, torso)
         arm_pivs[side] = arm_piv
 
         pts = kpose[arm_key]
-        arm_tube = _make_continuous_limb(f"{aid}_arm_{side}", pts, 0.044, arm_mat, outline_thickness=0.005)
+        arm_tube = _make_continuous_limb(f"{aid}_arm_{side}", pts, 0.044, arm_mat, outline_thickness=0.0065)
         _link_obj(target_col, arm_tube, arm_piv)
 
-        # Clean smooth spherical hand at wrist tip
-        hand = _make_capsule_mesh(f"{aid}_hand_{side}", 0.055, 0.11, skin_m, outline_thickness=0.0055)
+        hand = _make_capsule_mesh(f"{aid}_hand_{side}", 0.058, 0.116, skin_m, outline_thickness=0.0065)
         hand.location = pts[-1]
         _link_obj(target_col, hand, arm_piv)
         hands[side] = hand
@@ -964,7 +992,7 @@ def build_character(
     # Procedural Auto-Acting Animation: Idle breathing + speech-driven shoulder-arm gestures!
     seed_off = sum(ord(c) for c in aid) * 0.37
     base_torso_rx, base_torso_ry, base_torso_rz = _deg(kpose["torso_deg"])
-    base_head_rx, base_head_ry, base_head_rz = _deg(kpose["head_deg"])
+    base_head_rx, base_head_ry, base_head_rz = _deg(eff_head_deg)
 
     step = max(2, num_frames // 14)
     sample_frames = list(range(1, num_frames + 1, step))

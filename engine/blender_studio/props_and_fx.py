@@ -46,8 +46,9 @@ def try_import_glb(
     col: Any,
     loc: Tuple[float, float, float] = (0.0, 0.0, 0.0),
     scale: float = 1.0,
+    target_height: Optional[float] = None,
 ) -> Optional[Any]:
-    """Optionally import curated .glb/.gltf model from 03_CURATED_ASSETS/models_3d/."""
+    """Optionally import curated .glb/.gltf model from 03_CURATED_ASSETS/models_3d/ with automatic height normalization."""
     if not HAS_BPY:
         return None
     models_dir = REPO_ROOT / "03_CURATED_ASSETS" / "models_3d"
@@ -61,10 +62,21 @@ def try_import_glb(
             if imported:
                 root = bpy.data.objects.new(f"GLB_{asset_name}", None)
                 root.location = loc
-                root.scale = (scale, scale, scale)
+                norm_s = scale
+                if target_height is not None and target_height > 0.05:
+                    z_vals = []
+                    for ob in imported:
+                        if ob.type == "MESH" and getattr(ob, "bound_box", None):
+                            for corner in ob.bound_box:
+                                z_vals.append((ob.matrix_world @ corner)[2] if hasattr(ob, "matrix_world") else corner[2])
+                    if z_vals:
+                        cur_h = max(0.05, max(z_vals) - min(z_vals))
+                        norm_s = scale * (target_height / cur_h)
+                root.scale = (norm_s, norm_s, norm_s)
                 col.objects.link(root)
                 for ob in imported:
-                    ob.parent = root
+                    if ob.parent is None:
+                        ob.parent = root
                 return root
     return None
 
@@ -92,12 +104,12 @@ def _bm_add_box(bm: Any, center: Tuple[float, float, float], dims: Tuple[float, 
 
 
 def _make_ram_stick_proto(col: Any, name: str, render_style: str) -> Any:
-    """Build detailed multi-material RAM DIMM stick (PCB + 8 black DRAM chips + gold edge pins + heatspreader)."""
-    m_pcb = make_material(f"{name}_pcb", "#064E3B", render_style, "matte", 0.42)
-    m_chip = make_material(f"{name}_chip", "#090D16", render_style, "matte", 0.22)
-    m_gold = make_material(f"{name}_gold", "#FFD43B", render_style, "gold_coin", 0.22, 0.7)
-    m_heat = make_material(f"{name}_heat", "#334155", render_style, "brushed_metal", 0.28, 0.85)
-    m_acc = make_material(f"{name}_acc", "#EF4444", render_style, "matte", 0.35)
+    """Build authentic hardware RAM DIMM stick (dark PCB #14261C + matte black ICs + gold pins #EAB308 + slate/crimson heatspreader)."""
+    m_pcb = make_material(f"{name}_pcb", "#14261C", render_style, "matte", 0.45)
+    m_chip = make_material(f"{name}_chip", "#111318", render_style, "matte", 0.25)
+    m_gold = make_material(f"{name}_gold", "#EAB308", render_style, "gold_coin", 0.22, 0.80)
+    m_heat = make_material(f"{name}_heat", "#1E293B", render_style, "brushed_metal", 0.26, 0.88)
+    m_acc = make_material(f"{name}_acc", "#991B1B", render_style, "brushed_metal", 0.30, 0.65)
 
     bm = bmesh.new()
     # 0: PCB board (0.28 x 0.008 x 0.072)
@@ -340,7 +352,8 @@ def build_props_and_fx(
 
     for idx, fx in enumerate(fx_list or []):
         ftype = fx["type"]
-        loc = _slot_loc(env_cfg, fx, "center_hero")
+        default_fx_slot = "hero_prop" if ftype in ("electric_arcs", "freeze_beam") else "center_hero"
+        loc = _slot_loc(env_cfg, fx, default_fx_slot)
         inten = float(fx.get("intensity", 1.0))
         col_hex = str(fx.get("color") or ("#FFD43B" if ftype == "coin_river_rain" else "#38BDF8"))
 
@@ -373,64 +386,98 @@ def build_props_and_fx(
                 set_keyframe_interpolation(cobj, "BEZIER", "AUTO_CLAMPED")
 
         elif ftype == "electric_arcs":
-            arc_m = make_material(f"FX_{idx}_arc", col_hex, render_style, "neon_emission", emission_strength=3.0 * inten)
-            for ai in range(5):
-                ang = ai * (math.tau / 5.0)
-                arc = _make_lightning_bolt(col, f"FX_{idx}_bolt_{ai}", loc, ang, arc_m)
-                arc.keyframe_insert("rotation_euler", frame=1)
-                arc.rotation_euler = (0.0, 0.0, ang + 0.85)
-                arc.keyframe_insert("rotation_euler", frame=num_frames)
-                set_keyframe_interpolation(arc, "BEZIER", "AUTO_CLAMPED")
+            # Subtle micro-sparks + soft point light anchored strictly on prop/hardware (never in front of actor faces!)
+            spark_m = make_material(f"FX_{idx}_spark", col_hex or "#38BDF8", render_style, "neon_emission", emission_strength=4.2 * inten)
+            pt_l = bpy.data.lights.new(f"FX_{idx}_el_light", type="POINT")
+            pt_l.energy = 85.0 * inten
+            pt_l.shadow_soft_size = 0.25
+            if hasattr(pt_l, "use_shadow"):
+                pt_l.use_shadow = False
+            pt_ob = bpy.data.objects.new(f"FX_{idx}_el_light", pt_l)
+            pt_ob.location = (loc[0], loc[1] - 0.15, loc[2] + 0.65)
+            col.objects.link(pt_ob)
+
+            rng = random.Random(303 + idx)
+            for si in range(18):
+                sp = _add_mesh_box(
+                    col,
+                    f"FX_{idx}_sp_{si}",
+                    (loc[0] + rng.uniform(-0.55, 0.55), loc[1] + rng.uniform(-0.35, 0.35), loc[2] + rng.uniform(0.18, 1.05)),
+                    (rng.uniform(0.016, 0.030), rng.uniform(0.016, 0.030), rng.uniform(0.025, 0.065)),
+                    spark_m,
+                    (rng.uniform(0, 180), rng.uniform(0, 180), rng.uniform(0, 180)),
+                    outline=False,
+                )
+                sp.keyframe_insert("location", frame=1)
+                sp.location = (sp.location[0] + rng.uniform(-0.18, 0.18), sp.location[1], sp.location[2] + rng.uniform(0.15, 0.45))
+                sp.keyframe_insert("location", frame=num_frames)
+                set_keyframe_interpolation(sp, "BEZIER", "AUTO_CLAMPED")
 
         elif ftype == "shockwave_ring":
-            # Crisp ground-level shockwave ring at Z = 0.06 (no floating hula-hoop!)
-            ring_m = make_material(f"FX_{idx}_sw", col_hex or "#38BDF8", render_style, "neon_emission", emission_strength=2.8 * inten)
+            # Clean low radial ground light disc (Z = 0.025) + subtle rising spark motes (no pink hula-hoop!)
+            ring_m = make_material(f"FX_{idx}_sw", col_hex or "#38BDF8", render_style, "neon_emission", emission_strength=2.2 * inten)
             mesh = bpy.data.meshes.new(f"FX_{idx}_sw_m")
             bm = bmesh.new()
-            bmesh.ops.create_cone(bm, cap_ends=False, segments=32, radius1=0.65, radius2=0.72, depth=0.05)
+            bmesh.ops.create_cone(bm, cap_ends=False, segments=48, radius1=0.82, radius2=0.85, depth=0.014)
             bm.to_mesh(mesh)
             bm.free()
             sw = bpy.data.objects.new(f"FX_{idx}_sw", mesh)
             sw.data.materials.append(ring_m)
-            sw.location = (loc[0], loc[1], 0.06)
-            sw.scale = (0.35, 0.35, 1.0)
+            sw.location = (loc[0], loc[1], 0.025)
+            sw.scale = (0.30, 0.30, 1.0)
             col.objects.link(sw)
             sw.keyframe_insert("scale", frame=1)
-            sw.scale = (2.6 * inten, 2.6 * inten, 1.0)
-            sw.keyframe_insert("scale", frame=min(num_frames, 24))
+            sw.scale = (2.1 * inten, 2.1 * inten, 1.0)
+            sw.keyframe_insert("scale", frame=min(num_frames, 20))
             set_keyframe_interpolation(sw, "BEZIER", "AUTO_CLAMPED")
 
+            pt_sw = bpy.data.lights.new(f"FX_{idx}_sw_light", type="POINT")
+            pt_sw.energy = 75.0 * inten
+            if hasattr(pt_sw, "use_shadow"):
+                pt_sw.use_shadow = False
+            pt_sw_ob = bpy.data.objects.new(f"FX_{idx}_sw_light", pt_sw)
+            pt_sw_ob.location = (loc[0], loc[1], 0.35)
+            col.objects.link(pt_sw_ob)
+
         elif ftype == "freeze_beam":
-            # External Cryo-Generator device firing glowing transparent cyan beam from off-center (+X)
-            cannon_x = loc[0] + 1.05
-            cannon_y = loc[1] + 0.05
-            body_m = make_material(f"FX_{idx}_cryo_body", "#1E293B", render_style, "brushed_metal", 0.3, 0.8)
-            ice_m = make_material(f"FX_{idx}_ice", "#7DD3FC", render_style, "glass_pc")
-            core_m = make_material(f"FX_{idx}_ice_core", "#38BDF8", render_style, "neon_emission", emission_strength=2.8 * inten)
-            _add_mesh_box(col, f"FX_{idx}_cryo_stand", (cannon_x, cannon_y, 0.45), (0.18, 0.18, 0.90), body_m)
-            _add_mesh_box(col, f"FX_{idx}_cryo_noz", (cannon_x - 0.14, cannon_y, 0.92), (0.36, 0.16, 0.16), body_m)
-            _add_mesh_box(col, f"FX_{idx}_cryo_tip", (cannon_x - 0.32, cannon_y, 0.92), (0.06, 0.18, 0.18), core_m, outline=False)
+            # Environmental Frost Aura on hero_prop (crystalline ice base + rising frost motes + cold cyan glow; never shot at actors!)
+            ice_m = make_material(f"FX_{idx}_ice", "#BAE6FD", render_style, "glass_pc")
+            mote_m = make_material(f"FX_{idx}_frost_mote", col_hex or "#7DD3FC", render_style, "neon_emission", emission_strength=2.6 * inten)
+            pt_fr = bpy.data.lights.new(f"FX_{idx}_fr_light", type="POINT")
+            pt_fr.energy = 90.0 * inten
+            if hasattr(pt_fr, "use_shadow"):
+                pt_fr.use_shadow = False
+            pt_fr_ob = bpy.data.objects.new(f"FX_{idx}_fr_light", pt_fr)
+            pt_fr_ob.location = (loc[0], loc[1] - 0.20, loc[2] + 0.70)
+            col.objects.link(pt_fr_ob)
 
-            mesh = bpy.data.meshes.new(f"FX_{idx}_ice_m")
-            bm = bmesh.new()
-            bmesh.ops.create_cone(bm, cap_ends=True, segments=18, radius1=0.05, radius2=0.28, depth=1.05)
-            bm.to_mesh(mesh)
-            bm.free()
-            beam = bpy.data.objects.new(f"FX_{idx}_beam", mesh)
-            beam.data.materials.append(ice_m)
-            beam.location = (cannon_x - 0.84, cannon_y, 0.92)
-            beam.rotation_euler = (0.0, math.radians(-90), 0.0)
-            col.objects.link(beam)
-
-            # Floating icy crystal shards
             rng = random.Random(202 + idx)
-            for si in range(12):
-                _add_mesh_box(
+            for ci in range(6):
+                ang = ci * (math.tau / 6.0)
+                px = loc[0] + 0.28 * math.cos(ang)
+                py = loc[1] + 0.28 * math.sin(ang)
+                mesh = bpy.data.meshes.new(f"FX_{idx}_shard_{ci}")
+                bm = bmesh.new()
+                bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.075, radius2=0.01, depth=0.38)
+                bm.to_mesh(mesh)
+                bm.free()
+                cr = bpy.data.objects.new(f"FX_{idx}_shard_{ci}", mesh)
+                cr.data.materials.append(ice_m)
+                cr.location = (px, py, loc[2] + 0.19)
+                cr.rotation_euler = (rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), ang)
+                col.objects.link(cr)
+
+            for si in range(14):
+                mt = _add_mesh_box(
                     col,
-                    f"FX_{idx}_flake_{si}",
-                    (cannon_x - rng.uniform(0.4, 1.35), cannon_y + rng.uniform(-0.22, 0.22), rng.uniform(0.70, 1.20)),
-                    (0.05, 0.05, 0.05),
-                    core_m,
-                    (rng.uniform(0, 45), rng.uniform(0, 45), rng.uniform(0, 45)),
+                    f"FX_{idx}_mote_{si}",
+                    (loc[0] + rng.uniform(-0.50, 0.50), loc[1] + rng.uniform(-0.40, 0.40), loc[2] + rng.uniform(0.15, 0.95)),
+                    (0.022, 0.022, 0.022),
+                    mote_m,
+                    (rng.uniform(0, 60), rng.uniform(0, 60), rng.uniform(0, 60)),
                     outline=False,
                 )
+                mt.keyframe_insert("location", frame=1)
+                mt.location = (mt.location[0], mt.location[1], mt.location[2] + rng.uniform(0.25, 0.55))
+                mt.keyframe_insert("location", frame=num_frames)
+                set_keyframe_interpolation(mt, "BEZIER", "AUTO_CLAMPED")

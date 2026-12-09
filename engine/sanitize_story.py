@@ -72,6 +72,13 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
     if comic_count > 1:
         errors.append(f"MAX_ONE_COMIC_CUTAWAY: found {comic_count} comic_2d cutaways (max 1 per Short)")
 
+    env_counts: Dict[str, int] = {}
+    consec_env = 0
+    consec_env_cam = 0
+    prev_env_key = None
+    prev_env_cam_key = None
+    rehook_s = sb.get("meta", {}).get("rehook_drop_s")
+
     prev_end = None
     prev_screens = set()
     for s in shots:
@@ -94,11 +101,28 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
         prev_end = en
 
         kind = s["kind"]
+        if rehook_s is not None and (st - 0.05) <= float(rehook_s) < en and kind == "3d":
+            if s.get("cam_view") not in ("closeup_reaction", "hero_med", "two_shot"):
+                errors.append(
+                    f"REHOOK_NOT_FRONTAL: {sid} covers rehook_drop_s={rehook_s}s using '{s.get('cam_view')}'; "
+                    "use frontal 'closeup_reaction', 'hero_med', or 'two_shot'"
+                )
+
         if kind == "3d":
             env = s.get("env")
             if env not in ENV_CATALOG:
                 errors.append(f"UNKNOWN_ENV: {sid}.{env}")
                 continue
+            env_counts[env] = env_counts.get(env, 0) + 1
+            consec_env = consec_env + 1 if env == prev_env_key else 1
+            prev_env_key = env
+            env_cam = (env, s.get("cam_view"))
+            consec_env_cam = consec_env_cam + 1 if env_cam == prev_env_cam_key else 1
+            prev_env_cam_key = env_cam
+            if consec_env > 3:
+                errors.append(f"ENV_STAGNATION: {sid} exceeds 3 consecutive shots in '{env}'")
+            elif consec_env_cam > 2:
+                errors.append(f"ENV_STAGNATION: {sid} repeats ({env}, {s.get('cam_view')}) > 2 consecutive shots")
             env_cfg = ENV_CATALOG[env]
             if s.get("cam_view") not in env_cfg["cam_views"]:
                 errors.append(f"UNKNOWN_CAM_VIEW: {sid}.{s.get('cam_view')} in {env}")
@@ -129,6 +153,8 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                 cur_screens.add(sig)
                 if sc["template"] not in SCREEN_TEMPLATES:
                     errors.append(f"UNKNOWN_SCREEN_TPL: {sid}.{sc['template']}")
+                if sc["template"] == "price_sign" and sc.get("start_val") == sc.get("end_val"):
+                    errors.append(f"PRICE_SIGN_NO_CHANGE: {sid} price_sign has start_val == end_val ({sc.get('start_val')})")
                 sl = sc.get("slot", "bg_screen")
                 if sl not in env_cfg["slots"]:
                     errors.append(f"UNKNOWN_SCREEN_SLOT: {sid}.{sl} not in {env}")
@@ -159,6 +185,10 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
 
         else:
             prev_screens = set()
+            prev_env_key = None
+            prev_env_cam_key = None
+            consec_env = 0
+            consec_env_cam = 0
 
         for sfx_item in s.get("sfx") or []:
             skey = sfx_item if isinstance(sfx_item, str) else sfx_item.get("key")
@@ -172,6 +202,11 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
         )
         if high_impact and not (s.get("sfx")):
             warnings.append(f"MISSING_IMPACT_SFX: {sid} has high-impact motion/cutaway without explicit sfx[]")
+
+    if len(shots) >= 8:
+        for env_k, cnt in env_counts.items():
+            if cnt > 5:
+                errors.append(f"ENV_OVERUSE: '{env_k}' used {cnt}x (max 5x per Short)")
 
     return {
         "status": "pass" if not errors else "fail",

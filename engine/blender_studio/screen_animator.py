@@ -85,7 +85,7 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
     accent = _hex(spec.get("accent_color", "#FACC15"), (250, 204, 21))
     title = str(spec.get("title", "STATUS")).upper()
     subtitle = str(spec.get("subtitle", "")).upper()
-    p_eased = _ease_out(min(1.0, prog * 1.15))
+    p_eased = _ease_out(min(1.0, prog / 0.65))
 
     if tpl in ("hang_tag", "price_sign"):
         w, h = 600, 800
@@ -111,24 +111,24 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
     if tpl == "price_sign":
         img = Image.new("RGB", (w, h), (250, 250, 249))
         d = ImageDraw.Draw(img)
-        d.rectangle([0, 0, w, 150], fill=(220, 38, 38))
-        _draw_centered(d, w // 2, 75, title[:20], _load_font(54, "impact"), (255, 255, 255))
+        d.rectangle([0, 0, w, 138], fill=(220, 38, 38))
+        _draw_centered(d, w // 2, 69, title[:20], _load_font(54, "impact"), (255, 255, 255))
         d.rectangle([14, 14, w - 14, h - 14], outline=(17, 24, 39), width=10)
         sv = float(spec.get("start_val", 100))
         ev = float(spec.get("end_val", 200))
         old_txt = f"${int(sv):,}"
         new_txt = f"${int(ev):,}"
-        _draw_centered(d, w // 2, 310, old_txt, _load_font(86, "bold"), (107, 114, 128))
-        if prog > 0.25:
-            strike_p = min(1.0, (prog - 0.25) / 0.25)
+        _draw_centered(d, w // 2, 245, old_txt, _load_font(84, "bold"), (107, 114, 128))
+        if prog > 0.22:
+            strike_p = min(1.0, (prog - 0.22) / 0.22)
             x0, x1 = 135, int(135 + (w - 270) * strike_p)
-            d.line([x0, 318, x1, 298], fill=(220, 38, 38), width=14)
+            d.line([x0, 253, x1, 233], fill=(220, 38, 38), width=14)
         scale_in = ev if prog >= 0.35 else sv
         col_new = (220, 38, 38) if prog >= 0.35 else (17, 24, 39)
-        _draw_centered(d, w // 2, 505, f"${int(scale_in):,}" if sv != ev else new_txt, _load_font(132, "impact"), col_new)
+        _draw_centered(d, w // 2, 420, f"${int(scale_in):,}" if sv != ev else new_txt, _load_font(132, "impact"), col_new)
         if subtitle:
-            d.rectangle([40, 650, w - 40, 745], fill=(17, 24, 39))
-            _draw_centered(d, w // 2, 697, subtitle[:24], _load_font(36, "bold"), (250, 204, 21))
+            d.rectangle([40, 545, w - 40, 635], fill=(17, 24, 39))
+            _draw_centered(d, w // 2, 590, subtitle[:24], _load_font(36, "bold"), (250, 204, 21))
         return img
 
     if tpl == "counter_hero":
