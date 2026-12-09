@@ -68,7 +68,12 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
     if not first_hook_ok:
         errors.append("MISSING_OPENING_HOOK: first 3.0s must contain an actor, screen, prop, or comic_2d card")
 
+    comic_count = sum(1 for s in shots if s.get("kind") == "comic_2d")
+    if comic_count > 1:
+        errors.append(f"MAX_ONE_COMIC_CUTAWAY: found {comic_count} comic_2d cutaways (max 1 per Short)")
+
     prev_end = None
+    prev_screens = set()
     for s in shots:
         sid = s["id"]
         st, en = float(s["start_s"]), float(s["end_s"])
@@ -113,12 +118,30 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                 if a["expr"] not in EXPRESSIONS:
                     errors.append(f"UNKNOWN_EXPR: {sid}.{a['expr']}")
 
+            if len(s.get("actors") or []) >= 2 and s.get("cam_view") == "hero_med":
+                errors.append(
+                    f"DIALOGUE_TIGHT_CROP: {sid} has {len(s['actors'])} actors using 'hero_med'; use 'two_shot', 'wide_establish', or 'over_shoulder'"
+                )
+
+            cur_screens = set()
             for sc in s.get("screens") or []:
+                sig = (sc["template"], str(sc["title"]).strip().upper(), sc.get("start_val"), sc.get("end_val"))
+                cur_screens.add(sig)
                 if sc["template"] not in SCREEN_TEMPLATES:
                     errors.append(f"UNKNOWN_SCREEN_TPL: {sid}.{sc['template']}")
                 sl = sc.get("slot", "bg_screen")
                 if sl not in env_cfg["slots"]:
                     errors.append(f"UNKNOWN_SCREEN_SLOT: {sid}.{sl} not in {env}")
+            dups = cur_screens & prev_screens
+            if dups:
+                errors.append(f"DUPLICATE_CONSECUTIVE_SCREEN: {sid} repeats identical consecutive screen {sorted(dups)[0]}")
+            prev_screens = cur_screens
+
+            if s.get("screens") and s.get("cam_view") in ("hero_med", "screen_closeup"):
+                for a in s.get("actors") or []:
+                    off = a.get("offset") or [0.0, 0.0, 0.0]
+                    if a.get("slot") == "center_hero" and abs(float(off[0])) < 0.2:
+                        warnings.append(f"ACTOR_SCREEN_BLOCK: {sid} un-offset center_hero '{a['id']}' may block bg_screen")
 
             for p in s.get("props") or []:
                 if p["type"] not in PROP_CATALOG:
@@ -133,6 +156,9 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                 sl = f.get("slot", "center_hero")
                 if sl not in env_cfg["slots"]:
                     errors.append(f"UNKNOWN_FX_SLOT: {sid}.{sl} not in {env}")
+
+        else:
+            prev_screens = set()
 
         for sfx_item in s.get("sfx") or []:
             skey = sfx_item if isinstance(sfx_item, str) else sfx_item.get("key")

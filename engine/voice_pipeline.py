@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """
-Voice-First Audio Pipeline for VideoCraft-Vault v5.0.
-Mode A (`--audio`): conforms real VO (ElevenLabs/mic) to 48kHz WAV -> faster-whisper (cached) -> words.tsv + 30fps speech_envelope.json.
-Mode B (`--draft-tts --script`): synthesizes free draft VO via edge-tts (or Windows SAPI fallback) -> same pipeline!
+Voice-First Audio Pipeline for VideoCraft-Vault v5.1 (Real Studio Rescue).
+- Mode A (`--audio`): conforms real VO (ElevenLabs/mic) -> vocal polish -> faster-whisper -> words.tsv + 30fps envelope.
+- Mode B (`--draft-tts --script`): EXCLUSIVELY uses English neural `edge-tts` with automatic
+  dual-voice dialogue switching (`en-US-AndrewMultilingualNeural` + `en-US-BrianNeural`).
+  NO local Windows SAPI fallback (never emits Italian/robotic fallback audio).
 """
 import argparse
 import asyncio
 import hashlib
 import json
 import math
-import os
 import re
 import subprocess
 import sys
-import wave
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -26,61 +26,160 @@ if str(ENGINE_DIR) not in sys.path:
 from analyze_audio_words import compute_words_with_emphasis, transcribe_words_numpy, write_words_tsv  # noqa: E402
 from valley_snap import load_mono_16k  # noqa: E402
 
+DEFAULT_VOICE_A = "en-US-AndrewMultilingualNeural"
+DEFAULT_VOICE_B = "en-US-BrianNeural"
 
-def _clean_script_text(script_path: Path) -> str:
+
+def _parse_script_segments(
+    script_path: Path,
+    voice_a: str = DEFAULT_VOICE_A,
+    voice_b: str = DEFAULT_VOICE_B,
+) -> List[Tuple[str, str]]:
+    """Parse script.md into ordered (voice_id, spoken_text) chunks preserving dialogue alternation."""
     txt = script_path.read_text(encoding="utf-8-sig")
     if txt.lstrip().startswith("---"):
         parts = txt.split("---", 2)
         if len(parts) >= 3:
             txt = parts[2]
-    lines = []
+
+    segments: List[Tuple[str, str]] = []
+    quote_turn = 0
     for ln in txt.splitlines():
         s = ln.strip()
         if not s or s.startswith("#") or s.startswith(">"):
+            quote_turn = 0
             continue
-        # Strip inline tone/beat cues like [deadpan] or (Beat 1: 0-6s)
-        s = re.sub(r"\[[^\]]+\]", " ", s)
-        s = re.sub(r"\([^)]*\b(?:beat|cue|sfx|shot)\b[^)]*\)", " ", s, flags=re.IGNORECASE)
-        s = re.sub(r"\*\*(?:Speaker|Voice|Narrator|[A-Za-z]+):\*\*", " ", s, flags=re.IGNORECASE)
-        s = re.sub(r"\s+", " ", s).strip()
-        if s:
-            lines.append(s)
-    return " ".join(lines)
 
-
-def _synth_draft_tts(text: str, out_raw: Path, voice: str = "en-US-AndrewNeural") -> Path:
-    """Try edge-tts first; seamlessly fall back to local Windows SAPI SpeechSynthesizer if offline."""
-    out_raw.parent.mkdir(parents=True, exist_ok=True)
-    mp3_path = out_raw.with_suffix(".mp3")
-    try:
-        import edge_tts  # type: ignore
-
-        async def _run() -> None:
-            comm = edge_tts.Communicate(text, voice)
-            await comm.save(str(mp3_path))
-
-        asyncio.run(_run())
-        if mp3_path.exists() and mp3_path.stat().st_size > 1000:
-            return mp3_path
-    except Exception as exc:
-        print(f"WARN: edge-tts failed ({exc}); using local Windows Speech fallback", file=sys.stderr)
-
-    wav_fb = out_raw.with_suffix(".wav")
-    if sys.platform == "win32":
-        escaped = text.replace("'", "''")
-        ps = (
-            "Add-Type -AssemblyName System.Speech; "
-            "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-            "$s.Rate = 1; "
-            f"$s.SetOutputToWaveFile('{str(wav_fb)}'); "
-            f"$s.Speak('{escaped}'); "
-            "$s.Dispose()"
+        explicit_b = bool(
+            re.search(r"\[(?:speaker|voice)\s*:\s*b\]", s, flags=re.IGNORECASE)
+            or re.match(r"^(?:\*\*)?(?:Maya|Friend|Guest|Speaker\s*B|Voice\s*B|B)\s*:(?:\*\*)?", s, flags=re.IGNORECASE)
         )
-        res = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, check=False)
-        if res.returncode == 0 and wav_fb.exists() and wav_fb.stat().st_size > 1000:
-            return wav_fb
-        raise RuntimeError(f"Both edge-tts and Windows SAPI TTS failed: {res.stderr}")
-    raise RuntimeError("edge-tts failed and no local TTS fallback available on this OS")
+        explicit_a = bool(
+            re.search(r"\[(?:speaker|voice)\s*:\s*a\]", s, flags=re.IGNORECASE)
+            or re.match(r"^(?:\*\*)?(?:Narrator|Alex|Host|Speaker\s*A|Voice\s*A|A)\s*:(?:\*\*)?", s, flags=re.IGNORECASE)
+        )
+
+        is_quoted_line = s.startswith('"') and ('"' in s[1:])
+        if explicit_b:
+            use_voice = voice_b
+        elif explicit_a:
+            use_voice = voice_a
+        elif is_quoted_line:
+            use_voice = voice_b if (quote_turn % 2 == 1) else voice_a
+            quote_turn += 1
+        else:
+            use_voice = voice_a
+            quote_turn = 0
+
+        # Clean inline cue tags & speaker prefixes
+        clean = re.sub(r"\[[^\]]+\]", " ", s)
+        clean = re.sub(r"\([^)]*\b(?:beat|cue|sfx|shot)\b[^)]*\)", " ", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"^\*\*[A-Za-z0-9 _-]+:\*\*", " ", clean)
+        clean = re.sub(r"^[A-Za-z][A-Za-z0-9 _-]{0,16}:\s+", " ", clean)
+        clean = clean.replace('"', "")
+        clean = re.sub(r"\s+", " ", clean).strip()
+        if not clean:
+            continue
+
+        if segments and segments[-1][0] == use_voice:
+            segments[-1] = (use_voice, f"{segments[-1][1]} {clean}")
+        else:
+            segments.append((use_voice, clean))
+
+    return segments
+
+
+async def _edge_tts_to_file(text: str, voice: str, out_mp3: Path, rate: str = "+4%") -> None:
+    import edge_tts  # type: ignore
+
+    comm = edge_tts.Communicate(text, voice, rate=rate)
+    await comm.save(str(out_mp3))
+
+
+def _synth_edge_tts_segments(
+    segments: List[Tuple[str, str]],
+    work_dir: Path,
+    dst_raw_wav: Path,
+) -> Path:
+    """Synthesize all dialogue/narration chunks exclusively via English neural edge-tts."""
+    try:
+        import edge_tts  # type: ignore  # noqa: F401
+    except ImportError as exc:
+        raise RuntimeError(
+            "edge-tts is required for --draft-tts (install with: pip install --upgrade edge-tts). "
+            "Local Windows SAPI fallback is disabled."
+        ) from exc
+
+    if not segments:
+        raise RuntimeError("No spoken text found in script.md for --draft-tts")
+
+    seg_wavs: List[Path] = []
+    for idx, (voice_id, chunk_txt) in enumerate(segments):
+        seg_mp3 = work_dir / f"_tts_seg_{idx:02d}.mp3"
+        seg_wav = work_dir / f"_tts_seg_{idx:02d}.wav"
+        rate = "+5%" if voice_id == DEFAULT_VOICE_B else "+4%"
+        try:
+            asyncio.run(_edge_tts_to_file(chunk_txt, voice_id, seg_mp3, rate=rate))
+        except Exception as exc:
+            raise RuntimeError(
+                f"edge-tts synthesis failed on segment {idx} ({voice_id}): {exc}. "
+                "Upgrade edge-tts (`pip install --upgrade edge-tts`) and check network access. "
+                "Local SAPI fallback is intentionally disabled."
+            ) from exc
+
+        if not seg_mp3.exists() or seg_mp3.stat().st_size < 800:
+            raise RuntimeError(f"edge-tts produced empty audio for segment {idx} ({voice_id})")
+
+        res = subprocess.run(
+            [
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-i", str(seg_mp3),
+                "-ar", "48000", "-ac", "1", "-c:a", "pcm_s24le",
+                str(seg_wav),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        seg_mp3.unlink(missing_ok=True)
+        if res.returncode != 0:
+            raise RuntimeError(f"ffmpeg decode failed for edge-tts segment {idx}: {res.stderr}")
+        seg_wavs.append(seg_wav)
+
+    if len(seg_wavs) == 1:
+        seg_wavs[0].replace(dst_raw_wav)
+        return dst_raw_wav
+
+    inputs: List[str] = []
+    fg_parts: List[str] = []
+    labels: List[str] = []
+    for i, sw in enumerate(seg_wavs):
+        inputs.extend(["-i", str(sw)])
+        if i < len(seg_wavs) - 1:
+            fg_parts.append(f"[{i}:a]apad=pad_dur=0.09[s{i}]")
+            labels.append(f"[s{i}]")
+        else:
+            labels.append(f"[{i}:a]")
+    fg_parts.append(f"{''.join(labels)}concat=n={len(seg_wavs)}:v=0:a=1[aout]")
+
+    res = subprocess.run(
+        [
+            "ffmpeg", "-y", "-loglevel", "error",
+            *inputs,
+            "-filter_complex", ";".join(fg_parts),
+            "-map", "[aout]",
+            "-ar", "48000", "-ac", "1", "-c:a", "pcm_s24le",
+            str(dst_raw_wav),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    for sw in seg_wavs:
+        sw.unlink(missing_ok=True)
+    if res.returncode != 0:
+        raise RuntimeError(f"ffmpeg concat failed for edge-tts segments: {res.stderr}")
+    return dst_raw_wav
 
 
 def _conform_vo_48k(src_audio: Path, dst_wav: Path) -> None:
@@ -89,7 +188,7 @@ def _conform_vo_48k(src_audio: Path, dst_wav: Path) -> None:
         [
             "ffmpeg", "-y", "-loglevel", "error",
             "-i", str(src_audio),
-            "-af", "highpass=f=80",
+            "-af", "highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=10:release=120,alimiter=limit=0.88:level=disabled",
             "-ar", "48000", "-ac", "1", "-c:a", "pcm_s24le",
             str(dst_wav),
         ],
@@ -105,7 +204,7 @@ def compute_speech_envelope(wav_48k_mono: Path, fps: int = 30) -> Dict[str, Any]
     """Compute normalized per-frame RMS energy (0.0..1.0) at 30fps for Blender lip-flap & acting."""
     y, sr = load_mono_16k(wav_48k_mono)
     dur_s = len(y) / float(sr) if len(y) else 0.0
-    n_frames = max(1, int(math.ceil(dur_s * fps)) if "math" in globals() else int(np.ceil(dur_s * fps)))
+    n_frames = max(1, int(math.ceil(dur_s * fps)))
     hop = sr / float(fps)
     raw = []
     for f in range(n_frames):
@@ -128,13 +227,23 @@ def run_voice_pipeline(
     model_name: str = "small",
     language: str = "en",
     fps: int = 30,
+    voice_a: str = DEFAULT_VOICE_A,
+    voice_b: str = DEFAULT_VOICE_B,
 ) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
+    raw_tmp: Optional[Path] = None
+    tts_mode = "external_audio"
+    voices_used: List[str] = []
+
     if draft_tts:
         if not script_path or not script_path.exists():
             raise FileNotFoundError(f"Script file required for --draft-tts: {script_path}")
-        txt = _clean_script_text(script_path)
-        raw_src = _synth_draft_tts(txt, out_dir / "voice_draft_raw")
+        segments = _parse_script_segments(script_path, voice_a=voice_a, voice_b=voice_b)
+        voices_used = sorted({v for v, _ in segments})
+        raw_tmp = out_dir / "_voice_edge_raw.wav"
+        _synth_edge_tts_segments(segments, out_dir, raw_tmp)
+        raw_src = raw_tmp
+        tts_mode = "edge_tts"
     else:
         if not audio_path or not audio_path.exists():
             raise FileNotFoundError(f"Audio file not found: {audio_path}")
@@ -142,6 +251,8 @@ def run_voice_pipeline(
 
     voice_wav = out_dir / "voice_48k.wav"
     _conform_vo_48k(raw_src, voice_wav)
+    if raw_tmp is not None:
+        raw_tmp.unlink(missing_ok=True)
 
     sha = hashlib.sha256(voice_wav.read_bytes()).hexdigest()[:16]
     cache_json = out_dir / f".whisper_cache_{sha}.json"
@@ -161,6 +272,8 @@ def run_voice_pipeline(
     env_path.write_text(json.dumps(env), encoding="utf-8")
 
     return {
+        "tts_engine": tts_mode,
+        "voices": voices_used,
         "voice_wav": str(voice_wav),
         "words_tsv": str(words_tsv),
         "speech_envelope": str(env_path),
@@ -170,11 +283,13 @@ def run_voice_pipeline(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Voice-First Audio Pipeline (VO + words.tsv + 30fps envelope)")
+    parser = argparse.ArgumentParser(description="Voice-First Audio Pipeline (English edge-tts + words.tsv + 30fps envelope)")
     parser.add_argument("--out-dir", required=True, help="Story project directory")
     parser.add_argument("--audio", help="Real VO audio path (.wav/.mp3)")
     parser.add_argument("--script", help="Script markdown file for --draft-tts")
-    parser.add_argument("--draft-tts", action="store_true", help="Synthesize free draft VO from script.md")
+    parser.add_argument("--draft-tts", action="store_true", help="Synthesize English neural draft VO via edge-tts")
+    parser.add_argument("--voice-a", default=DEFAULT_VOICE_A, help=f"Primary narrator voice (default {DEFAULT_VOICE_A})")
+    parser.add_argument("--voice-b", default=DEFAULT_VOICE_B, help=f"Dialogue partner voice (default {DEFAULT_VOICE_B})")
     parser.add_argument("--model", default="small", help="faster-whisper model (default small)")
     parser.add_argument("--language", default="en", help="Language code")
     parser.add_argument("--fps", type=int, default=30, help="Envelope frame rate")
@@ -188,6 +303,8 @@ def main() -> int:
         model_name=args.model,
         language=args.language,
         fps=args.fps,
+        voice_a=args.voice_a,
+        voice_b=args.voice_b,
     )
     print(json.dumps(res, indent=2))
     return 0

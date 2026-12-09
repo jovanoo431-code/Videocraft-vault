@@ -1,16 +1,123 @@
 #!/usr/bin/env python3
 """
-0-Token Caption Compiler for VideoCraft-Vault v5.0.
-Compiles ALL Remotion `viral-3d-pop` caption cues directly from `words.tsv` + `storyboard.json`:
+0-Token Caption Compiler for VideoCraft-Vault v5.1 (Real Studio Rescue).
+Compiles ALL Remotion `viral-3d-pop` caption cues from `words.tsv` + `script.md` + `storyboard.json`:
+- Forced alignment via `difflib.SequenceMatcher` against `script.md` guarantees 0-error exact wording
+  (`AI`, `RAM`, `1-bit`, `Task Manager`, `64GB`, `99%`, zero Whisper misspellings!)
 - Chunks 2-4 words cleanly at natural punctuation, pauses > 0.25s, and shot boundaries
 - ALL CAPS, <= 2 lines, active per-word highlight timing, max cue <= 2.0s, strictly 0 overlap!
 """
 import argparse
+import difflib
 import json
 import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+
+_NORM_ALIASES = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+    "sixteen": "16",
+    "sixtyfour": "64",
+    "twohundred": "200",
+    "ninetynine": "99",
+    "percent": "%",
+    "bucks": "bucks",
+    "dollars": "bucks",
+    "gigabyte": "gb",
+    "gigabytes": "gb",
+}
+
+
+def _norm_key(token: str) -> str:
+    s = re.sub(r"[^a-z0-9%]", "", token.lower())
+    return _NORM_ALIASES.get(s, s)
+
+
+def _extract_script_words(script_path: Path) -> List[str]:
+    txt = script_path.read_text(encoding="utf-8-sig")
+    if txt.lstrip().startswith("---"):
+        parts = txt.split("---", 2)
+        if len(parts) >= 3:
+            txt = parts[2]
+    tokens: List[str] = []
+    for ln in txt.splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#") or s.startswith(">"):
+            continue
+        clean = re.sub(r"\[[^\]]+\]", " ", s)
+        clean = re.sub(r"\([^)]*\b(?:beat|cue|sfx|shot)\b[^)]*\)", " ", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"^\*\*[A-Za-z0-9 _-]+:\*\*", " ", clean)
+        clean = re.sub(r"^[A-Za-z][A-Za-z0-9 _-]{0,16}:\s+", " ", clean)
+        clean = clean.replace('"', "").replace("—", " ")
+        for tok in clean.split():
+            tok_c = tok.strip()
+            if tok_c and re.search(r"[A-Za-z0-9$%]", tok_c):
+                tokens.append(tok_c)
+    return tokens
+
+
+def _force_align_words(whisper_words: List[Dict[str, Any]], script_words: List[str]) -> List[Dict[str, Any]]:
+    """Map exact `script.md` tokens onto real `words.tsv` acoustic timestamps via SequenceMatcher."""
+    if not whisper_words or not script_words:
+        return whisper_words
+
+    w_keys = [_norm_key(w["word"]) for w in whisper_words]
+    s_keys = [_norm_key(sw) for sw in script_words]
+    sm = difflib.SequenceMatcher(None, w_keys, s_keys, autojunk=False)
+    aligned: List[Dict[str, Any]] = []
+
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            for wi, si in zip(range(i1, i2), range(j1, j2)):
+                row = dict(whisper_words[wi])
+                row["word"] = script_words[si]
+                aligned.append(row)
+        elif tag == "replace":
+            span_start = float(whisper_words[i1]["start_s"])
+            span_end = float(whisper_words[i2 - 1]["end_s"])
+            total_span = max(0.08, span_end - span_start)
+            avg_emph = sum(float(whisper_words[k]["emph"]) for k in range(i1, i2)) / max(1, i2 - i1)
+            slice_toks = script_words[j1:j2]
+            weights = [max(2, len(re.sub(r"[^A-Za-z0-9]", "", t))) for t in slice_toks]
+            w_sum = max(1, sum(weights))
+            cur_t = span_start
+            for tok, wt in zip(slice_toks, weights):
+                dt = total_span * (wt / w_sum)
+                aligned.append({
+                    "start_s": round(cur_t, 3),
+                    "end_s": round(max(cur_t + 0.04, cur_t + dt), 3),
+                    "emph": round(avg_emph, 2),
+                    "word": tok,
+                })
+                cur_t += dt
+        elif tag == "insert":
+            prev_t = aligned[-1]["end_s"] if aligned else float(whisper_words[min(i1, len(whisper_words) - 1)]["start_s"])
+            nxt_t = float(whisper_words[i1]["start_s"]) if i1 < len(whisper_words) else prev_t + 0.22 * (j2 - j1)
+            gap = max(0.06 * (j2 - j1), nxt_t - prev_t)
+            step = min(0.24, gap / max(1, j2 - j1))
+            cur_t = prev_t
+            for tok in script_words[j1:j2]:
+                aligned.append({
+                    "start_s": round(cur_t, 3),
+                    "end_s": round(cur_t + max(0.05, step), 3),
+                    "emph": 1.0,
+                    "word": tok,
+                })
+                cur_t += max(0.05, step)
+        # tag == "delete": drop stray Whisper extra tokens not present in script.md
+
+    return aligned or whisper_words
 
 
 def load_words_tsv(path: Path) -> List[Dict[str, Any]]:
@@ -58,8 +165,15 @@ def compile_captions(
     words_tsv_path: Path,
     storyboard: Dict[str, Any],
     accent_color: Optional[str] = None,
+    script_path: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
     words = load_words_tsv(words_tsv_path)
+    resolved_script = script_path if script_path is not None else (words_tsv_path.parent / "script.md")
+    if resolved_script.exists():
+        sc_words = _extract_script_words(resolved_script)
+        if sc_words:
+            words = _force_align_words(words, sc_words)
+
     shots = storyboard.get("shots") or []
     accent = accent_color or storyboard.get("meta", {}).get("caption_accent_color", "#FACC15")
 
@@ -102,7 +216,6 @@ def compile_captions(
         cur.append(w)
 
     if cur:
-        # Merge single trailing orphan word into previous chunk if same shot, < 5 words, and < 1.95s
         if (
             len(cur) == 1
             and chunks
@@ -153,7 +266,6 @@ def compile_captions(
             "_accent_hint": accent,
         })
 
-    # Strictly enforce 0 overlap and <= 2.0s max duration
     for i in range(len(cues) - 1):
         nxt_st = cues[i + 1]["start_s"]
         if cues[i]["end_s"] > nxt_st:
@@ -167,14 +279,19 @@ def compile_captions(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="0-Token Word-Synchronized Caption Compiler (viral-3d-pop)")
+    parser = argparse.ArgumentParser(description="0-Token Word-Synchronized Caption Compiler (viral-3d-pop + script forced alignment)")
     parser.add_argument("--words", required=True, help="words.tsv path")
     parser.add_argument("--storyboard", required=True, help="storyboard.json path")
+    parser.add_argument("--script", help="Optional script.md for forced alignment (defaults to <words_dir>/script.md)")
     parser.add_argument("--out", help="Optional output JSON path (prints JSON summary if omitted)")
     args = parser.parse_args()
 
     sb = json.loads(Path(args.storyboard).read_text(encoding="utf-8-sig"))
-    cues = compile_captions(Path(args.words), sb)
+    cues = compile_captions(
+        Path(args.words),
+        sb,
+        script_path=Path(args.script) if args.script else None,
+    )
     max_dur = max((c["end_s"] - c["start_s"] for c in cues), default=0.0)
     overlaps = sum(1 for i in range(len(cues) - 1) if cues[i]["end_s"] > cues[i + 1]["start_s"] + 1e-4)
 

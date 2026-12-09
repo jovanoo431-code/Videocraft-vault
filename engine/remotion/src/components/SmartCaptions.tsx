@@ -178,7 +178,8 @@ export const SmartCaptions: React.FC<{
                   flexWrap: 'wrap',
                   justifyContent: 'center',
                   alignItems: 'baseline',
-                  gap: '0 16px',
+                  columnGap: 28,
+                  rowGap: 8,
                 }}
               >
                 {wordsInLine.map((rawTok, wIdx) => {
@@ -199,13 +200,15 @@ export const SmartCaptions: React.FC<{
                       key={`${rawTok}-${wIdx}`}
                       style={{
                         display: 'inline-block',
+                        paddingLeft: 5,
+                        paddingRight: 5,
                         fontFamily: styleCfg.typography.font_family,
-                        fontSize: popSize,
+                        fontSize: Math.min(64, popSize),
                         fontWeight: 900,
-                        lineHeight: 1.06,
-                        letterSpacing: '-0.02em',
+                        lineHeight: 1.08,
+                        letterSpacing: '0.0em',
                         color: highlight ? activeEmphColor : '#FFFFFF',
-                        WebkitTextStroke: `${Math.max(10, styleCfg.typography.stroke_width_px)}px #000000`,
+                        WebkitTextStroke: `${Math.min(10, Math.max(8, styleCfg.typography.stroke_width_px))}px #000000`,
                         paintOrder: 'stroke fill',
                         textShadow: '0 5px 0 #000000',
                         transform: `scale(${wScale.toFixed(4)})`,

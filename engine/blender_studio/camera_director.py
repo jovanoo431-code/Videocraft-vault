@@ -37,6 +37,7 @@ def setup_camera(
     cam_move: str = "static_breathe",
     num_frames: int = 75,
     fps: int = 30,
+    enable_dof: bool = True,
 ) -> Any:
     if not HAS_BPY:
         raise RuntimeError("setup_camera must run inside Blender")
@@ -56,6 +57,10 @@ def setup_camera(
     cam_data.lens = lens0
     cam_data.clip_start = 0.05
     cam_data.clip_end = 200.0
+    if enable_dof and hasattr(cam_data, "dof"):
+        cam_data.dof.use_dof = True
+        cam_data.dof.focus_object = target
+        cam_data.dof.aperture_fstop = 4.0
 
     cam = bpy.data.objects.new("VC_Camera", cam_data)
     cam.location = tuple(loc0)

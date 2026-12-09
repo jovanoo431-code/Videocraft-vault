@@ -161,14 +161,77 @@ def set_keyframe_interpolation(id_block: Any, interp: str = "BEZIER", handle_typ
             kp.handle_right_type = handle_type
 
 
+def enable_compositor_denoise(scene: Any, enabled: bool = True, profile: str = "laptop_4gb") -> None:
+    """Enable Blender 4.x/5.3 GPU OpenImageDenoise Compositor pass (Albedo + Normal)."""
+    vl = scene.view_layers[0]
+    if hasattr(vl, "use_pass_normal"):
+        vl.use_pass_normal = bool(enabled)
+    if hasattr(vl, "use_pass_diffuse_color"):
+        vl.use_pass_diffuse_color = bool(enabled)
+
+    if not enabled:
+        if hasattr(scene, "use_nodes"):
+            scene.use_nodes = False
+        return
+
+    import bpy  # type: ignore
+
+    if hasattr(scene, "use_nodes"):
+        scene.use_nodes = True
+
+    if hasattr(scene.render, "compositor_device"):
+        dev_items = [e.identifier for e in scene.render.bl_rna.properties["compositor_device"].enum_items]
+        if "GPU" in dev_items:
+            scene.render.compositor_device = "GPU"
+
+    if hasattr(scene, "compositing_node_group"):
+        nt = bpy.data.node_groups.new("VC_DenoiseComp", "CompositorNodeTree")
+        nt.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        scene.compositing_node_group = nt
+        out_node = nt.nodes.new("NodeGroupOutput")
+        out_sock = out_node.inputs["Image"]
+    else:
+        nt = getattr(scene, "node_tree", None)
+        if nt is None:
+            return
+        nt.nodes.clear()
+        out_node = nt.nodes.new("CompositorNodeComposite")
+        out_sock = out_node.inputs["Image"]
+
+    rl = nt.nodes.new("CompositorNodeRLayers")
+    dn = nt.nodes.new("CompositorNodeDenoise")
+    if "Prefilter" in dn.inputs:
+        for val in ("Fast", "FAST"):
+            try:
+                dn.inputs["Prefilter"].default_value = val
+                break
+            except Exception:
+                pass
+    if "Quality" in dn.inputs:
+        qual = "Fast" if profile == "laptop_4gb" else "High"
+        try:
+            dn.inputs["Quality"].default_value = qual
+        except Exception:
+            pass
+    nt.links.new(rl.outputs["Image"], dn.inputs["Image"])
+    for alb_name in ("Diffuse Color", "DiffCol"):
+        if alb_name in rl.outputs and "Albedo" in dn.inputs:
+            nt.links.new(rl.outputs[alb_name], dn.inputs["Albedo"])
+            break
+    if "Normal" in rl.outputs and "Normal" in dn.inputs:
+        nt.links.new(rl.outputs["Normal"], dn.inputs["Normal"])
+    nt.links.new(dn.outputs["Image"], out_sock)
+
+
 def configure_eevee(
     scene: Any,
-    width: int = 1080,
-    height: int = 1920,
+    width: int = 540,
+    height: int = 960,
     fps: int = 30,
-    samples: int = 16,
+    samples: int = 4,
     is_precheck: bool = False,
     output_path: Optional[Path] = None,
+    profile: str = "laptop_4gb",
 ) -> None:
     """Configure fast, crisp deterministic EEVEE rendering across Blender 4.1-5.3+."""
     r = scene.render
@@ -189,12 +252,23 @@ def configure_eevee(
         ee.use_raytracing = False
     if hasattr(ee, "use_fast_gi"):
         ee.use_fast_gi = False
+    if hasattr(ee, "use_volumetric_shadows"):
+        ee.use_volumetric_shadows = False
     if hasattr(ee, "use_shadows"):
         ee.use_shadows = True
+    if hasattr(ee, "shadow_pool_size"):
+        pool_items = [e.identifier for e in ee.bl_rna.properties["shadow_pool_size"].enum_items]
+        target_pool = "256" if profile == "laptop_4gb" else "512"
+        if target_pool in pool_items:
+            ee.shadow_pool_size = target_pool
+    if hasattr(ee, "shadow_ray_count"):
+        ee.shadow_ray_count = 1
+    if hasattr(ee, "shadow_step_count"):
+        ee.shadow_step_count = 3 if profile == "laptop_4gb" else 6
     if hasattr(ee, "shadow_resolution_scale"):
-        ee.shadow_resolution_scale = 0.5 if is_precheck else 1.0
+        ee.shadow_resolution_scale = 0.5 if is_precheck else (0.6 if profile == "laptop_4gb" else 1.0)
     if hasattr(ee, "use_gtao"):
-        ee.use_gtao = not is_precheck
+        ee.use_gtao = not is_precheck and profile != "laptop_4gb"
 
     configure_color_management(scene)
 

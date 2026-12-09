@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Procedural Pill-Stickman Character Rig & 2D Expressive Face Engine (v5.0).
-- Pure-Python catalogs + Host-Python Pillow sprite/outfit generators (no bpy required).
-- Blender-side articulated Pill-Stickman builder + speech-reactive acting & idle breathing.
+VideoCraft-Vault v5.1 Procedural Pill-Stickman Character Rig & 1024px HD Face Engine.
+- Pure-Python catalogs + Host-Python Pillow sprite (1024x1024) & outfit generators (no bpy required).
+- Blender-side continuous swept limbs (zero detached sausages!), smooth warm skin,
+  multi-tuft hair, clear wireframe glasses, real ergonomic desk chair, and mathematical floor grounding (Z=0).
 """
-import hashlib
 import math
 import random
 import shutil
@@ -20,7 +20,7 @@ except ImportError:
 try:
     import bpy  # type: ignore
     import bmesh  # type: ignore
-    from mathutils import Euler, Vector  # type: ignore
+    from mathutils import Vector, Matrix  # type: ignore
     HAS_BPY = True
 except ImportError:
     HAS_BPY = False
@@ -106,109 +106,107 @@ def render_face_sprite(
     gaze_xy: Tuple[float, float] = (0.0, 0.0),
     hood_shadow: bool = False,
 ) -> "Image.Image":
-    """Render 512x512 RGBA transparent 2D cartoon face decal (supersampled 2x)."""
+    """Render crisp 1024x1024 RGBA transparent 2D cartoon face decal (supersampled from 2048x2048)."""
     if not HAS_PIL:
         raise RuntimeError("Pillow is required to render face sprites")
-    sz = 1024
+    sz = 2048
     img = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
     if hood_shadow:
-        # Mysterious shadowed face with faint glowing/blank eyes option
-        d.ellipse([240, 200, 784, 820], fill=(12, 14, 20, 235))
-        if expr == "shocked" or expr == "manic_grin":
-            d.ellipse([360, 420, 430, 470], fill=(248, 250, 252, 240))
-            d.ellipse([594, 420, 664, 470], fill=(248, 250, 252, 240))
-        return img.resize((512, 512), Image.Resampling.LANCZOS)
+        d.ellipse([480, 400, 1568, 1640], fill=(12, 14, 20, 235))
+        if expr in ("shocked", "manic_grin"):
+            d.ellipse([720, 840, 860, 940], fill=(248, 250, 252, 240))
+            d.ellipse([1188, 840, 1328, 940], fill=(248, 250, 252, 240))
+        return img.resize((1024, 1024), Image.Resampling.LANCZOS)
 
-    ink = (18, 20, 24, 255)
+    ink = (18, 20, 26, 255)
     white = (255, 255, 255, 255)
-    tongue = (225, 85, 95, 255)
-    mouth_fill = (35, 16, 22, 255)
+    tongue = (232, 92, 108, 255)
+    mouth_fill = (38, 16, 24, 255)
 
-    gx = max(-20, min(20, int(gaze_xy[0] * 20)))
-    gy = max(-16, min(16, int(gaze_xy[1] * 16)))
+    gx = max(-42, min(42, int(gaze_xy[0] * 42)))
+    gy = max(-32, min(32, int(gaze_xy[1] * 32)))
 
-    # Bold, expressive top-channel cartoon eye/mouth proportions
-    lx, rx, ey = 342, 682, 418
-    eye_rx = 72
-    eye_ry = 82 if expr in ("shocked", "worried") else (62 if expr == "smug" else 72)
+    # Well-spaced expressive eyes (centered symmetrically at x=664, x=1384, y=820)
+    lx, rx, ey = 664, 1384, 820
+    eye_rx = 148
+    eye_ry = 168 if expr in ("shocked", "worried") else (126 if expr == "smug" else 148)
 
     for cx in (lx, rx):
         if blink or expr == "happy":
-            arc_y = ey + 14
+            arc_y = ey + 28
             if expr == "happy" and not blink:
-                d.arc([cx - 66, arc_y - 46, cx + 66, arc_y + 34], start=195, end=345, fill=ink, width=24)
+                d.arc([cx - 134, arc_y - 96, cx + 134, arc_y + 72], start=195, end=345, fill=ink, width=46)
             else:
-                d.line([cx - 66, arc_y, cx + 66, arc_y + 2], fill=ink, width=22)
+                d.line([cx - 134, arc_y, cx + 134, arc_y + 4], fill=ink, width=44)
         elif expr == "sad_curb":
-            d.arc([cx - 60, ey - 14, cx + 60, ey + 44], start=15, end=165, fill=ink, width=20)
+            d.arc([cx - 124, ey - 26, cx + 124, ey + 92], start=15, end=165, fill=ink, width=42)
         else:
-            d.ellipse([cx - eye_rx, ey - eye_ry, cx + eye_rx, ey + eye_ry], fill=white, outline=ink, width=16)
-            if expr == "smug" or expr == "deadpan":
-                d.rectangle([cx - eye_rx - 6, ey - eye_ry - 8, cx + eye_rx + 6, ey - 12], fill=(0, 0, 0, 0))
-                d.line([cx - eye_rx - 2, ey - 12, cx + eye_rx + 2, ey - 12], fill=ink, width=20)
-            p_r = 22 if expr == "shocked" else 31
-            d.ellipse([cx + gx - p_r, ey + gy - p_r + 6, cx + gx + p_r, ey + gy + p_r + 6], fill=ink)
-            d.ellipse([cx + gx - 8, ey + gy - 10, cx + gx + 10, ey + gy + 8], fill=white)
+            d.ellipse([cx - eye_rx, ey - eye_ry, cx + eye_rx, ey + eye_ry], fill=white, outline=ink, width=32)
+            if expr in ("smug", "deadpan"):
+                d.rectangle([cx - eye_rx - 12, ey - eye_ry - 16, cx + eye_rx + 12, ey - 24], fill=(0, 0, 0, 0))
+                d.line([cx - eye_rx - 4, ey - 24, cx + eye_rx + 4, ey - 24], fill=ink, width=38)
+            p_r = 44 if expr == "shocked" else 64
+            d.ellipse([cx + gx - p_r, ey + gy - p_r + 12, cx + gx + p_r, ey + gy + p_r + 12], fill=ink)
+            d.ellipse([cx + gx - 18, ey + gy - 22, cx + gx + 20, ey + gy + 16], fill=white)
 
-    # Bold eyebrows
+    # Thick expressive eyebrows
     if expr == "angry":
-        d.line([lx - 74, ey - 124, lx + 64, ey - 82], fill=ink, width=26)
-        d.line([rx - 64, ey - 82, rx + 74, ey - 124], fill=ink, width=26)
+        d.line([lx - 152, ey - 252, lx + 132, ey - 168], fill=ink, width=52)
+        d.line([rx - 132, ey - 168, rx + 152, ey - 252], fill=ink, width=52)
     elif expr in ("worried", "sad_curb"):
-        d.line([lx - 72, ey - 80, lx + 64, ey - 122], fill=ink, width=24)
-        d.line([rx - 64, ey - 122, rx + 72, ey - 80], fill=ink, width=24)
+        d.line([lx - 148, ey - 164, lx + 130, ey - 248], fill=ink, width=48)
+        d.line([rx - 130, ey - 248, rx + 148, ey - 164], fill=ink, width=48)
     elif expr == "smug":
-        d.arc([lx - 70, ey - 142, lx + 66, ey - 74], start=195, end=340, fill=ink, width=24)
-        d.line([rx - 64, ey - 96, rx + 70, ey - 104], fill=ink, width=24)
+        d.arc([lx - 140, ey - 284, lx + 134, ey - 148], start=195, end=340, fill=ink, width=48)
+        d.line([rx - 128, ey - 196, rx + 140, ey - 210], fill=ink, width=48)
     elif expr == "shocked":
-        d.arc([lx - 72, ey - 165, lx + 72, ey - 86], start=190, end=350, fill=ink, width=24)
-        d.arc([rx - 72, ey - 165, rx + 72, ey - 86], start=190, end=350, fill=ink, width=24)
+        d.arc([lx - 146, ey - 332, lx + 146, ey - 174], start=190, end=350, fill=ink, width=48)
+        d.arc([rx - 146, ey - 332, rx + 146, ey - 174], start=190, end=350, fill=ink, width=48)
     elif expr != "happy":
-        d.line([lx - 66, ey - 110, lx + 62, ey - 110], fill=ink, width=22)
-        d.line([rx - 62, ey - 110, rx + 66, ey - 110], fill=ink, width=22)
+        d.line([lx - 134, ey - 224, lx + 128, ey - 224], fill=ink, width=44)
+        d.line([rx - 128, ey - 224, rx + 134, ey - 224], fill=ink, width=44)
 
-    # Expressive oversized comic mouth centered at x=512, y=675
-    mx, my = 512, 678
+    # Bold cartoon mouth centered at x=1024, y=1360
+    mx, my = 1024, 1360
     if mouth_state == "open":
-        mw = 124 if expr in ("shocked", "angry", "manic_grin") else 98
-        mh = 90 if expr == "shocked" else 68
-        d.rounded_rectangle([mx - mw, my - mh // 2, mx + mw, my + mh], radius=36, fill=mouth_fill, outline=ink, width=18)
-        d.pieslice([mx - mw // 2, my + 8, mx + mw // 2, my + mh], start=180, end=360, fill=tongue)
+        mw = 248 if expr in ("shocked", "angry", "manic_grin") else 196
+        mh = 182 if expr == "shocked" else 138
+        d.rounded_rectangle([mx - mw, my - mh // 2, mx + mw, my + mh], radius=74, fill=mouth_fill, outline=ink, width=36)
+        d.pieslice([mx - mw // 2, my + 16, mx + mw // 2, my + mh], start=180, end=360, fill=tongue)
         if expr in ("happy", "manic_grin", "angry"):
-            d.rectangle([mx - mw + 18, my - mh // 2 + 12, mx + mw - 18, my - mh // 2 + 34], fill=white)
+            d.rectangle([mx - mw + 38, my - mh // 2 + 24, mx + mw - 38, my - mh // 2 + 68], fill=white)
     elif mouth_state == "half":
-        mw = 88
-        mh = 42
-        d.rounded_rectangle([mx - mw, my - mh // 2, mx + mw, my + mh], radius=22, fill=mouth_fill, outline=ink, width=16)
+        mw, mh = 178, 86
+        d.rounded_rectangle([mx - mw, my - mh // 2, mx + mw, my + mh], radius=44, fill=mouth_fill, outline=ink, width=32)
         if expr in ("happy", "smug", "manic_grin"):
-            d.rectangle([mx - mw + 14, my - mh // 2 + 8, mx + mw - 14, my - mh // 2 + 22], fill=white)
+            d.rectangle([mx - mw + 28, my - mh // 2 + 16, mx + mw - 28, my - mh // 2 + 44], fill=white)
     else:
         if expr in ("happy", "smug", "manic_grin"):
             if expr == "manic_grin":
-                d.chord([mx - 134, my - 74, mx + 134, my + 74], start=0, end=180, fill=white, outline=ink, width=20)
+                d.chord([mx - 268, my - 148, mx + 268, my + 148], start=0, end=180, fill=white, outline=ink, width=40)
             elif expr == "smug":
-                d.arc([mx - 86, my - 34, mx + 98, my + 34], start=10, end=155, fill=ink, width=24)
+                d.arc([mx - 172, my - 68, mx + 196, my + 68], start=10, end=155, fill=ink, width=48)
             else:
-                d.arc([mx - 102, my - 46, mx + 102, my + 46], start=12, end=168, fill=ink, width=24)
+                d.arc([mx - 204, my - 92, mx + 204, my + 92], start=12, end=168, fill=ink, width=48)
         elif expr in ("worried", "sad_curb", "angry"):
-            d.arc([mx - 96, my - 12, mx + 96, my + 78], start=195, end=345, fill=ink, width=24)
+            d.arc([mx - 192, my - 24, mx + 192, my + 156], start=195, end=345, fill=ink, width=48)
         elif expr == "shocked":
-            d.ellipse([mx - 48, my - 42, mx + 48, my + 52], fill=mouth_fill, outline=ink, width=20)
+            d.ellipse([mx - 96, my - 84, mx + 96, my + 104], fill=mouth_fill, outline=ink, width=40)
         else:
-            d.line([mx - 76, my + 6, mx + 76, my + 6], fill=ink, width=22)
+            d.line([mx - 154, my + 12, mx + 154, my + 12], fill=ink, width=44)
 
     if sweat_drop:
-        sdx, sdy = 824, 275
-        d.polygon([(sdx, sdy - 82), (sdx - 50, sdy + 18), (sdx + 50, sdy + 18)], fill=(56, 189, 248, 255))
-        d.ellipse([sdx - 50, sdy - 14, sdx + 50, sdy + 74], fill=(56, 189, 248, 255))
-        d.arc([sdx - 50, sdy - 18, sdx + 50, sdy + 74], start=0, end=180, fill=ink, width=14)
-        d.line([(sdx, sdy - 82), (sdx - 50, sdy + 18)], fill=ink, width=14)
-        d.line([(sdx, sdy - 82), (sdx + 50, sdy + 18)], fill=ink, width=14)
-        d.ellipse([sdx - 22, sdy + 12, sdx - 4, sdy + 36], fill=(224, 242, 254, 255))
+        sdx, sdy = 1660, 540
+        d.polygon([(sdx, sdy - 168), (sdx - 102, sdy + 36), (sdx + 102, sdy + 36)], fill=(56, 189, 248, 255))
+        d.ellipse([sdx - 102, sdy - 28, sdx + 102, sdy + 150], fill=(56, 189, 248, 255))
+        d.arc([sdx - 102, sdy - 36, sdx + 102, sdy + 150], start=0, end=180, fill=ink, width=28)
+        d.line([(sdx, sdy - 168), (sdx - 102, sdy + 36)], fill=ink, width=28)
+        d.line([(sdx, sdy - 168), (sdx + 102, sdy + 36)], fill=ink, width=28)
+        d.ellipse([sdx - 44, sdy + 24, sdx - 8, sdy + 72], fill=(224, 242, 254, 255))
 
-    return img.resize((512, 512), Image.Resampling.LANCZOS)
+    return img.resize((1024, 1024), Image.Resampling.LANCZOS)
 
 
 def generate_actor_face_sequence(
@@ -220,7 +218,7 @@ def generate_actor_face_sequence(
     seed: int,
     precheck_only: bool = False,
 ) -> Dict[str, Any]:
-    """Generate cached 512x512 RGBA PNG sequence for lip-flap + seeded blinking."""
+    """Generate cached 1024x1024 RGBA PNG sequence for lip-flap + seeded blinking."""
     if not HAS_PIL:
         raise RuntimeError("Pillow required in host Python for generate_actor_face_sequence")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -285,23 +283,19 @@ def generate_outfit_texture(cast_spec: Dict[str, Any], out_path: Path) -> str:
     d = ImageDraw.Draw(img)
 
     if style == "knit_sweater":
-        for y in range(0, 512, 18):
-            for x in range(0, 512, 24):
-                d.arc([x, y, x + 20, y + 14], 0, 180, fill=dark, width=3)
-        # Collar rib at top
-        d.rectangle([0, 0, 512, 58], fill=dark)
+        for y in range(0, 512, 22):
+            for x in range(0, 512, 28):
+                d.arc([x, y, x + 22, y + 16], 0, 180, fill=dark, width=3)
+        d.rectangle([0, 0, 512, 62], fill=dark)
     elif style == "hoodie":
-        # Center kangaroo pocket + crisp white drawstrings (front UV around x=256)
         d.rounded_rectangle([168, 310, 344, 430], radius=24, fill=dark, outline=_clamp_rgb(base, 0.45), width=4)
         d.line([232, 40, 224, 210], fill=(244, 244, 245), width=9)
         d.line([280, 40, 288, 210], fill=(244, 244, 245), width=9)
         d.ellipse([216, 206, 232, 224], fill=acc)
         d.ellipse([280, 206, 296, 224], fill=acc)
     elif style == "shirt_tie":
-        # White/light shirt collar + bold tie + ID badge
         d.polygon([(190, 0), (256, 86), (322, 0)], fill=(248, 250, 252))
         d.polygon([(242, 72), (270, 72), (278, 330), (256, 370), (234, 330)], fill=acc, outline=(18, 20, 24), width=4)
-        # Pocket badge
         d.rounded_rectangle([305, 160, 360, 232], radius=8, fill=(248, 250, 252), outline=(18, 20, 24), width=3)
         d.rectangle([315, 174, 350, 196], fill=acc)
     elif style == "hivis_vest":
@@ -321,123 +315,13 @@ def generate_outfit_texture(cast_spec: Dict[str, Any], out_path: Path) -> str:
         d = ImageDraw.Draw(img)
         d.line([256, 40, 256, 480], fill=(12, 12, 16), width=8)
     else:
-        # Clean tshirt collar trim
         d.arc([190, -25, 322, 55], 0, 180, fill=light, width=10)
 
     img.save(out_path, format="PNG", optimize=False)
     return str(out_path.resolve())
 
 
-# ---------------------- Blender 3D Character Builder ---------------------- #
-
-POSE_PRESETS: Dict[str, Dict[str, Tuple[float, float, float]]] = {
-    # Rotations in degrees (Euler XYZ) for shoulders, elbows, hips, torso, head
-    "stand_idle": {
-        "torso": (0, 0, 0),
-        "head": (0, 0, 0),
-        "l_sh": (10, 0, 16),
-        "l_el": (-18, 0, 0),
-        "r_sh": (10, 0, -16),
-        "r_el": (-18, 0, 0),
-        "l_hip": (0, 0, 4),
-        "r_hip": (0, 0, -4),
-    },
-    "talk_gesturing": {
-        "torso": (3, 0, 0),
-        "head": (-3, 0, 4),
-        "l_sh": (22, 0, 24),
-        "l_el": (-68, 0, -12),
-        "r_sh": (34, 0, -26),
-        "r_el": (-82, 0, 14),
-        "l_hip": (0, 0, 5),
-        "r_hip": (0, 0, -5),
-    },
-    "point_up": {
-        "torso": (2, 0, -6),
-        "head": (-6, 0, 4),
-        "l_sh": (12, 0, 18),
-        "l_el": (-25, 0, 0),
-        "r_sh": (118, -14, -10),
-        "r_el": (-35, 0, 0),
-        "l_hip": (0, 0, 4),
-        "r_hip": (0, 0, -4),
-    },
-    "arms_raised_celebrate": {
-        "torso": (-5, 0, 0),
-        "head": (-10, 0, 0),
-        "l_sh": (138, 12, 26),
-        "l_el": (-32, 0, 0),
-        "r_sh": (138, -12, -26),
-        "r_el": (-32, 0, 0),
-        "l_hip": (-6, 0, 6),
-        "r_hip": (-6, 0, -6),
-    },
-    "sit_desk_lean": {
-        "torso": (14, 0, 0),
-        "head": (-10, 0, 0),
-        "l_sh": (52, 0, 18),
-        "l_el": (-68, 0, -16),
-        "r_sh": (52, 0, -18),
-        "r_el": (-68, 0, 16),
-        "l_hip": (82, 0, 8),
-        "r_hip": (82, 0, -8),
-    },
-    "sit_curb_sad": {
-        "torso": (22, 0, 0),
-        "head": (18, 0, 0),
-        "l_sh": (44, 0, 10),
-        "l_el": (-78, 0, -18),
-        "r_sh": (44, 0, -10),
-        "r_el": (-78, 0, 18),
-        "l_hip": (82, 0, 10),
-        "r_hip": (82, 0, -10),
-    },
-    "hands_on_head_panic": {
-        "torso": (-4, 0, 0),
-        "head": (-8, 0, 0),
-        "l_sh": (132, -32, -8),
-        "l_el": (-118, 0, 26),
-        "r_sh": (132, 32, 8),
-        "r_el": (-118, 0, -26),
-        "l_hip": (0, 0, 6),
-        "r_hip": (0, 0, -6),
-    },
-    "window_peek": {
-        "torso": (12, 0, -14),
-        "head": (-4, 0, 16),
-        "l_sh": (46, 0, 24),
-        "l_el": (-65, 0, 0),
-        "r_sh": (14, 0, -18),
-        "r_el": (-25, 0, 0),
-        "l_hip": (0, 0, 4),
-        "r_hip": (0, 0, -4),
-    },
-    "pull_lever": {
-        "torso": (14, 0, -16),
-        "head": (-4, 0, 12),
-        "l_sh": (20, 0, 24),
-        "l_el": (-30, 0, 0),
-        "r_sh": (78, -12, -14),
-        "r_el": (-42, 0, 0),
-        "l_hip": (8, 0, 8),
-        "r_hip": (-12, 0, -8),
-    },
-    "hold_megaphone": {
-        "torso": (6, 0, 0),
-        "head": (-6, 0, 0),
-        "l_sh": (12, 0, 18),
-        "l_el": (-22, 0, 0),
-        "r_sh": (76, -18, -16),
-        "r_el": (-102, 0, 18),
-        "l_hip": (0, 0, 5),
-        "r_hip": (0, 0, -5),
-    },
-}
-
-
-def _deg(t: Tuple[float, float, float]) -> Tuple[float, float, float]:
-    return (math.radians(t[0]), math.radians(t[1]), math.radians(t[2]))
-
+# ---------------------- Continuous Blender Geometry Builders ---------------------- #
 
 def _link_obj(col: Any, obj: Any, parent: Optional[Any] = None) -> Any:
     col.objects.link(obj)
@@ -446,12 +330,18 @@ def _link_obj(col: Any, obj: Any, parent: Optional[Any] = None) -> Any:
     return obj
 
 
-def _make_capsule_mesh(name: str, radius: float, height: float, mat: Any, outline: bool = True) -> Any:
+def _make_capsule_mesh(
+    name: str,
+    radius: float,
+    height: float,
+    mat: Any,
+    outline: bool = True,
+    outline_thickness: float = 0.008,
+) -> Any:
     mesh = bpy.data.meshes.new(name + "_mesh")
     bm = bmesh.new()
-    # Build smooth capsule centered around local Z=[0..height] or centered
     bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=14, radius=radius)
-    half_cyl = max(0.02, (height - 2 * radius) * 0.5)
+    half_cyl = max(0.01, (height - 2.0 * radius) * 0.5)
     for v in bm.verts:
         if v.co.z > 0.0:
             v.co.z += half_cyl
@@ -459,7 +349,6 @@ def _make_capsule_mesh(name: str, radius: float, height: float, mat: Any, outlin
             v.co.z -= half_cyl
     bm.to_mesh(mesh)
     bm.free()
-    # Add clean cylindrical front-facing UVs so outfit textures map clearly onto -Y front
     uv_layer = mesh.uv_layers.new(name="UVMap")
     min_z = min((v.co.z for v in mesh.vertices), default=-0.3)
     max_z = max((v.co.z for v in mesh.vertices), default=0.3)
@@ -467,39 +356,106 @@ def _make_capsule_mesh(name: str, radius: float, height: float, mat: Any, outlin
     for poly in mesh.polygons:
         for li in poly.loop_indices:
             co = mesh.vertices[mesh.loops[li].vertex_index].co
-            ang = math.atan2(co.x, -co.y)  # 0 straight front (-Y)
+            ang = math.atan2(co.x, -co.y)
             u = 0.5 + (ang / math.pi) * 0.5
             v = (co.z - min_z) / span_z
             uv_layer.data[li].uv = (u, v)
-    for poly in mesh.polygons:
         poly.use_smooth = True
     obj = bpy.data.objects.new(name, mesh)
     obj.data.materials.append(mat)
     if outline:
-        add_ink_outline(obj, thickness=0.014)
+        add_ink_outline(obj, thickness=outline_thickness)
     return obj
 
 
-def _make_limb_tube(name: str, length: float, radius: float, mat: Any, outline: bool = True) -> Any:
-    """Smooth rounded capsule limb extending along -Z from pivot (0,0,0) to (0,0,-length)."""
+def _catmull_chain(pts: List[Tuple[float, float, float]], subdivisions: int = 8) -> List[Any]:
+    """Subdivide a 3-point shoulder->elbow->wrist limb gently so elbows/knees bend smoothly."""
+    vs = [Vector(p) for p in pts]
+    if len(vs) < 3:
+        return vs
+    p0, p1, p2 = vs[0], vs[1], vs[2]
+    out: List[Vector] = []
+    # Smooth quadratic Bezier around elbow/knee (p1 as control weight)
+    for i in range(subdivisions + 1):
+        t = i / float(subdivisions)
+        # Blend linear segments slightly with quadratic Bezier so elbows hold bend without sagging
+        if t <= 0.5:
+            p_lin = p0.lerp(p1, t * 2.0)
+        else:
+            p_lin = p1.lerp(p2, (t - 0.5) * 2.0)
+        p_bez = ((1 - t) ** 2) * p0 + 2 * (1 - t) * t * p1 + (t ** 2) * p2
+        out.append(p_lin.lerp(p_bez, 0.45))
+    return out
+
+
+def _make_continuous_limb(
+    name: str,
+    pts: List[Tuple[float, float, float]],
+    radius: float,
+    mat: Any,
+    outline: bool = True,
+    outline_thickness: float = 0.0055,
+) -> Any:
+    """Build ONE single unbroken smooth tube with domed caps across shoulder->elbow->wrist or hip->knee->ankle."""
+    curve_pts = _catmull_chain(pts, subdivisions=10)
     mesh = bpy.data.meshes.new(name + "_mesh")
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=10, radius=radius)
-    half_c = max(0.02, (length - 2.0 * radius) * 0.5)
-    for v in bm.verts:
-        if v.co.z > 0.0:
-            v.co.z += half_c
+    segs = 14
+
+    rings: List[List[Any]] = []
+    prev_up = Vector((0.0, 0.0, 1.0))
+    for idx, p in enumerate(curve_pts):
+        if idx == 0:
+            tangent = (curve_pts[1] - curve_pts[0]).normalized()
+        elif idx == len(curve_pts) - 1:
+            tangent = (curve_pts[-1] - curve_pts[-2]).normalized()
         else:
-            v.co.z -= half_c
-        v.co.z -= length * 0.5
+            tangent = (curve_pts[idx + 1] - curve_pts[idx - 1]).normalized()
+        if tangent.length < 1e-6:
+            tangent = Vector((0.0, 0.0, -1.0))
+
+        ref = Vector((1.0, 0.0, 0.0)) if abs(tangent.dot(prev_up)) > 0.92 else prev_up
+        side = tangent.cross(ref).normalized()
+        up = side.cross(tangent).normalized()
+        prev_up = up
+
+        ring = []
+        for s in range(segs):
+            ang = s * (math.tau / segs)
+            offset = (side * math.cos(ang) + up * math.sin(ang)) * radius
+            ring.append(bm.verts.new(p + offset))
+        rings.append(ring)
+
+    for ri in range(len(rings) - 1):
+        r0 = rings[ri]
+        r1 = rings[ri + 1]
+        for s in range(segs):
+            sn = (s + 1) % segs
+            f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
+            f.smooth = True
+
+    # Domed end caps (zero inverted normals for clean Solidify ink outline)
+    t_start = (curve_pts[0] - curve_pts[1]).normalized()
+    v_cap0 = bm.verts.new(curve_pts[0] + t_start * (radius * 0.72))
+    for s in range(segs):
+        sn = (s + 1) % segs
+        f = bm.faces.new((rings[0][sn], rings[0][s], v_cap0))
+        f.smooth = True
+
+    t_end = (curve_pts[-1] - curve_pts[-2]).normalized()
+    v_cap1 = bm.verts.new(curve_pts[-1] + t_end * (radius * 0.72))
+    for s in range(segs):
+        sn = (s + 1) % segs
+        f = bm.faces.new((rings[-1][s], rings[-1][sn], v_cap1))
+        f.smooth = True
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(mesh)
     bm.free()
-    for poly in mesh.polygons:
-        poly.use_smooth = True
     obj = bpy.data.objects.new(name, mesh)
     obj.data.materials.append(mat)
     if outline:
-        add_ink_outline(obj, thickness=0.008)
+        add_ink_outline(obj, thickness=outline_thickness)
     return obj
 
 
@@ -548,67 +504,112 @@ def _make_curved_face_patch(name: str, mat: Any, rx: float = 0.264, rz: float = 
     return obj
 
 
-def _add_hair(col: Any, head_obj: Any, hair_style: str, hair_mat: Any, render_style: str) -> None:
+def _add_hair(col: Any, head_obj: Any, hair_style: str, hair_mat: Any) -> None:
+    """Sculpted multi-tuft stylized hair replacing flat swim-cap blobs."""
     if hair_style in ("bald", "hooded_none"):
         return
+
     if hair_style == "short_neat":
-        cap = _make_capsule_mesh(head_obj.name + "_hair", 0.258, 0.30, hair_mat)
-        cap.scale = (1.03, 0.98, 0.56)
-        cap.location = (0.0, 0.04, 0.13)
-        _link_obj(col, cap, head_obj)
+        # Swept crown + layered side locks + sculpted front fringe tuft
+        tufts = [
+            ((0.0, 0.04, 0.16), (0.245, 0.44), (1.03, 0.95, 0.48), (0.10, 0.0, 0.0)),
+            ((-0.11, -0.06, 0.22), (0.10, 0.22), (1.0, 0.9, 0.55), (-0.25, 0.0, -0.25)),
+            ((0.02, -0.08, 0.24), (0.11, 0.24), (1.0, 0.9, 0.55), (-0.30, 0.0, 0.15)),
+            ((0.12, -0.05, 0.21), (0.095, 0.20), (1.0, 0.9, 0.52), (-0.22, 0.0, 0.30)),
+        ]
+        for idx, (loc, (r, h), sc, rot) in enumerate(tufts):
+            t = _make_capsule_mesh(f"{head_obj.name}_hn{idx}", r, h, hair_mat, outline_thickness=0.007)
+            t.scale = sc
+            t.location = loc
+            t.rotation_euler = rot
+            _link_obj(col, t, head_obj)
+
     elif hair_style == "side_part":
-        cap = _make_capsule_mesh(head_obj.name + "_hair", 0.26, 0.32, hair_mat)
-        cap.scale = (1.05, 1.0, 0.58)
-        cap.location = (-0.02, 0.03, 0.13)
-        cap.rotation_euler = (0.12, 0.14, 0.0)
-        _link_obj(col, cap, head_obj)
+        tufts = [
+            ((-0.02, 0.04, 0.16), (0.25, 0.44), (1.04, 0.96, 0.48), (0.12, 0.14, 0.0)),
+            ((0.08, -0.10, 0.23), (0.11, 0.28), (1.2, 0.85, 0.45), (-0.24, -0.25, 0.15)),
+            ((-0.16, 0.0, 0.16), (0.085, 0.22), (0.7, 0.9, 0.8), (0.0, 0.18, 0.0)),
+        ]
+        for idx, (loc, (r, h), sc, rot) in enumerate(tufts):
+            t = _make_capsule_mesh(f"{head_obj.name}_hs{idx}", r, h, hair_mat, outline_thickness=0.007)
+            t.scale = sc
+            t.location = loc
+            t.rotation_euler = rot
+            _link_obj(col, t, head_obj)
+
     elif hair_style == "spiky":
-        cap = _make_capsule_mesh(head_obj.name + "_hair_base", 0.24, 0.28, hair_mat)
-        cap.scale = (1.0, 0.95, 0.52)
-        cap.location = (0.0, 0.03, 0.13)
-        _link_obj(col, cap, head_obj)
+        base = _make_capsule_mesh(f"{head_obj.name}_hb", 0.235, 0.34, hair_mat, outline_thickness=0.007)
+        base.scale = (1.02, 0.95, 0.48)
+        base.location = (0.0, 0.04, 0.14)
+        _link_obj(col, base, head_obj)
         for idx, (px, py, pz, rx, ry) in enumerate([
-            (-0.11, -0.02, 0.27, -0.25, -0.35),
-            (0.0, -0.04, 0.30, -0.35, 0.0),
-            (0.11, -0.01, 0.27, -0.25, 0.35),
-            (-0.07, 0.08, 0.26, 0.25, -0.2),
-            (0.08, 0.08, 0.26, 0.25, 0.2),
+            (-0.12, -0.05, 0.27, -0.35, -0.38),
+            (0.0, -0.07, 0.31, -0.45, 0.0),
+            (0.12, -0.04, 0.27, -0.35, 0.38),
+            (-0.08, 0.07, 0.28, 0.25, -0.22),
+            (0.08, 0.07, 0.28, 0.25, 0.22),
         ]):
-            mesh = bpy.data.meshes.new(f"{head_obj.name}_spk{idx}")
-            bm = bmesh.new()
-            bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.075, radius2=0.008, depth=0.18)
-            bm.to_mesh(mesh)
-            bm.free()
-            sp = bpy.data.objects.new(f"{head_obj.name}_spk{idx}", mesh)
-            sp.data.materials.append(hair_mat)
-            add_ink_outline(sp, 0.011)
-            sp.location = (px, py, pz)
-            sp.rotation_euler = (rx, ry, 0.0)
+            sp = _make_continuous_limb(f"{head_obj.name}_spk{idx}", [(px, py, pz - 0.06), (px, py, pz + 0.02), (px + ry * 0.14, py + rx * 0.10, pz + 0.12)], 0.048, hair_mat, outline_thickness=0.006)
             _link_obj(col, sp, head_obj)
+
     elif hair_style == "curly_top":
         for idx, (px, py, pz, r) in enumerate([
-            (-0.12, -0.02, 0.20, 0.11),
-            (0.0, -0.04, 0.23, 0.13),
-            (0.12, -0.02, 0.20, 0.11),
-            (-0.10, 0.10, 0.19, 0.11),
-            (0.10, 0.10, 0.19, 0.11),
-            (0.0, 0.14, 0.18, 0.12),
+            (-0.14, -0.04, 0.21, 0.105),
+            (0.0, -0.07, 0.24, 0.125),
+            (0.14, -0.04, 0.21, 0.105),
+            (-0.12, 0.09, 0.20, 0.11),
+            (0.12, 0.09, 0.20, 0.11),
+            (0.0, 0.15, 0.19, 0.115),
+            (-0.18, 0.02, 0.14, 0.085),
+            (0.18, 0.02, 0.14, 0.085),
         ]):
-            pu = _make_capsule_mesh(f"{head_obj.name}_curl{idx}", r, r * 2.0, hair_mat)
+            pu = _make_capsule_mesh(f"{head_obj.name}_curl{idx}", r, r * 2.0, hair_mat, outline_thickness=0.007)
             pu.location = (px, py, pz)
             _link_obj(col, pu, head_obj)
+
     elif hair_style == "bob":
-        cap = _make_capsule_mesh(head_obj.name + "_hair_bob", 0.275, 0.42, hair_mat)
-        cap.scale = (1.06, 0.96, 0.85)
-        cap.location = (0.0, 0.06, 0.04)
-        _link_obj(col, cap, head_obj)
+        # Rounded back + thick side curtains + bangs framing face cleanly
+        for idx, (loc, (r, h), sc, rot) in enumerate([
+            ((0.0, 0.07, 0.08), (0.265, 0.42), (1.06, 0.90, 0.78), (0.05, 0.0, 0.0)),
+            ((-0.20, -0.04, 0.04), (0.095, 0.34), (0.85, 0.95, 1.0), (0.0, 0.08, 0.0)),
+            ((0.20, -0.04, 0.04), (0.095, 0.34), (0.85, 0.95, 1.0), (0.0, -0.08, 0.0)),
+            ((0.0, -0.09, 0.20), (0.14, 0.32), (1.45, 0.75, 0.42), (-0.22, 0.0, 0.0)),
+        ]):
+            t = _make_capsule_mesh(f"{head_obj.name}_bob{idx}", r, h, hair_mat, outline_thickness=0.007)
+            t.scale = sc
+            t.location = loc
+            t.rotation_euler = rot
+            _link_obj(col, t, head_obj)
+
+
+def _add_wireframe_glasses(col: Any, root_name: str, head: Any, dark_m: Any, render_style: str) -> None:
+    """Thin rectangular/round dark frame rims + bridge + clear 14% tint lenses (eyes 100% crisp!)."""
+    clear_m = make_material(f"{root_name}_gl_clear", "#E0F2FE", render_style, "glass_pc")
+    # Thin bridge
+    br = _make_continuous_limb(f"{root_name}_gl_bridge", [(-0.025, -0.275, 0.045), (0.0, -0.280, 0.052), (0.025, -0.275, 0.045)], 0.008, dark_m, outline=False)
+    _link_obj(col, br, head)
+
+    for side, cx in (("L", -0.095), ("R", 0.095)):
+        # Slim open polygonal wire loop around eye
+        pts = []
+        rx, rz = 0.068, 0.052
+        for k in range(9):
+            a = k * (math.tau / 8.0)
+            pts.append((cx + rx * math.cos(a), -0.272, 0.032 + rz * math.sin(a)))
+        for idx in range(len(pts) - 1):
+            seg = _make_continuous_limb(f"{root_name}_gl_{side}_{idx}", [pts[idx], ((pts[idx][0]+pts[idx+1][0])*0.5, -0.272, (pts[idx][2]+pts[idx+1][2])*0.5), pts[idx+1]], 0.0075, dark_m, outline=False)
+            _link_obj(col, seg, head)
+        # Subtle glass reflection plane (tiny alpha via clear_m)
+        lens = _make_capsule_mesh(f"{root_name}_gl_lens_{side}", 0.052, 0.104, clear_m, outline=False)
+        lens.scale = (1.18, 0.05, 0.88)
+        lens.location = (cx, -0.268, 0.032)
+        _link_obj(col, lens, head)
 
 
 def _add_accessories(
     col: Any,
     root: Any,
     head: Any,
-    torso: Any,
     r_hand: Any,
     accessories: List[str],
     render_style: str,
@@ -619,61 +620,43 @@ def _add_accessories(
 
     for acc in accessories:
         if acc == "headphones":
-            band = bpy.data.objects.new(f"{root.name}_hp_band", bpy.data.meshes.new(f"{root.name}_hp_band_m"))
-            bm = bmesh.new()
-            for i in range(13):
-                t = i / 12.0
-                ang = math.radians(-82 + 164 * t)
-                v = bm.verts.new((0.275 * math.sin(ang), 0.0, 0.275 * math.cos(ang) + 0.02))
-                if i > 0:
-                    bm.edges.new((bm.verts[-2], v))
-            bm.to_mesh(band.data)
-            bm.free()
-            # Use clean curve/cylinder cups + headband
-            cup_l = _make_capsule_mesh(f"{root.name}_hp_L", 0.075, 0.15, acc_m)
+            cup_l = _make_capsule_mesh(f"{root.name}_hp_L", 0.072, 0.14, acc_m, outline_thickness=0.006)
             cup_l.scale = (0.55, 1.0, 1.0)
-            cup_l.location = (-0.27, 0.0, 0.0)
+            cup_l.location = (-0.272, 0.0, 0.0)
             _link_obj(col, cup_l, head)
-            cup_r = _make_capsule_mesh(f"{root.name}_hp_R", 0.075, 0.15, acc_m)
+            cup_r = _make_capsule_mesh(f"{root.name}_hp_R", 0.072, 0.14, acc_m, outline_thickness=0.006)
             cup_r.scale = (0.55, 1.0, 1.0)
-            cup_r.location = (0.27, 0.0, 0.0)
+            cup_r.location = (0.272, 0.0, 0.0)
             _link_obj(col, cup_r, head)
-            arc = _make_capsule_mesh(f"{root.name}_hp_arc", 0.27, 0.56, dark_m)
-            arc.scale = (1.02, 0.18, 0.55)
-            arc.location = (0.0, 0.0, 0.14)
+            arc = _make_continuous_limb(
+                f"{root.name}_hp_arc",
+                [(-0.27, 0.0, 0.04), (0.0, 0.0, 0.31), (0.27, 0.0, 0.04)],
+                0.022,
+                dark_m,
+                outline_thickness=0.005,
+            )
             _link_obj(col, arc, head)
 
         elif acc == "hard_hat":
             hat_m = make_material(f"{root.name}_hardhat_m", "#F59E0B", render_style, "matte", 0.3)
-            dome = _make_capsule_mesh(f"{root.name}_hat_dome", 0.275, 0.36, hat_m)
+            dome = _make_capsule_mesh(f"{root.name}_hat_dome", 0.272, 0.36, hat_m, outline_thickness=0.007)
             dome.scale = (1.06, 1.04, 0.60)
             dome.location = (0.0, 0.0, 0.15)
             _link_obj(col, dome, head)
-            brim = _make_capsule_mesh(f"{root.name}_hat_brim", 0.26, 0.54, hat_m)
+            brim = _make_capsule_mesh(f"{root.name}_hat_brim", 0.26, 0.54, hat_m, outline_thickness=0.006)
             brim.scale = (1.08, 1.25, 0.08)
             brim.location = (0.0, -0.06, 0.10)
             _link_obj(col, brim, head)
 
         elif acc == "beanie":
             bean_m = make_material(f"{root.name}_beanie_m", accent_hex or "#EF4444", render_style, "matte", 0.85)
-            cap = _make_capsule_mesh(f"{root.name}_beanie", 0.268, 0.34, bean_m)
+            cap = _make_capsule_mesh(f"{root.name}_beanie", 0.266, 0.34, bean_m, outline_thickness=0.007)
             cap.scale = (1.04, 1.02, 0.65)
             cap.location = (0.0, 0.01, 0.15)
             _link_obj(col, cap, head)
 
         elif acc == "glasses":
-            # Slim transparent-look wire frames + bridge so expressive eyes remain 100% visible
-            glass_lens = make_material(f"{root.name}_gl_clear", "#E0F2FE", render_style, "glass_pc")
-            for side, gx in (("L", -0.095), ("R", 0.095)):
-                lens_f = _make_capsule_mesh(f"{root.name}_gl_{side}", 0.068, 0.136, glass_lens, outline=False)
-                lens_f.scale = (1.05, 0.12, 0.78)
-                lens_f.location = (gx, -0.268, 0.035)
-                _link_obj(col, lens_f, head)
-                # Top brow bar rim only
-                bar = _make_capsule_mesh(f"{root.name}_gl_bar_{side}", 0.012, 0.145, dark_m, outline=False)
-                bar.rotation_euler = (0.0, math.radians(90), 0.0)
-                bar.location = (gx, -0.272, 0.082)
-                _link_obj(col, bar, head)
+            _add_wireframe_glasses(col, root.name, head, dark_m, render_style)
 
         elif acc == "megaphone":
             mega_m = make_material(f"{root.name}_mega_m", "#F97316", render_style, "matte", 0.35)
@@ -684,7 +667,7 @@ def _add_accessories(
             bm.free()
             mg = bpy.data.objects.new(f"{root.name}_megaphone", mesh)
             mg.data.materials.append(mega_m)
-            add_ink_outline(mg, 0.011)
+            add_ink_outline(mg, 0.007)
             mg.location = (0.0, -0.15, -0.03)
             mg.rotation_euler = (math.radians(-85), 0.0, 0.0)
             _link_obj(col, mg, r_hand)
@@ -698,17 +681,142 @@ def _add_accessories(
             bm.free()
             ph = bpy.data.objects.new(f"{root.name}_phone", mesh)
             ph.data.materials.append(ph_m)
-            add_ink_outline(ph, 0.009)
+            add_ink_outline(ph, 0.006)
             ph.scale = (0.09, 0.018, 0.17)
             ph.location = (0.0, -0.06, -0.03)
             _link_obj(col, ph, r_hand)
 
         elif acc == "hood_shadow":
             hood_m = make_material(f"{root.name}_hood_m", "#111827", render_style, "matte", 0.85)
-            hood = _make_capsule_mesh(f"{root.name}_hood", 0.30, 0.56, hood_m)
+            hood = _make_capsule_mesh(f"{root.name}_hood", 0.30, 0.56, hood_m, outline_thickness=0.008)
             hood.scale = (1.06, 1.06, 0.96)
             hood.location = (0.0, 0.04, 0.02)
             _link_obj(col, hood, head)
+
+
+def _add_chair_box(col: Any, parent: Any, name: str, loc: Tuple[float, float, float], dims: Tuple[float, float, float], mat: Any, rot_deg=(0, 0, 0), outline=True) -> Any:
+    mesh = bpy.data.meshes.new(name + "_m")
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = loc
+    obj.scale = dims
+    obj.rotation_euler = tuple(math.radians(a) for a in rot_deg)
+    obj.data.materials.append(mat)
+    _link_obj(col, obj, parent)
+    if outline:
+        add_ink_outline(obj, 0.007)
+    return obj
+
+
+def _build_desk_chair(col: Any, root: Any, render_style: str, accent_hex: str) -> None:
+    """Build real ergonomic office/gaming chair grounded on Z=0 directly beneath sitting actor."""
+    chr_m = make_material(f"{root.name}_chair_blk", "#1E293B", render_style, "matte", 0.45)
+    acc_m = make_material(f"{root.name}_chair_acc", accent_hex or "#7C3AED", render_style, "matte", 0.48)
+    metal_m = make_material(f"{root.name}_chair_mtl", "#94A3B8", render_style, "brushed_metal", 0.25, 0.85)
+
+    chair = bpy.data.objects.new(f"{root.name}_OfficeChair", None)
+    _link_obj(col, chair, root)
+
+    # 5-star caster legs grounded cleanly on Z=0
+    for i in range(5):
+        ang = i * (math.tau / 5.0)
+        leg = _make_continuous_limb(
+            f"{root.name}_cleg_{i}",
+            [(0.0, 0.0, 0.11), (0.14 * math.cos(ang), 0.14 * math.sin(ang), 0.06), (0.28 * math.cos(ang), 0.28 * math.sin(ang), 0.045)],
+            0.022,
+            metal_m,
+            outline=False,
+        )
+        _link_obj(col, leg, chair)
+        wheel = _make_capsule_mesh(f"{root.name}_cwhl_{i}", 0.025, 0.05, chr_m, outline=False)
+        wheel.location = (0.28 * math.cos(ang), 0.28 * math.sin(ang), 0.025)
+        _link_obj(col, wheel, chair)
+
+    # Chrome gas stem
+    stem = _make_continuous_limb(f"{root.name}_cstem", [(0.0, 0.0, 0.10), (0.0, 0.0, 0.26), (0.0, 0.0, 0.42)], 0.028, metal_m, outline=False)
+    _link_obj(col, stem, chair)
+
+    # Seat cushion (centered under actor hips at Z=0.45)
+    _add_chair_box(col, chair, f"{root.name}_cseat", (0.0, -0.04, 0.44), (0.50, 0.50, 0.09), chr_m)
+    # Contoured gaming backrest (+Y behind sitting actor)
+    _add_chair_box(col, chair, f"{root.name}_cback", (0.0, 0.22, 0.86), (0.46, 0.09, 0.72), chr_m, rot_deg=(-8, 0, 0))
+    _add_chair_box(col, chair, f"{root.name}_cstripe", (0.0, 0.18, 0.90), (0.18, 0.04, 0.52), acc_m, rot_deg=(-8, 0, 0), outline=False)
+    # Armrests
+    for side, ax in (("L", -0.27), ("R", 0.27)):
+        _add_chair_box(col, chair, f"{root.name}_carm_v_{side}", (ax, 0.02, 0.54), (0.04, 0.06, 0.18), metal_m, outline=False)
+        _add_chair_box(col, chair, f"{root.name}_carm_t_{side}", (ax, -0.02, 0.64), (0.07, 0.28, 0.04), chr_m, outline=False)
+
+
+# Local-space pose kinematics: torso tilt/yaw, head tilt/yaw, L/R continuous arm points relative to shoulder, L/R leg pose
+POSE_KINEMATICS: Dict[str, Dict[str, Any]] = {
+    "stand_idle": {
+        "torso_deg": (0, 0, 0),
+        "head_deg": (0, 0, 0),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.05, -0.03, -0.24), (-0.06, -0.08, -0.46)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.05, -0.03, -0.24), (0.06, -0.08, -0.46)],
+    },
+    "talk_gesturing": {
+        "torso_deg": (3, 0, 0),
+        "head_deg": (-4, 0, 4),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.08, -0.08, -0.20), (-0.02, -0.28, -0.14)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.09, -0.10, -0.18), (0.03, -0.32, -0.08)],
+    },
+    "point_up": {
+        "torso_deg": (2, 0, -6),
+        "head_deg": (-6, 0, 4),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.06, -0.04, -0.24), (-0.06, -0.10, -0.45)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.14, -0.12, 0.12), (0.18, -0.18, 0.38)],
+    },
+    "arms_raised_celebrate": {
+        "torso_deg": (-5, 0, 0),
+        "head_deg": (-10, 0, 0),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.16, -0.08, 0.15), (-0.22, -0.12, 0.38)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.16, -0.08, 0.15), (0.22, -0.12, 0.38)],
+    },
+    "sit_desk_lean": {
+        "torso_deg": (10, 0, 0),
+        "head_deg": (-8, 0, 0),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.06, -0.18, -0.18), (-0.02, -0.40, -0.15)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.06, -0.18, -0.18), (0.02, -0.40, -0.15)],
+    },
+    "sit_curb_sad": {
+        "torso_deg": (18, 0, 0),
+        "head_deg": (16, 0, 0),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.08, -0.16, -0.18), (-0.02, -0.26, -0.34)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.08, -0.16, -0.18), (0.02, -0.26, -0.34)],
+    },
+    "hands_on_head_panic": {
+        "torso_deg": (-4, 0, 0),
+        "head_deg": (-6, 0, 0),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.24, -0.08, 0.16), (-0.08, -0.04, 0.34)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.24, -0.08, 0.16), (0.08, -0.04, 0.34)],
+    },
+    "window_peek": {
+        "torso_deg": (10, 0, -12),
+        "head_deg": (-4, 0, 14),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.10, -0.18, -0.14), (-0.04, -0.34, -0.04)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.06, -0.06, -0.24), (0.06, -0.10, -0.44)],
+    },
+    "pull_lever": {
+        "torso_deg": (12, 0, -14),
+        "head_deg": (-4, 0, 10),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.08, -0.06, -0.24), (-0.08, -0.12, -0.44)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.10, -0.24, -0.08), (0.12, -0.44, 0.04)],
+    },
+    "hold_megaphone": {
+        "torso_deg": (5, 0, 0),
+        "head_deg": (-6, 0, 0),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.06, -0.04, -0.24), (-0.06, -0.08, -0.46)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.16, -0.14, 0.02), (0.06, -0.26, 0.24)],
+    },
+}
+
+
+def _deg(t: Tuple[float, float, float]) -> Tuple[float, float, float]:
+    return (math.radians(t[0]), math.radians(t[1]), math.radians(t[2]))
 
 
 def build_character(
@@ -722,14 +830,14 @@ def build_character(
     look_target_loc: Optional[Tuple[float, float, float]] = None,
     col: Optional[Any] = None,
 ) -> Any:
-    """Build articulated Pill-Stickman in Blender and animate idle + speech acting."""
+    """Build articulated Pill-Stickman with continuous swept limbs & floor/chair grounding."""
     if not HAS_BPY:
         raise RuntimeError("build_character must run inside Blender")
     scene = bpy.context.scene
     target_col = col or scene.collection
     aid = str(actor_spec["id"])
     pose_name = str(actor_spec.get("pose", "stand_idle"))
-    pose = POSE_PRESETS.get(pose_name, POSE_PRESETS["stand_idle"])
+    kpose = POSE_KINEMATICS.get(pose_name, POSE_KINEMATICS["stand_idle"])
     speaking = bool(actor_spec.get("speaking", False))
 
     base_loc = list(slot_tf.get("loc", [0.0, 0.0, 0.0]))
@@ -741,7 +849,6 @@ def build_character(
         dx = look_target_loc[0] - loc[0]
         dy = look_target_loc[1] - loc[1]
         if abs(dx) > 1e-3 or abs(dy) > 1e-3:
-            # Actor front faces -Y; yaw=0 -> -Y
             yaw_deg = math.degrees(math.atan2(dx, -dy))
 
     root = bpy.data.objects.new(f"Actor_{aid}", None)
@@ -749,44 +856,51 @@ def build_character(
     root.rotation_euler = (0.0, 0.0, math.radians(yaw_deg))
     _link_obj(target_col, root)
 
-    skin_hex = cast_spec.get("skin", "#FAD6B8")
+    skin_hex = cast_spec.get("skin", "#F5D0B5")
     hair_hex = cast_spec.get("hair_color", "#2B2118")
     out_hex = cast_spec.get("outfit_color", "#4B5563")
     acc_hex = cast_spec.get("accent_color", "#FACC15")
 
-    skin_m = make_material(f"{aid}_skin", skin_hex, render_style, "matte", 0.65, emission_strength=0.07)
+    skin_m = make_material(f"{aid}_skin", skin_hex, render_style, "smooth_skin", 0.54, emission_strength=0.08)
     hair_m = make_material(f"{aid}_hair", hair_hex, render_style, "matte", 0.72)
     outfit_tex = asset_paths.get("outfit_tex")
     torso_m = make_material(f"{aid}_torso_m", out_hex, render_style, "matte", 0.75, texture_path=outfit_tex)
     pants_m = make_material(f"{aid}_pants_m", "#3B4A62", render_style, "matte", 0.78)
-    shoe_m = make_material(f"{aid}_shoe_m", "#111827", render_style, "matte", 0.45)
+    shoe_m = make_material(f"{aid}_shoe_m", "#1E293B", render_style, "matte", 0.45)
 
-    # Hip / Sit vertical offset
-    is_sitting = pose_name in ("sit_desk_lean", "sit_curb_sad")
-    hip_z = 0.46 if is_sitting else 0.72
+    is_desk_sit = pose_name == "sit_desk_lean"
+    is_curb_sit = pose_name == "sit_curb_sad"
+    if is_desk_sit:
+        _build_desk_chair(target_col, root, render_style, acc_hex)
+
+    # Vertical hip coordinate so shoes ALWAYS ground at Z = 0.000
+    hip_z = 0.50 if is_desk_sit else (0.30 if is_curb_sit else 0.70)
     hips = bpy.data.objects.new(f"{aid}_hips", None)
     hips.location = (0.0, 0.0, hip_z)
     _link_obj(target_col, hips, root)
 
-    # Torso (centered at +0.29 above hips -> 0.72 + 0.29 = 1.01m)
-    torso = _make_capsule_mesh(f"{aid}_torso", 0.195, 0.60, torso_m)
+    # Torso pill (centered at +0.29 above hips -> top ~1.28 standing)
+    torso = _make_capsule_mesh(f"{aid}_torso", 0.188, 0.58, torso_m, outline_thickness=0.008)
     torso.scale = (1.0, 0.78, 1.0)
     torso.location = (0.0, 0.0, 0.29)
-    torso.rotation_euler = _deg(pose["torso"])
+    torso.rotation_euler = _deg(kpose["torso_deg"])
     _link_obj(target_col, torso, hips)
+
+    # Smooth neck connecting torso & head seamlessly
+    neck = _make_continuous_limb(f"{aid}_neck", [(0.0, 0.0, 0.26), (0.0, 0.0, 0.32), (0.0, 0.0, 0.38)], 0.055, skin_m, outline=False)
+    _link_obj(target_col, neck, torso)
 
     # Head pivot on top of torso
     head_piv = bpy.data.objects.new(f"{aid}_head_piv", None)
-    head_piv.location = (0.0, 0.0, 0.34)
-    head_piv.rotation_euler = _deg(pose["head"])
+    head_piv.location = (0.0, 0.0, 0.35)
+    head_piv.rotation_euler = _deg(kpose["head_deg"])
     _link_obj(target_col, head_piv, torso)
 
-    head = _make_capsule_mesh(f"{aid}_head", 0.242, 0.484, skin_m)
+    head = _make_capsule_mesh(f"{aid}_head", 0.240, 0.480, skin_m, outline_thickness=0.008)
     head.scale = (1.06, 0.96, 1.02)
     head.location = (0.0, 0.0, 0.16)
     _link_obj(target_col, head, head_piv)
 
-    # Animated 2D Expressive Face Patch on Head Front (-Y)
     face_info = asset_paths["face_seq"]
     face_mat = make_image_sequence_material(
         f"{aid}_face_m",
@@ -795,77 +909,62 @@ def build_character(
         emission_strength=1.0,
         alpha_blend=True,
     )
-    face_patch = _make_curved_face_patch(f"{aid}_face", face_mat, rx=0.264, rz=0.246)
+    face_patch = _make_curved_face_patch(f"{aid}_face", face_mat, rx=0.262, rz=0.244)
     face_patch.location = (0.0, -0.004, 0.0)
     _link_obj(target_col, face_patch, head)
 
-    _add_hair(target_col, head, str(cast_spec.get("hair_style", "short_neat")), hair_m, render_style)
+    _add_hair(target_col, head, str(cast_spec.get("hair_style", "short_neat")), hair_m)
 
-    # Legs + Shoes
-    for side, hx, hip_rot_key in (("L", -0.105, "l_hip"), ("R", 0.105, "r_hip")):
-        hip_piv = bpy.data.objects.new(f"{aid}_hip_{side}", None)
-        hip_piv.location = (hx, 0.0, -0.02)
-        hip_piv.rotation_euler = _deg(pose[hip_rot_key])
-        _link_obj(target_col, hip_piv, hips)
+    # Continuous Legs + Grounded Shoes (Z = 0.000!)
+    for side, hx in (("L", -0.105), ("R", 0.105)):
+        if is_desk_sit:
+            leg_pts = [(hx, 0.0, hip_z + 0.01), (hx, -0.32, 0.47), (hx, -0.34, 0.055)]
+            shoe_loc = (hx, -0.39, 0.035)
+        elif is_curb_sit:
+            leg_pts = [(hx, 0.0, hip_z + 0.01), (hx, -0.28, 0.27), (hx, -0.30, 0.055)]
+            shoe_loc = (hx, -0.35, 0.035)
+        else:
+            leg_pts = [(hx, 0.0, hip_z + 0.02), (hx, -0.02, 0.37), (hx, 0.0, 0.055)]
+            shoe_loc = (hx, -0.05, 0.035)
 
-        thigh_len = 0.35 if is_sitting else 0.34
-        thigh = _make_limb_tube(f"{aid}_thigh_{side}", thigh_len, 0.068, pants_m)
-        _link_obj(target_col, thigh, hip_piv)
+        leg = _make_continuous_limb(f"{aid}_leg_{side}", leg_pts, 0.054, pants_m, outline_thickness=0.0055)
+        _link_obj(target_col, leg, root)
 
-        knee_piv = bpy.data.objects.new(f"{aid}_knee_{side}", None)
-        knee_piv.location = (0.0, 0.0, -thigh_len)
-        knee_piv.rotation_euler = _deg((-78, 0, 0)) if is_sitting else (0.0, 0.0, 0.0)
-        _link_obj(target_col, knee_piv, hip_piv)
-
-        shin_len = 0.34
-        shin = _make_limb_tube(f"{aid}_shin_{side}", shin_len, 0.056, pants_m)
-        _link_obj(target_col, shin, knee_piv)
-
-        shoe = _make_capsule_mesh(f"{aid}_shoe_{side}", 0.065, 0.19, shoe_m)
+        shoe = _make_capsule_mesh(f"{aid}_shoe_{side}", 0.058, 0.18, shoe_m, outline_thickness=0.006)
         shoe.rotation_euler = (math.radians(90), 0.0, 0.0)
-        shoe.scale = (0.85, 0.68, 1.0)
-        shoe.location = (0.0, -0.05, -shin_len - 0.015)
-        _link_obj(target_col, shoe, knee_piv)
+        shoe.scale = (0.88, 0.62, 1.0)
+        shoe.location = shoe_loc
+        _link_obj(target_col, shoe, root)
 
-    # Arms + Hands
+    # Continuous Arms pivoted cleanly at shoulders (no detached upper/forearm seam!)
+    arm_mat = skin_m if cast_spec.get("outfit_style") in ("tshirt", "hivis_vest") else torso_m
+    arm_pivs: Dict[str, Any] = {}
     hands: Dict[str, Any] = {}
-    shoulder_pivs: Dict[str, Any] = {}
-    elbow_pivs: Dict[str, Any] = {}
-    for side, sx, sh_key, el_key in (("L", -0.235, "l_sh", "l_el"), ("R", 0.235, "r_sh", "r_el")):
-        sh_piv = bpy.data.objects.new(f"{aid}_sh_{side}", None)
-        sh_piv.location = (sx, 0.0, 0.21)
-        sh_piv.rotation_euler = _deg(pose[sh_key])
-        _link_obj(target_col, sh_piv, torso)
-        shoulder_pivs[side] = sh_piv
+    for side, sx, arm_key in (("L", -0.215, "arm_L"), ("R", 0.215, "arm_R")):
+        arm_piv = bpy.data.objects.new(f"{aid}_arm_piv_{side}", None)
+        arm_piv.location = (sx, 0.0, 0.21)
+        _link_obj(target_col, arm_piv, torso)
+        arm_pivs[side] = arm_piv
 
-        upper = _make_limb_tube(f"{aid}_uarm_{side}", 0.26, 0.052, torso_m)
-        _link_obj(target_col, upper, sh_piv)
+        pts = kpose[arm_key]
+        arm_tube = _make_continuous_limb(f"{aid}_arm_{side}", pts, 0.044, arm_mat, outline_thickness=0.005)
+        _link_obj(target_col, arm_tube, arm_piv)
 
-        el_piv = bpy.data.objects.new(f"{aid}_el_{side}", None)
-        el_piv.location = (0.0, 0.0, -0.25)
-        el_piv.rotation_euler = _deg(pose[el_key])
-        _link_obj(target_col, el_piv, sh_piv)
-        elbow_pivs[side] = el_piv
-
-        fore = _make_limb_tube(f"{aid}_farm_{side}", 0.24, 0.044, skin_m)
-        _link_obj(target_col, fore, el_piv)
-
-        hand = _make_capsule_mesh(f"{aid}_hand_{side}", 0.058, 0.116, skin_m)
-        hand.location = (0.0, 0.0, -0.25)
-        _link_obj(target_col, hand, el_piv)
+        # Clean smooth spherical hand at wrist tip
+        hand = _make_capsule_mesh(f"{aid}_hand_{side}", 0.055, 0.11, skin_m, outline_thickness=0.0055)
+        hand.location = pts[-1]
+        _link_obj(target_col, hand, arm_piv)
         hands[side] = hand
 
     accs = list(cast_spec.get("accessories") or [])
     if pose_name == "hold_megaphone" and "megaphone" not in accs:
         accs.append("megaphone")
-    _add_accessories(target_col, root, head, torso, hands["R"], accs, render_style, acc_hex)
+    _add_accessories(target_col, root, head, hands["R"], accs, render_style, acc_hex)
 
-    # Procedural Auto-Acting Animation: Idle breathing + speech-driven gestures!
+    # Procedural Auto-Acting Animation: Idle breathing + speech-driven shoulder-arm gestures!
     seed_off = sum(ord(c) for c in aid) * 0.37
-    base_torso_rx, base_torso_ry, base_torso_rz = _deg(pose["torso"])
-    base_head_rx, base_head_ry, base_head_rz = _deg(pose["head"])
-    base_rel_x, base_rel_y, base_rel_z = _deg(pose["r_el"])
-    base_lel_x, base_lel_y, base_lel_z = _deg(pose["l_el"])
+    base_torso_rx, base_torso_ry, base_torso_rz = _deg(kpose["torso_deg"])
+    base_head_rx, base_head_ry, base_head_rz = _deg(kpose["head_deg"])
 
     step = max(2, num_frames // 14)
     sample_frames = list(range(1, num_frames + 1, step))
@@ -875,24 +974,24 @@ def build_character(
     for fr in sample_frames:
         t = (fr - 1) / 30.0
         breath = math.sin(t * 2.6 + seed_off)
-        torso.location = (0.0, 0.0, 0.29 + 0.012 * breath)
+        torso.location = (0.0, 0.0, 0.29 + 0.010 * breath)
         torso.keyframe_insert("location", frame=fr)
 
         env_v = envelope_slice[min(fr - 1, len(envelope_slice) - 1)] if envelope_slice else 0.0
-        nod = (-0.09 * env_v) if speaking else (0.025 * breath)
-        head_piv.rotation_euler = (base_head_rx + nod, base_head_ry, base_head_rz + 0.04 * math.sin(t * 1.9 + seed_off))
+        nod = (-0.08 * env_v) if speaking else (0.022 * breath)
+        head_piv.rotation_euler = (base_head_rx + nod, base_head_ry, base_head_rz + 0.035 * math.sin(t * 1.9 + seed_off))
         head_piv.keyframe_insert("rotation_euler", frame=fr)
 
         if speaking and pose_name in ("talk_gesturing", "stand_idle", "sit_desk_lean", "point_up"):
-            gest = math.sin(t * 9.5 + seed_off) * (0.14 + 0.26 * env_v)
-            elbow_pivs["R"].rotation_euler = (base_rel_x - gest, base_rel_y, base_rel_z)
-            elbow_pivs["L"].rotation_euler = (base_lel_x + gest * 0.75, base_lel_y, base_lel_z)
-            elbow_pivs["R"].keyframe_insert("rotation_euler", frame=fr)
-            elbow_pivs["L"].keyframe_insert("rotation_euler", frame=fr)
-            torso.rotation_euler = (base_torso_rx + 0.03 * env_v, base_torso_ry, base_torso_rz + 0.03 * math.sin(t * 4.2))
+            gest = math.sin(t * 9.0 + seed_off) * (0.10 + 0.20 * env_v)
+            arm_pivs["R"].rotation_euler = (-gest, 0.0, 0.0)
+            arm_pivs["L"].rotation_euler = (gest * 0.72, 0.0, 0.0)
+            arm_pivs["R"].keyframe_insert("rotation_euler", frame=fr)
+            arm_pivs["L"].keyframe_insert("rotation_euler", frame=fr)
+            torso.rotation_euler = (base_torso_rx + 0.025 * env_v, base_torso_ry, base_torso_rz + 0.025 * math.sin(t * 4.0))
             torso.keyframe_insert("rotation_euler", frame=fr)
 
-    for obj_anim in (torso, head_piv, elbow_pivs["R"], elbow_pivs["L"]):
+    for obj_anim in (torso, head_piv, arm_pivs["R"], arm_pivs["L"]):
         set_keyframe_interpolation(obj_anim, "BEZIER", "AUTO_CLAMPED")
 
     return root

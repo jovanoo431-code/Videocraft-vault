@@ -65,7 +65,7 @@ def get_outline_material(color_hex: str = "#0B0D10") -> bpy.types.Material:
     return mat
 
 
-def add_ink_outline(obj: bpy.types.Object, thickness: float = 0.014, color_hex: str = "#0B0D10") -> None:
+def add_ink_outline(obj: bpy.types.Object, thickness: float = 0.008, color_hex: str = "#0B0D10") -> None:
     if obj.type != "MESH" or obj.data is None:
         return
     if any(m.type == "SOLIDIFY" and m.name == "_VC_Outline" for m in obj.modifiers):
@@ -207,7 +207,27 @@ def make_material(
 
     tc = nt.nodes.new("ShaderNodeTexCoord")
 
-    if mat_kind in ("concrete", "asphalt", "painted_plaster", "roof_tile"):
+    if mat_kind == "smooth_skin":
+        # Clean, warm cartoon skin with zero procedural noise & soft subtle wrap light
+        bsdf.inputs["Base Color"].default_value = base_rgba
+        bsdf.inputs["Roughness"].default_value = 0.54
+        if "Specular IOR Level" in bsdf.inputs:
+            bsdf.inputs["Specular IOR Level"].default_value = 0.22
+        if "Emission Color" in bsdf.inputs and "Emission Strength" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = base_rgba
+            bsdf.inputs["Emission Strength"].default_value = max(0.08, float(emission_strength))
+
+    elif mat_kind == "gold_coin":
+        # Bright gleaming metallic gold (never dark brown in EEVEE)
+        gold_rgba = hex_to_linear_rgba(base_hex or "#FFD43B", 1.0)
+        bsdf.inputs["Base Color"].default_value = gold_rgba
+        bsdf.inputs["Metallic"].default_value = 0.65
+        bsdf.inputs["Roughness"].default_value = 0.22
+        if "Emission Color" in bsdf.inputs and "Emission Strength" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = gold_rgba
+            bsdf.inputs["Emission Strength"].default_value = 0.28
+
+    elif mat_kind in ("concrete", "asphalt", "painted_plaster", "roof_tile"):
         noise = nt.nodes.new("ShaderNodeTexNoise")
         noise.inputs["Scale"].default_value = 42.0 if mat_kind == "asphalt" else (14.0 if mat_kind == "concrete" else 8.0)
         noise.inputs["Detail"].default_value = 6.0

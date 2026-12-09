@@ -78,15 +78,19 @@ def _shot_hash(
     cast: Dict[str, Any],
     env_slice: List[float],
     samples: int,
+    render_res: str = "540x960",
+    profile: str = "laptop_4gb",
 ) -> str:
     relevant_cast = {a["id"]: cast[a["id"]] for a in (shot.get("actors") or []) if a["id"] in cast}
     has_speaker = any(bool(a.get("speaking")) for a in (shot.get("actors") or []))
     payload = {
-        "v": "5.0.0",
+        "v": "5.1.2",
         "shot": shot,
         "world_render_style": meta["world_render_style"],
         "fps": meta.get("fps", 30),
         "samples": samples,
+        "render_res": render_res,
+        "profile": profile,
         "cast": relevant_cast,
         "env_slice": env_slice if has_speaker else [],
     }
@@ -262,7 +266,7 @@ def _build_base_video(story: Dict[str, Any], shot_mp4s: Dict[str, Path], out_bas
         if sh["kind"] == "3d":
             inputs.extend(["-i", str(shot_mp4s[sid])])
             f_parts.append(
-                f"[{in_idx}:v]fps={fps}/1,scale=1080:1920:flags=lanczos,setsar=1,trim=end_frame={dur_f},setpts=PTS-STARTPTS,format=yuv420p[v{idx}]"
+                f"[{in_idx}:v]fps={fps}/1,scale=1080:1920:flags=lanczos,unsharp=3:3:0.35,setsar=1,trim=end_frame={dur_f},setpts=PTS-STARTPTS,format=yuv420p[v{idx}]"
             )
             in_idx += 1
         else:
@@ -397,11 +401,11 @@ def _build_story_audio(
     vo_norm.unlink(missing_ok=True)
 
 
-def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: float) -> Dict[str, Any]:
+def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: float, script_path: Optional[Path] = None) -> Dict[str, Any]:
     meta = story["meta"]
     fps = int(meta.get("fps", 30))
     accent = meta.get("caption_accent_color", "#FACC15")
-    cues = compile_captions(words_tsv, story, accent_color=accent)
+    cues = compile_captions(words_tsv, story, accent_color=accent, script_path=script_path)
     total_frames = max(1, int(round(exact_dur_s * fps)))
 
     comic_cards = []
@@ -441,9 +445,9 @@ def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: f
                 "font_family": "\"Arial Black\", \"Impact\", \"Inter\", sans-serif",
                 "card_font_family": "\"Inter\", \"Arial Black\", sans-serif",
                 "mono_font_family": "\"Consolas\", monospace",
-                "caption_font_size_px": 66,
+                "caption_font_size_px": 64,
                 "banner_font_size_px": 48,
-                "stroke_width_px": 14,
+                "stroke_width_px": 10,
                 "emphasis_font_boost": 1.09,
                 "uppercase_captions": True,
             },
@@ -455,7 +459,7 @@ def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: f
                 "symmetric_x_padding_px": 80,
                 "right_rail_x_px": 920,
                 "banner_y_px": 220,
-                "caption_y_px": 1420,
+                "caption_y_px": 1400,
                 "caption_max_y_px": 1580,
             },
         },
@@ -478,6 +482,7 @@ def render_story(
     skip_blender: bool = False,
     keep_cache: bool = False,
     samples: Optional[int] = None,
+    full_res: bool = False,
     allow_short: bool = False,
     update_tracker: bool = False,
     port: int = 3405,
@@ -492,7 +497,10 @@ def render_story(
     meta = story["meta"]
     slug = meta["slug"]
     fps = int(meta.get("fps", 30))
-    use_samples = int(samples or meta.get("samples", 16))
+    profile = "full_res" if full_res else "laptop_4gb"
+    render_w, render_h = (1080, 1920) if full_res else (540, 960)
+    render_res = f"{render_w}x{render_h}"
+    use_samples = int(samples if samples is not None else (int(meta.get("samples", 16)) if full_res else 4))
     cast = story["cast"]
     out_dir = story_dir / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -536,7 +544,7 @@ def render_story(
                 encoding="utf-8",
             )
             res = _run_cmd(
-                [str(blender_exe), "--background", "--python", str(ENGINE_DIR / "blender_studio" / "render_shot.py"), "--", "--manifest", str(manifest_p.resolve())],
+                [str(blender_exe), "--background", "--python-exit-code", "1", "--python", str(ENGINE_DIR / "blender_studio" / "render_shot.py"), "--", "--manifest", str(manifest_p.resolve())],
                 capture=True,
             )
             for ln in res.stdout.splitlines():
@@ -578,7 +586,7 @@ def render_story(
         st_f = max(0, int(round(float(sh["start_s"]) * fps)))
         env_slice = envelope_frames[st_f : st_f + num_f] if envelope_frames else []
         r_style = str(sh.get("render_style_override") or meta["world_render_style"])
-        sh_hash = _shot_hash(sh, {**meta, "world_render_style": r_style}, cast, env_slice, use_samples)
+        sh_hash = _shot_hash(sh, {**meta, "world_render_style": r_style}, cast, env_slice, use_samples, render_res=render_res, profile=profile)
         c_path = cache_dir / f"{sid}_{sh_hash}.mp4"
         shot_mp4s[sid] = c_path
 
@@ -602,11 +610,20 @@ def render_story(
         t_b0 = time.perf_counter()
         manifest_p = out_dir / "_render_manifest.json"
         manifest_p.write_text(
-            json.dumps({"mode": "render", "samples": use_samples, "story": story, "envelope_frames": envelope_frames, "tasks": blender_tasks}),
+            json.dumps({
+                "mode": "render",
+                "samples": use_samples,
+                "render_width": render_w,
+                "render_height": render_h,
+                "profile": profile,
+                "story": story,
+                "envelope_frames": envelope_frames,
+                "tasks": blender_tasks,
+            }),
             encoding="utf-8",
         )
         res = _run_cmd(
-            [str(blender_exe), "--background", "--python", str(ENGINE_DIR / "blender_studio" / "render_shot.py"), "--", "--manifest", str(manifest_p.resolve())],
+            [str(blender_exe), "--background", "--python-exit-code", "1", "--python", str(ENGINE_DIR / "blender_studio" / "render_shot.py"), "--", "--manifest", str(manifest_p.resolve())],
             capture=True,
         )
         for ln in res.stdout.splitlines():
@@ -622,7 +639,8 @@ def render_story(
     audio_master = out_dir / "_audio_story_master.wav"
     _build_story_audio(story, story_dir, out_dir, exact_v_dur, audio_master)
 
-    props = _build_remotion_props(story, words_tsv, exact_v_dur)
+    script_p = story_dir / "script.md"
+    props = _build_remotion_props(story, words_tsv, exact_v_dur, script_path=script_p if script_p.exists() else None)
     props_path = out_dir / "_resolved_story.json"
     props_path.write_text(json.dumps(props, indent=2), encoding="utf-8")
 
@@ -673,6 +691,9 @@ def render_story(
             shutil.rmtree(cache_dir, ignore_errors=True)
 
     qc["cache_stats"] = {
+        "profile": profile,
+        "render_res": render_res,
+        "samples": use_samples,
         "hits": cache_hits,
         "misses": cache_misses,
         "blender_elapsed_s": round(blender_elapsed_s, 2),
@@ -693,7 +714,8 @@ def main() -> int:
     parser.add_argument("--only-shot", help="Force re-render only the given shot ID (e.g. S04)")
     parser.add_argument("--skip-blender", action="store_true", help="Reuse cached shots & re-mix audio/captions/Remotion only")
     parser.add_argument("--keep-cache", action="store_true", help="Keep out/shots_cache/ after READY_FOR_YOUTUBE")
-    parser.add_argument("--samples", type=int, help="Override EEVEE render samples (default 16)")
+    parser.add_argument("--samples", type=int, help="Override EEVEE render samples (default 4 on laptop_4gb, 16 on --full-res)")
+    parser.add_argument("--full-res", action="store_true", help="Render 3D shots at native 1080x1920 instead of laptop_4gb 540x960")
     parser.add_argument("--allow-short", action="store_true", help="Skip 55-78s length requirement for short smoke tests")
     parser.add_argument("--update-tracker", action="store_true", help="Update 05_PROJECTS/TRACKER.md on pass")
     parser.add_argument("--port", type=int, default=3405, help="Remotion port (default 3405)")
@@ -709,6 +731,7 @@ def main() -> int:
         skip_blender=args.skip_blender,
         keep_cache=args.keep_cache,
         samples=args.samples,
+        full_res=args.full_res,
         allow_short=args.allow_short,
         update_tracker=args.update_tracker,
         port=args.port,

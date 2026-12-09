@@ -18,7 +18,7 @@ ENGINE_DIR = STUDIO_DIR.parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
-from blender_studio.blender_env import configure_eevee  # noqa: E402
+from blender_studio.blender_env import configure_eevee, enable_compositor_denoise  # noqa: E402
 from blender_studio.camera_director import setup_camera  # noqa: E402
 from blender_studio.character_rig import build_character  # noqa: E402
 from blender_studio.environments import ENV_CATALOG, build_environment  # noqa: E402
@@ -34,6 +34,9 @@ def render_single_shot(
     out_path: Path,
     mode: str,
     samples: int,
+    width: int = 540,
+    height: int = 960,
+    profile: str = "laptop_4gb",
 ) -> float:
     t0 = time.perf_counter()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -52,13 +55,15 @@ def render_single_shot(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     configure_eevee(
         scene,
-        width=1080,
-        height=1920,
+        width=width,
+        height=height,
         fps=fps,
         samples=samples,
         is_precheck=is_precheck,
         output_path=out_path,
+        profile=profile,
     )
+    enable_compositor_denoise(scene, enabled=not is_precheck, profile=profile)
 
     screens_assets = list(shot_assets.get("screens") or [])
     env_cfg = build_environment(env_name, render_style, lighting_mood, screens_assets, scene=scene)
@@ -103,7 +108,14 @@ def render_single_shot(
         )
 
     view_spec = env_cfg["cam_views"].get(cam_view, ENV_CATALOG[env_name]["cam_views"]["hero_med"])
-    setup_camera(scene, view_spec, cam_move=cam_move, num_frames=num_frames, fps=fps)
+    setup_camera(
+        scene,
+        view_spec,
+        cam_move=cam_move,
+        num_frames=num_frames,
+        fps=fps,
+        enable_dof=(not is_precheck and profile != "laptop_4gb"),
+    )
 
     if is_precheck:
         mid_f = max(1, num_frames // 2)
@@ -118,7 +130,9 @@ def render_single_shot(
         bpy.ops.render.render(animation=True)
 
     dt = time.perf_counter() - t0
-    print(f"[SHOT_DONE] id={shot['id']} mode={mode} style={render_style} frames={num_frames} sec={dt:.2f}")
+    res_lbl = "270x480" if is_precheck else f"{width}x{height}"
+    eff_samples = 4 if is_precheck else samples
+    print(f"[SHOT_DONE] id={shot['id']} mode={mode} style={render_style} res={res_lbl} samples={eff_samples} frames={num_frames} sec={dt:.2f}")
     return dt
 
 
@@ -134,7 +148,10 @@ def main() -> int:
     cast = story["cast"]
     envelope_frames = job.get("envelope_frames") or []
     mode = job["mode"]
-    samples = int(job.get("samples", 16))
+    samples = int(job.get("samples", 4))
+    width = int(job.get("render_width", 540))
+    height = int(job.get("render_height", 960))
+    profile = str(job.get("profile", "laptop_4gb"))
     shots_by_id = {s["id"]: s for s in story["shots"]}
 
     for task in job["tasks"]:
@@ -148,6 +165,9 @@ def main() -> int:
             out_path=Path(task["output_path"]),
             mode=mode,
             samples=samples,
+            width=width,
+            height=height,
+            profile=profile,
         )
     return 0
 

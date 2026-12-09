@@ -23,3 +23,4 @@ Riferimenti: [[INDEX]] · `campaigns/` · `engine/CHEATSHEET.md`.
 | `2026-11-28_ViCity-Phone-Passwords` | `vicity` | `READY` | `93` | `49.97` | `-14.6` | `—` | `—` | `—` | `—` | Valley-snap su coda parole + card progressiva `EXPO_IN_EXIT` |
 | `patricia_vibe_coding_trojan_horse` | `patricia` | `READY` | `100` | `42.90` | `-14.3` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |
 | `patricia_doctors_make_own_drugs` | `patricia` | `READY` | `100` | `34.90` | `-14.3` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |
+| `2026-12-06_ai-stops-needing-ram` | `yt_shorts_3d` | `READY` | `100` | `61.00` | `-14.0` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |
