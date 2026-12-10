@@ -148,26 +148,26 @@ def render_face_sprite(
             if expr in ("smug", "deadpan"):
                 d.rectangle([cx - eye_rx - 12, ey - eye_ry - 16, cx + eye_rx + 12, ey - 24], fill=(0, 0, 0, 0))
                 d.line([cx - eye_rx - 4, ey - 24, cx + eye_rx + 4, ey - 24], fill=ink, width=38)
-            p_r = 44 if expr == "shocked" else 64
+            p_r = 46 if expr == "shocked" else 68
             d.ellipse([cx + gx - p_r, ey + gy - p_r + 12, cx + gx + p_r, ey + gy + p_r + 12], fill=ink)
-            d.ellipse([cx + gx - 18, ey + gy - 22, cx + gx + 20, ey + gy + 16], fill=white)
+            d.ellipse([cx + gx - 24, ey + gy - 28, cx + gx + 22, ey + gy + 18], fill=white)
 
-    # Thick expressive eyebrows
+    # Thick expressive eyebrows (readable even in 2-shot on phone)
     if expr == "angry":
-        d.line([lx - 152, ey - 252, lx + 132, ey - 168], fill=ink, width=52)
-        d.line([rx - 132, ey - 168, rx + 152, ey - 252], fill=ink, width=52)
+        d.line([lx - 156, ey - 256, lx + 136, ey - 160], fill=ink, width=60)
+        d.line([rx - 136, ey - 160, rx + 156, ey - 256], fill=ink, width=60)
     elif expr in ("worried", "sad_curb"):
-        d.line([lx - 148, ey - 164, lx + 130, ey - 248], fill=ink, width=48)
-        d.line([rx - 130, ey - 248, rx + 148, ey - 164], fill=ink, width=48)
+        d.line([lx - 152, ey - 158, lx + 134, ey - 256], fill=ink, width=56)
+        d.line([rx - 134, ey - 256, rx + 152, ey - 158], fill=ink, width=56)
     elif expr == "smug":
-        d.arc([lx - 140, ey - 284, lx + 134, ey - 148], start=195, end=340, fill=ink, width=48)
-        d.line([rx - 128, ey - 196, rx + 140, ey - 210], fill=ink, width=48)
+        d.arc([lx - 144, ey - 292, lx + 136, ey - 144], start=195, end=340, fill=ink, width=56)
+        d.line([rx - 132, ey - 196, rx + 144, ey - 210], fill=ink, width=56)
     elif expr == "shocked":
-        d.arc([lx - 146, ey - 332, lx + 146, ey - 174], start=190, end=350, fill=ink, width=48)
-        d.arc([rx - 146, ey - 332, rx + 146, ey - 174], start=190, end=350, fill=ink, width=48)
+        d.arc([lx - 152, ey - 344, lx + 152, ey - 172], start=190, end=350, fill=ink, width=58)
+        d.arc([rx - 152, ey - 344, rx + 152, ey - 172], start=190, end=350, fill=ink, width=58)
     elif expr != "happy":
-        d.line([lx - 134, ey - 224, lx + 128, ey - 224], fill=ink, width=44)
-        d.line([rx - 128, ey - 224, rx + 134, ey - 224], fill=ink, width=44)
+        d.line([lx - 138, ey - 224, lx + 132, ey - 224], fill=ink, width=52)
+        d.line([rx - 132, ey - 224, rx + 138, ey - 224], fill=ink, width=52)
 
     # Bold cartoon mouth centered at x=1024, y=1360
     mx, my = 1024, 1360
@@ -584,27 +584,43 @@ def _add_hair(col: Any, head_obj: Any, hair_style: str, hair_mat: Any) -> None:
 
 
 def _add_wireframe_glasses(col: Any, root_name: str, head: Any, dark_m: Any, render_style: str) -> None:
-    """Thin rectangular/round dark frame rims + bridge + clear 14% tint lenses (eyes 100% crisp!)."""
-    clear_m = make_material(f"{root_name}_gl_clear", "#E0F2FE", render_style, "glass_pc")
-    # Thin bridge
-    br = _make_continuous_limb(f"{root_name}_gl_bridge", [(-0.025, -0.275, 0.045), (0.0, -0.280, 0.052), (0.025, -0.275, 0.045)], 0.008, dark_m, outline=False)
+    """Pure open dark wireframe frames centered strictly over the eyes (ZERO lens mesh -> 100% crisp pupils!)."""
+    # Thin curved nose bridge centered between eye sockets
+    br = _make_continuous_limb(
+        f"{root_name}_gl_bridge",
+        [(-0.020, -0.256, 0.036), (0.0, -0.264, 0.042), (0.020, -0.256, 0.036)],
+        0.0055,
+        dark_m,
+        outline=False,
+    )
     _link_obj(col, br, head)
 
-    for side, cx in (("L", -0.095), ("R", 0.095)):
-        # Slim open polygonal wire loop around eye
+    for side, cx, sign in (("L", -0.075, -1.0), ("R", 0.075, 1.0)):
+        # Slim 16-segment dark loop hugging face curvature cleanly around pupil & eyebrow
         pts = []
-        rx, rz = 0.068, 0.052
-        for k in range(9):
-            a = k * (math.tau / 8.0)
-            pts.append((cx + rx * math.cos(a), -0.272, 0.032 + rz * math.sin(a)))
+        rx, rz = 0.056, 0.041
+        n_seg = 16
+        for k in range(n_seg + 1):
+            a = k * (math.tau / n_seg)
+            px = cx + rx * math.cos(a)
+            x_rel = px - cx
+            py = -0.256 + 0.012 * ((x_rel / rx) ** 2)
+            pz = 0.031 + rz * math.sin(a)
+            pts.append((px, py, pz))
         for idx in range(len(pts) - 1):
-            seg = _make_continuous_limb(f"{root_name}_gl_{side}_{idx}", [pts[idx], ((pts[idx][0]+pts[idx+1][0])*0.5, -0.272, (pts[idx][2]+pts[idx+1][2])*0.5), pts[idx+1]], 0.0075, dark_m, outline=False)
+            p0, p1 = pts[idx], pts[idx + 1]
+            pmid = ((p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5, (p0[2] + p1[2]) * 0.5)
+            seg = _make_continuous_limb(f"{root_name}_gl_{side}_{idx}", [p0, pmid, p1], 0.0055, dark_m, outline=False)
             _link_obj(col, seg, head)
-        # Subtle glass reflection plane (tiny alpha via clear_m)
-        lens = _make_capsule_mesh(f"{root_name}_gl_lens_{side}", 0.052, 0.104, clear_m, outline=False)
-        lens.scale = (1.18, 0.05, 0.88)
-        lens.location = (cx, -0.268, 0.032)
-        _link_obj(col, lens, head)
+        # Sleek temple arm reaching toward ear
+        arm = _make_continuous_limb(
+            f"{root_name}_gl_arm_{side}",
+            [(cx + sign * rx, -0.244, 0.035), (sign * 0.215, -0.135, 0.036), (sign * 0.242, -0.02, 0.034)],
+            0.0050,
+            dark_m,
+            outline=False,
+        )
+        _link_obj(col, arm, head)
 
 
 def _add_accessories(
@@ -845,6 +861,7 @@ def build_character(
     render_style: str = "hybrid_textured",
     look_target_loc: Optional[Tuple[float, float, float]] = None,
     col: Optional[Any] = None,
+    lighting_mood: str = "bright_day",
 ) -> Any:
     """Build articulated Pill-Stickman with continuous swept limbs & floor/chair grounding."""
     if not HAS_BPY:
@@ -886,7 +903,7 @@ def build_character(
     out_hex = cast_spec.get("outfit_color", "#4B5563")
     acc_hex = cast_spec.get("accent_color", "#FACC15")
 
-    skin_m = make_material(f"{aid}_skin", skin_hex, render_style, "smooth_skin", 0.56, emission_strength=0.20)
+    skin_m = make_material(f"{aid}_skin", skin_hex, render_style, "smooth_skin", 0.54, emission_strength=0.14)
     hair_m = make_material(f"{aid}_hair", hair_hex, render_style, "matte", 0.72)
     outfit_tex = asset_paths.get("outfit_tex")
     torso_m = make_material(f"{aid}_torso_m", out_hex, render_style, "matte", 0.75, texture_path=outfit_tex)
@@ -989,12 +1006,27 @@ def build_character(
         accs.append("megaphone")
     _add_accessories(target_col, root, head, hands["R"], accs, render_style, acc_hex)
 
-    # Procedural Auto-Acting Animation: Idle breathing + speech-driven shoulder-arm gestures!
+    # Dedicated Rim Light per actor (warm amber or electric cyan) for sharp background separation
+    rim_hex = "#38BDF8" if lighting_mood in ("dramatic_lab", "neon_hype", "cold_freeze") else "#FBBF24"
+    rim_s = rim_hex.lstrip("#")
+    rim_rgb = tuple(int(rim_s[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+    rim_d = bpy.data.lights.new(f"{aid}_RimLight", type="AREA")
+    rim_d.energy = 90.0
+    rim_d.color = rim_rgb
+    rim_d.size = 1.15
+    if hasattr(rim_d, "use_shadow"):
+        rim_d.use_shadow = False
+    rim_obj = bpy.data.objects.new(f"{aid}_RimLight", rim_d)
+    rim_obj.location = (0.58, 1.15, 2.28)
+    rim_obj.rotation_euler = (math.radians(-48), 0.0, math.radians(156))
+    _link_obj(target_col, rim_obj, root)
+
+    # Procedural Auto-Acting Animation: Continuous head_bob/head_tilt + shoulder/torso emphasis (BEZIER)
     seed_off = sum(ord(c) for c in aid) * 0.37
     base_torso_rx, base_torso_ry, base_torso_rz = _deg(kpose["torso_deg"])
     base_head_rx, base_head_ry, base_head_rz = _deg(eff_head_deg)
 
-    step = max(2, num_frames // 14)
+    step = max(2, min(4, max(2, num_frames // 16)))
     sample_frames = list(range(1, num_frames + 1, step))
     if num_frames not in sample_frames:
         sample_frames.append(num_frames)
@@ -1002,22 +1034,42 @@ def build_character(
     for fr in sample_frames:
         t = (fr - 1) / 30.0
         breath = math.sin(t * 2.6 + seed_off)
-        torso.location = (0.0, 0.0, 0.29 + 0.010 * breath)
+        env_v = envelope_slice[min(fr - 1, len(envelope_slice) - 1)] if envelope_slice else 0.0
+
+        torso.location = (0.0, 0.0, 0.29 + 0.012 * breath + (0.010 * env_v if speaking else 0.0))
         torso.keyframe_insert("location", frame=fr)
 
-        env_v = envelope_slice[min(fr - 1, len(envelope_slice) - 1)] if envelope_slice else 0.0
-        nod = (-0.08 * env_v) if speaking else (0.022 * breath)
-        head_piv.rotation_euler = (base_head_rx + nod, base_head_ry, base_head_rz + 0.035 * math.sin(t * 1.9 + seed_off))
+        if speaking:
+            head_bob = -math.radians(4.2) * env_v + math.radians(1.6) * math.sin(t * 4.2 + seed_off)
+            head_tilt = math.radians(3.8) * math.sin(t * 2.8 + seed_off) * (0.45 + 0.55 * env_v)
+            head_yaw = math.radians(3.2) * math.sin(t * 2.1 + seed_off)
+            torso_pitch = base_torso_rx + math.radians(2.8) * env_v
+            torso_roll = base_torso_ry + math.radians(1.8) * math.sin(t * 2.5 + seed_off) * (0.4 + 0.6 * env_v)
+            torso_yaw = base_torso_rz + math.radians(2.2) * math.sin(t * 3.6 + seed_off)
+        else:
+            head_bob = math.radians(1.8) * breath
+            head_tilt = math.radians(2.0) * math.sin(t * 1.7 + seed_off)
+            head_yaw = math.radians(2.2) * math.sin(t * 1.4 + seed_off)
+            torso_pitch = base_torso_rx + math.radians(1.2) * breath
+            torso_roll = base_torso_ry + math.radians(1.0) * math.sin(t * 1.5 + seed_off)
+            torso_yaw = base_torso_rz
+
+        head_piv.rotation_euler = (base_head_rx + head_bob, base_head_ry + head_tilt, base_head_rz + head_yaw)
         head_piv.keyframe_insert("rotation_euler", frame=fr)
 
+        torso.rotation_euler = (torso_pitch, torso_roll, torso_yaw)
+        torso.keyframe_insert("rotation_euler", frame=fr)
+
         if speaking and pose_name in ("talk_gesturing", "stand_idle", "sit_desk_lean", "point_up"):
-            gest = math.sin(t * 9.0 + seed_off) * (0.10 + 0.20 * env_v)
-            arm_pivs["R"].rotation_euler = (-gest, 0.0, 0.0)
-            arm_pivs["L"].rotation_euler = (gest * 0.72, 0.0, 0.0)
-            arm_pivs["R"].keyframe_insert("rotation_euler", frame=fr)
-            arm_pivs["L"].keyframe_insert("rotation_euler", frame=fr)
-            torso.rotation_euler = (base_torso_rx + 0.025 * env_v, base_torso_ry, base_torso_rz + 0.025 * math.sin(t * 4.0))
-            torso.keyframe_insert("rotation_euler", frame=fr)
+            gest = math.sin(t * 8.5 + seed_off) * (0.11 + 0.22 * env_v)
+            arm_pivs["R"].rotation_euler = (-gest, 0.0, 0.03 * math.sin(t * 4.5 + seed_off))
+            arm_pivs["L"].rotation_euler = (gest * 0.72, 0.0, -0.03 * math.sin(t * 4.5 + seed_off))
+        else:
+            sway = math.radians(2.2) * math.sin(t * 2.2 + seed_off)
+            arm_pivs["R"].rotation_euler = (sway, 0.0, 0.0)
+            arm_pivs["L"].rotation_euler = (-sway * 0.8, 0.0, 0.0)
+        arm_pivs["R"].keyframe_insert("rotation_euler", frame=fr)
+        arm_pivs["L"].keyframe_insert("rotation_euler", frame=fr)
 
     for obj_anim in (torso, head_piv, arm_pivs["R"], arm_pivs["L"]):
         set_keyframe_interpolation(obj_anim, "BEZIER", "AUTO_CLAMPED")

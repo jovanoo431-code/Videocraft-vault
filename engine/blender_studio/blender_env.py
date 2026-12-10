@@ -220,7 +220,36 @@ def enable_compositor_denoise(scene: Any, enabled: bool = True, profile: str = "
             break
     if "Normal" in rl.outputs and "Normal" in dn.inputs:
         nt.links.new(rl.outputs["Normal"], dn.inputs["Normal"])
-    nt.links.new(dn.outputs["Image"], out_sock)
+
+    # Subtle cinematic Fog Glow bloom (threshold=1.25 preserves crisp screen text at 1.16 while blooming LEDs/lamps)
+    glare = nt.nodes.new("CompositorNodeGlare")
+    if "Type" in glare.inputs:
+        try:
+            glare.inputs["Type"].default_value = "Fog Glow"
+            if "Quality" in glare.inputs:
+                glare.inputs["Quality"].default_value = "Medium" if profile == "laptop_4gb" else "High"
+            if "Threshold" in glare.inputs:
+                glare.inputs["Threshold"].default_value = 1.25
+            if "Strength" in glare.inputs:
+                glare.inputs["Strength"].default_value = 0.28
+            if "Size" in glare.inputs:
+                glare.inputs["Size"].default_value = 0.58
+        except Exception:
+            pass
+    else:
+        if hasattr(glare, "glare_type"):
+            glare.glare_type = "FOG_GLOW"
+        if hasattr(glare, "quality"):
+            glare.quality = "MEDIUM" if profile == "laptop_4gb" else "HIGH"
+        if hasattr(glare, "threshold"):
+            glare.threshold = 1.25
+        if hasattr(glare, "mix"):
+            glare.mix = -0.65
+        if hasattr(glare, "size"):
+            glare.size = 6
+
+    nt.links.new(dn.outputs["Image"], glare.inputs["Image"])
+    nt.links.new(glare.outputs["Image"], out_sock)
 
 
 def configure_eevee(
@@ -228,16 +257,18 @@ def configure_eevee(
     width: int = 720,
     height: int = 1280,
     fps: int = 30,
-    samples: int = 6,
+    samples: int = 8,
     is_precheck: bool = False,
     output_path: Optional[Path] = None,
     profile: str = "laptop_4gb",
+    precheck_width: int = 270,
+    precheck_height: int = 480,
 ) -> None:
     """Configure fast, crisp deterministic EEVEE rendering across Blender 4.1-5.3+."""
     r = scene.render
     r.engine = get_eevee_engine(scene)
-    r.resolution_x = 270 if is_precheck else int(width)
-    r.resolution_y = 480 if is_precheck else int(height)
+    r.resolution_x = int(precheck_width) if is_precheck else int(width)
+    r.resolution_y = int(precheck_height) if is_precheck else int(height)
     r.resolution_percentage = 100
     r.fps = int(fps)
     r.fps_base = 1.0

@@ -173,7 +173,11 @@
                     "price_sign",
                     "hang_tag",
                     "countdown_clock",
-                    "desk_calendar"
+                    "desk_calendar",
+                    "video_grid_vanish",
+                    "error_404_wall",
+                    "breaking_ticker",
+                    "timeline_wipe"
                   ]
                 },
                 "title": { "type": "string" },

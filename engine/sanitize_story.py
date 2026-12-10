@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-Blocking Pre-Render Sanitizer for VideoCraft-Vault v5.0 3D Storyboards.
+Blocking Pre-Render Sanitizer for VideoCraft-Vault v5.3 3D Storyboards.
 Validates storyboard.json against storyboard.schema.json + live Python stage catalogs,
-timeline contiguity, pacing hard limits (<= 3.6s), hook presence, and SFX coverage.
+timeline contiguity, v5.3 Hyper-Retention pacing (S01<=1.8s, dynamic hook cam, 0-15s<=2.5s,
+rest<=3.0s, rehook 42-62%), mobile screen readability >=32%, and SFX coverage.
 """
 import argparse
 import json
@@ -19,10 +20,19 @@ if str(ENGINE_DIR) not in sys.path:
 
 from blender_studio.camera_director import CAM_MOVES  # noqa: E402
 from blender_studio.character_rig import ACCESSORIES, EXPRESSIONS, HAIR_STYLES, OUTFIT_STYLES, POSES  # noqa: E402
-from blender_studio.environments import ENV_CATALOG, LIGHTING_MOODS  # noqa: E402
+from blender_studio.environments import ENV_CATALOG, LIGHTING_MOODS, estimate_screen_width_ratio  # noqa: E402
 from blender_studio.props_and_fx import FX_CATALOG, PROP_CATALOG  # noqa: E402
 from blender_studio.screen_animator import SCREEN_TEMPLATES  # noqa: E402
 from sfx_bootstrap import SFX_KEYS  # noqa: E402
+
+HOOK_DYNAMIC_CAM_MOVES = (
+    "push_in",
+    "dutch_punch",
+    "crane_up",
+    "orbit_left",
+    "orbit_right",
+    "impact_shake",
+)
 
 
 def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
@@ -81,7 +91,22 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
 
     prev_end = None
     prev_screens = set()
-    for s in shots:
+    total_dur = float(shots[-1]["end_s"])
+
+    if rehook_s is not None and total_dur > 0:
+        pct = float(rehook_s) / total_dur
+        if pct > 0.62:
+            errors.append(
+                f"REHOOK_TOO_LATE: meta.rehook_drop_s={rehook_s}s is at {pct * 100:.1f}% of {total_dur:.2f}s "
+                "(must be 42-62%, never > 65%)"
+            )
+        elif pct < 0.42:
+            warnings.append(
+                f"REHOOK_TOO_EARLY: meta.rehook_drop_s={rehook_s}s is at {pct * 100:.1f}% of {total_dur:.2f}s "
+                "(target 48-58%)"
+            )
+
+    for idx, s in enumerate(shots):
         sid = s["id"]
         st, en = float(s["start_s"]), float(s["end_s"])
         dur = en - st
@@ -89,10 +114,24 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
             errors.append(f"NON_POSITIVE_SHOT: {sid} duration={dur:.2f}s")
         elif dur < 0.8:
             errors.append(f"FLASH_SHOT_TOO_SHORT: {sid} duration={dur:.2f}s (< 0.8s)")
-        elif dur > 3.6:
-            errors.append(f"SHOT_TOO_LONG: {sid} duration={dur:.2f}s (hard max 3.6s)")
+        elif idx == 0:
+            if dur > 2.0:
+                errors.append(f"HOOK_SHOT_TOO_LONG: {sid} duration={dur:.2f}s (S01 must be <= 1.8s, hard max 2.0s)")
+            elif dur > 1.8:
+                warnings.append(f"HOOK_SHOT_WARN: {sid} duration={dur:.2f}s (> 1.8s hyper-retention target)")
+        elif st < 15.0 and dur > 2.5:
+            errors.append(f"EARLY_PACING_DRAG: {sid} starts at {st:.2f}s (< 15s) with duration={dur:.2f}s (max 2.5s)")
         elif dur > 3.0:
-            warnings.append(f"SHOT_PACING_WARN: {sid} duration={dur:.2f}s (> 3.0s target)")
+            errors.append(f"SHOT_TOO_LONG: {sid} duration={dur:.2f}s (hard max 3.0s)")
+        elif dur > 2.6:
+            warnings.append(f"SHOT_PACING_WARN: {sid} duration={dur:.2f}s (> 2.6s target)")
+
+        if idx == 0 and s.get("kind") == "3d":
+            cm = s.get("cam_move")
+            if cm not in HOOK_DYNAMIC_CAM_MOVES:
+                errors.append(
+                    f"HOOK_STATIC_CAMERA: {sid} uses cam_move='{cm}'; S01 must use dynamic {HOOK_DYNAMIC_CAM_MOVES}"
+                )
 
         if prev_end is not None:
             gap = st - prev_end
@@ -168,6 +207,18 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                     off = a.get("offset") or [0.0, 0.0, 0.0]
                     if a.get("slot") == "center_hero" and abs(float(off[0])) < 0.2:
                         warnings.append(f"ACTOR_SCREEN_BLOCK: {sid} un-offset center_hero '{a['id']}' may block bg_screen")
+
+            if s.get("screens"):
+                ratios = [
+                    estimate_screen_width_ratio(env, str(s.get("cam_view")), sc.get("slot", "bg_screen"), sc["template"])
+                    for sc in s.get("screens") or []
+                ]
+                max_ratio = max(ratios) if ratios else 1.0
+                if max_ratio < 0.32:
+                    warnings.append(
+                        f"SCREEN_TOO_SMALL: {sid} max screen width coverage={max_ratio * 100:.1f}% (< 32%); "
+                        "render_shot will auto-tighten camera"
+                    )
 
             for p in s.get("props") or []:
                 if p["type"] not in PROP_CATALOG:

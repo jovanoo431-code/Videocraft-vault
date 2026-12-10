@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Unified v5.0 3D Viral Shorts Studio Orchestrator (`engine/render_story.py`).
+Unified v5.3 3D Viral Shorts Studio Orchestrator (`engine/render_story.py`).
 - Validates storyboard via `sanitize_story.py`
-- Generates host-Python Pillow assets (faces + outfits + animated screens)
-- `--precheck`: builds 1 numbered 4xN grid `tmp/_precheck_<slug>.jpg` (0.25-1.5s/shot)
-- `--render`: SHA-256 per-shot cache (`out/shots_cache/`), `--only-shot`, `--skip-blender`,
-  broadcast VO (-14 LUFS) + auto/explicit SFX + dynamic Beat-5 drop music,
+- Generates host-Python Pillow assets (faces + outfits + animated mobile-first screens)
+- `--precheck`: builds BOTH `tmp/_precheck_<slug>.jpg` (270x480 full grid) AND
+  `tmp/_precheck_hd_<slug>.jpg` (540x960 HD inspection grid for S01, rehook, screens, dialogue)
+- `--render`: SHA-256 per-shot cache (`out/shots_cache/`, 720x1280 @ 8 samples + GPU OIDN + FOG_GLOW),
+  broadcast VO (-14 LUFS) + deterministic curated SFX + auto music ducking (-20 dB + 1.2s Beat-4 drop),
   0-token Remotion captions (`viral-3d-pop` + `ComicImpactCard`),
   and `qc_gate.py --profile youtube_shorts_3d` -> `READY_FOR_YOUTUBE` + auto-cleanup!
 """
@@ -84,7 +85,7 @@ def _shot_hash(
     relevant_cast = {a["id"]: cast[a["id"]] for a in (shot.get("actors") or []) if a["id"] in cast}
     has_speaker = any(bool(a.get("speaking")) for a in (shot.get("actors") or []))
     payload = {
-        "v": "5.2.0",
+        "v": "5.3.0",
         "shot": shot,
         "world_render_style": meta["world_render_style"],
         "fps": meta.get("fps", 30),
@@ -154,8 +155,9 @@ def _prepare_shot_assets(
     }
 
 
-def _render_comic_preview_tile(shot: Dict[str, Any], out_png: Path) -> None:
-    w, h = 270, 480
+def _render_comic_preview_tile(shot: Dict[str, Any], out_png: Path, size: Tuple[int, int] = (270, 480)) -> None:
+    w, h = int(size[0]), int(size[1])
+    sc = w / 270.0
     card = shot["comic_card"]
     bg1 = card.get("bg_primary", "#F97316").lstrip("#")
     bg2 = card.get("bg_secondary", "#FACC15").lstrip("#")
@@ -165,41 +167,82 @@ def _render_comic_preview_tile(shot: Dict[str, Any], out_png: Path) -> None:
     img = Image.new("RGB", (w, h), c1)
     d = ImageDraw.Draw(img)
     cx, cy = w // 2, int(h * 0.44)
+    ray_r = 420 * sc
     for idx in range(14):
         a0 = (idx * 2 * math.pi) / 14
         a1 = ((idx * 2 + 1) * math.pi) / 14
-        pts = [(cx, cy), (cx + 420 * math.cos(a0), cy + 420 * math.sin(a0)), (cx + 420 * math.cos(a1), cy + 420 * math.sin(a1))]
+        pts = [(cx, cy), (cx + ray_r * math.cos(a0), cy + ray_r * math.sin(a0)), (cx + ray_r * math.cos(a1), cy + ray_r * math.sin(a1))]
         d.polygon(pts, fill=c2)
     # Draw crisp comic hooded silhouette above headline
-    d.polygon([(cx, 95), (cx - 46, 215), (cx + 46, 215)], fill=(17, 24, 39), outline=(0, 0, 0))
-    d.ellipse([cx - 20, 125, cx + 20, 175], fill=(5, 7, 11))
-    d.ellipse([cx - 12, 145, cx - 4, 152], fill=(250, 204, 21))
-    d.ellipse([cx + 4, 145, cx + 12, 152], fill=(250, 204, 21))
-    d.rectangle([8, 8, w - 8, h - 8], outline=(0, 0, 0), width=5)
+    d.polygon([(cx, int(95 * sc)), (cx - int(46 * sc), int(215 * sc)), (cx + int(46 * sc), int(215 * sc))], fill=(17, 24, 39), outline=(0, 0, 0))
+    d.ellipse([cx - int(20 * sc), int(125 * sc), cx + int(20 * sc), int(175 * sc)], fill=(5, 7, 11))
+    d.ellipse([cx - int(12 * sc), int(145 * sc), cx - int(4 * sc), int(152 * sc)], fill=(250, 204, 21))
+    d.ellipse([cx + int(4 * sc), int(145 * sc), cx + int(12 * sc), int(152 * sc)], fill=(250, 204, 21))
+    d.rectangle([int(8 * sc), int(8 * sc), w - int(8 * sc), h - int(8 * sc)], outline=(0, 0, 0), width=max(3, int(5 * sc)))
 
     try:
-        font = ImageFont.truetype(r"C:\Windows\Fonts\impact.ttf", 34)
+        font = ImageFont.truetype(r"C:\Windows\Fonts\impact.ttf", int(34 * sc))
     except Exception:
         font = ImageFont.load_default()  # type: ignore
     head = str(card.get("headline", "BOOM!")).upper()
     bbox = d.textbbox((0, 0), head, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    tx, ty = max(12, (w - tw) // 2), (h - th) // 2
-    d.text((tx + 3, ty + 3), head, font=font, fill=(0, 0, 0))
+    tx, ty = max(int(12 * sc), (w - tw) // 2), (h - th) // 2
+    d.text((tx + int(3 * sc), ty + int(3 * sc)), head, font=font, fill=(0, 0, 0))
     d.text((tx, ty), head, font=font, fill=(255, 255, 255))
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png, format="PNG")
 
 
-def _build_precheck_grid(tiles: List[Tuple[str, Path]], out_jpg: Path) -> None:
-    cols = min(4, max(1, len(tiles)))
+def _select_hd_precheck_shots(story: Dict[str, Any]) -> List[str]:
+    """Select key shots for 540x960 HD precheck: S01, re-hook shot, ALL screens/billboard shots, and 1 dialogue shot."""
+    shots = story.get("shots") or []
+    if not shots:
+        return []
+    rehook_s = story.get("meta", {}).get("rehook_drop_s")
+    selected = set()
+    selected.add(shots[0]["id"])  # S01 Hook frame 0:00
+
+    if rehook_s is not None:
+        rs = float(rehook_s)
+        for sh in shots:
+            if (float(sh["start_s"]) - 0.05) <= rs < float(sh["end_s"]):
+                selected.add(sh["id"])
+                break
+
+    for sh in shots:
+        if sh.get("screens"):
+            selected.add(sh["id"])
+
+    dialogue_added = any(
+        sh["id"] in selected and (sh.get("cam_view") in ("two_shot", "closeup_reaction") or len(sh.get("actors") or []) >= 2)
+        for sh in shots
+    )
+    if not dialogue_added:
+        for sh in shots:
+            if sh.get("cam_view") in ("two_shot", "closeup_reaction") or len(sh.get("actors") or []) >= 2:
+                selected.add(sh["id"])
+                break
+
+    return [sh["id"] for sh in shots if sh["id"] in selected]
+
+
+def _build_precheck_grid(
+    tiles: List[Tuple[str, Path]],
+    out_jpg: Path,
+    tile_size: Tuple[int, int] = (270, 480),
+    max_cols: int = 4,
+    quality: int = 88,
+) -> None:
+    cols = min(max_cols, max(1, len(tiles)))
     rows = max(1, math.ceil(len(tiles) / cols))
-    tw, th = 270, 480
-    pad = 12
+    tw, th = int(tile_size[0]), int(tile_size[1])
+    sc = tw / 270.0
+    pad = max(10, int(12 * sc))
     grid = Image.new("RGB", (cols * tw + (cols + 1) * pad, rows * th + (rows + 1) * pad), (15, 23, 42))
     draw = ImageDraw.Draw(grid)
     try:
-        font = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 22)
+        font = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", int(22 * sc))
     except Exception:
         font = ImageFont.load_default()  # type: ignore
 
@@ -211,11 +254,11 @@ def _build_precheck_grid(tiles: List[Tuple[str, Path]], out_jpg: Path) -> None:
         if tp.exists():
             tile_im = Image.open(tp).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
             grid.paste(tile_im, (x0, y0))
-        draw.rectangle([x0 + 6, y0 + 6, x0 + 96, y0 + 38], fill=(0, 0, 0))
-        draw.text((x0 + 14, y0 + 10), label, font=font, fill=(250, 204, 21))
+        draw.rectangle([x0 + int(6 * sc), y0 + int(6 * sc), x0 + int(112 * sc), y0 + int(38 * sc)], fill=(0, 0, 0))
+        draw.text((x0 + int(14 * sc), y0 + int(10 * sc)), label, font=font, fill=(250, 204, 21))
 
     out_jpg.parent.mkdir(parents=True, exist_ok=True)
-    grid.save(out_jpg, format="JPEG", quality=88)
+    grid.save(out_jpg, format="JPEG", quality=quality)
 
 
 def _auto_spot_sfx(story: Dict[str, Any], sfx_map: Dict[str, Dict[str, str]]) -> List[Dict[str, Any]]:
@@ -295,7 +338,7 @@ def _build_story_audio(
     work_dir: Path,
     exact_dur_s: float,
     dst_wav: Path,
-) -> None:
+) -> Dict[str, Any]:
     meta = story["meta"]
     vo_src = _resolve_path(meta["voice_file"], story_dir)
     if not vo_src.exists():
@@ -341,7 +384,27 @@ def _build_story_audio(
     sfx_manifest = bootstrap_sfx_manifest(ensure_synth=True)
     sfx_events = _auto_spot_sfx(story, sfx_manifest["sfx"])
     music_raw = meta.get("music_track")
-    music_path = _resolve_path(music_raw, story_dir) if music_raw else None
+    music_path: Optional[Path] = None
+    audio_warnings: List[str] = []
+
+    if music_raw is None or str(music_raw).strip().lower() in ("", "auto"):
+        real_music = sfx_manifest.get("music") or []
+        if real_music:
+            music_path = Path(real_music[0])
+            print(f"[AUTO_MUSIC] Selected curated track: {music_path.name}")
+        else:
+            warn_msg = "[WARN] NO_REAL_MUSIC_FOUND: 03_CURATED_ASSETS/music/ is empty — add an .mp3/.wav track for auto-ducking & Beat-4 rehook drop."
+            print(warn_msg)
+            audio_warnings.append(warn_msg)
+    else:
+        cand = _resolve_path(str(music_raw), story_dir)
+        if cand.exists():
+            music_path = cand
+        else:
+            warn_msg = f"[WARN] MUSIC_NOT_FOUND: '{music_raw}' not found; rendering without background music."
+            print(warn_msg)
+            audio_warnings.append(warn_msg)
+
     has_music = bool(music_path and music_path.exists())
 
     inputs = ["-i", str(vo_norm)]
@@ -351,20 +414,26 @@ def _build_story_audio(
 
     if has_music and music_path is not None:
         inputs.extend(["-stream_loop", "-1", "-i", str(music_path)])
-        m_gain = float(meta.get("music_gain_db", -18.0))
+        m_gain = float(meta.get("music_gain_db", -20.0))
         drop_s = meta.get("rehook_drop_s")
         drop_filter = ""
         if drop_s is not None:
             ds = float(drop_s)
-            # Dramatic -18 dB dip for 1.5s centered on Beat-5 Re-Hook ("Wait, what's the problem?")
-            drop_filter = f",volume='if(between(t,{max(0.0, ds - 0.75):.3f},{ds + 0.75:.3f}),0.125,1.0)':eval=frame"
+            d0 = max(0.0, ds - 0.60)
+            d1 = ds + 0.60
+            d2 = d1 + 0.25
+            # Crisp -18 dB drop for 1.2s centered on Beat-4 Re-Hook + clean 0.25s rise into climax
+            drop_filter = (
+                f",volume='if(between(t,{d0:.3f},{d1:.3f}),0.125,"
+                f"if(between(t,{d1:.3f},{d2:.3f}),0.125+0.875*((t-{d1:.3f})/0.250),1.0))':eval=frame"
+            )
         fade_st = max(0.0, exact_dur_s - 0.6)
         fg.append(
             f"[{nxt}:a]atrim=0:{exact_dur_s:.6f},asetpts=PTS-STARTPTS,"
             f"volume={m_gain:.1f}dB{drop_filter},afade=t=out:st={fade_st:.4f}:d=0.60,"
             f"aformat=sample_rates=48000:channel_layouts=stereo[mus_raw];"
             f"[voice]asplit=2[v_main][v_sc];"
-            f"[mus_raw][v_sc]sidechaincompress=threshold=0.02:ratio=6:attack=250:release=450[mus_duck]"
+            f"[mus_raw][v_sc]sidechaincompress=threshold=0.02:ratio=6:attack=220:release=420[mus_duck]"
         )
         mix_labels = ["[v_main]", "[mus_duck]"]
         nxt += 1
@@ -399,6 +468,10 @@ def _build_story_audio(
 
     vo_clean.unlink(missing_ok=True)
     vo_norm.unlink(missing_ok=True)
+    return {
+        "music_used": str(music_path) if has_music and music_path else None,
+        "audio_warnings": audio_warnings,
+    }
 
 
 def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: float, script_path: Optional[Path] = None) -> Dict[str, Any]:
@@ -500,7 +573,7 @@ def render_story(
     profile = "full_res" if full_res else "laptop_4gb"
     render_w, render_h = (1080, 1920) if full_res else (720, 1280)
     render_res = f"{render_w}x{render_h}"
-    use_samples = int(samples if samples is not None else (int(meta.get("samples", 16)) if full_res else 6))
+    use_samples = int(samples if samples is not None else (int(meta.get("samples", 16)) if full_res else 8))
     cast = story["cast"]
     out_dir = story_dir / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -515,13 +588,19 @@ def render_story(
     if precheck:
         t_pre0 = time.perf_counter()
         tiles_dir = out_dir / "_precheck_tiles"
+        hd_tiles_dir = out_dir / "_precheck_hd_tiles"
         assets_root = out_dir / "_shot_assets"
         if tiles_dir.exists():
             shutil.rmtree(tiles_dir)
+        if hd_tiles_dir.exists():
+            shutil.rmtree(hd_tiles_dir)
         tiles_dir.mkdir(parents=True, exist_ok=True)
+        hd_tiles_dir.mkdir(parents=True, exist_ok=True)
 
+        hd_ids = set(_select_hd_precheck_shots(story))
         blender_tasks = []
         tiles_order: List[Tuple[str, Path]] = []
+        hd_tiles_order: List[Tuple[str, Path]] = []
         shots_3d_count = 0
 
         for sh in story["shots"]:
@@ -530,12 +609,33 @@ def render_story(
                 continue
             tile_png = tiles_dir / f"{sid}.png"
             tiles_order.append((sid, tile_png))
+            is_hd = sid in hd_ids or bool(only_shot and sid == only_shot)
+            hd_tile_png = hd_tiles_dir / f"{sid}.png"
+            if is_hd:
+                hd_tiles_order.append((sid, hd_tile_png))
+
             if sh["kind"] == "comic_2d":
-                _render_comic_preview_tile(sh, tile_png)
+                _render_comic_preview_tile(sh, tile_png, size=(270, 480))
+                if is_hd:
+                    _render_comic_preview_tile(sh, hd_tile_png, size=(540, 960))
             else:
                 shots_3d_count += 1
                 s_assets = _prepare_shot_assets(sh, cast, envelope_frames, assets_root, fps, precheck_only=True)
-                blender_tasks.append({"shot_id": sid, "assets": s_assets, "output_path": str(tile_png.resolve())})
+                blender_tasks.append({
+                    "shot_id": sid,
+                    "assets": s_assets,
+                    "output_path": str(tile_png.resolve()),
+                    "precheck_width": 270,
+                    "precheck_height": 480,
+                })
+                if is_hd:
+                    blender_tasks.append({
+                        "shot_id": sid,
+                        "assets": s_assets,
+                        "output_path": str(hd_tile_png.resolve()),
+                        "precheck_width": 540,
+                        "precheck_height": 960,
+                    })
 
         if blender_tasks:
             manifest_p = out_dir / "_precheck_manifest.json"
@@ -553,14 +653,20 @@ def render_story(
             manifest_p.unlink(missing_ok=True)
 
         grid_jpg = REPO_ROOT / "tmp" / f"_precheck_{slug}.jpg"
-        _build_precheck_grid(tiles_order, grid_jpg)
+        hd_grid_jpg = REPO_ROOT / "tmp" / f"_precheck_hd_{slug}.jpg"
+        _build_precheck_grid(tiles_order, grid_jpg, tile_size=(270, 480), max_cols=4, quality=88)
+        if hd_tiles_order:
+            _build_precheck_grid(hd_tiles_order, hd_grid_jpg, tile_size=(540, 960), max_cols=4, quality=92)
         shutil.rmtree(tiles_dir, ignore_errors=True)
+        shutil.rmtree(hd_tiles_dir, ignore_errors=True)
         shutil.rmtree(assets_root, ignore_errors=True)
         dt = time.perf_counter() - t_pre0
         out = {
             "mode": "precheck",
             "blender_version": blender_info["version_str"],
             "grid_path": str(grid_jpg),
+            "hd_grid_path": str(hd_grid_jpg) if hd_tiles_order else None,
+            "hd_shots": [lbl for lbl, _ in hd_tiles_order],
             "shots_3d": shots_3d_count,
             "elapsed_s": round(dt, 2),
         }
@@ -637,7 +743,7 @@ def render_story(
     exact_v_dur = _probe_video_duration(base_3d)
 
     audio_master = out_dir / "_audio_story_master.wav"
-    _build_story_audio(story, story_dir, out_dir, exact_v_dur, audio_master)
+    audio_info = _build_story_audio(story, story_dir, out_dir, exact_v_dur, audio_master)
 
     script_p = story_dir / "script.md"
     props = _build_remotion_props(story, words_tsv, exact_v_dur, script_path=script_p if script_p.exists() else None)
@@ -687,9 +793,12 @@ def render_story(
     shutil.rmtree(assets_root, ignore_errors=True)
     if qc["verdict"] == "READY_FOR_YOUTUBE":
         (REPO_ROOT / "tmp" / f"_precheck_{slug}.jpg").unlink(missing_ok=True)
+        (REPO_ROOT / "tmp" / f"_precheck_hd_{slug}.jpg").unlink(missing_ok=True)
         if not keep_cache:
             shutil.rmtree(cache_dir, ignore_errors=True)
 
+    qc["audio_warnings"] = audio_info.get("audio_warnings", [])
+    qc["music_used"] = audio_info.get("music_used")
     qc["cache_stats"] = {
         "profile": profile,
         "render_res": render_res,
@@ -709,12 +818,12 @@ def render_story(
 def main() -> int:
     parser = argparse.ArgumentParser(description="VideoCraft-Vault v5.0 3D Viral Shorts Render Orchestrator")
     parser.add_argument("target", help="Story project directory containing storyboard.json")
-    parser.add_argument("--precheck", action="store_true", help="Render fast 270x480 4-sample preview grid tmp/_precheck_<slug>.jpg")
+    parser.add_argument("--precheck", action="store_true", help="Render fast 270x480 grid + 540x960 HD precheck grid")
     parser.add_argument("--render", action="store_true", help="Run full 3D render + audio mix + Remotion + QC Gate")
     parser.add_argument("--only-shot", help="Force re-render only the given shot ID (e.g. S04)")
     parser.add_argument("--skip-blender", action="store_true", help="Reuse cached shots & re-mix audio/captions/Remotion only")
     parser.add_argument("--keep-cache", action="store_true", help="Keep out/shots_cache/ after READY_FOR_YOUTUBE")
-    parser.add_argument("--samples", type=int, help="Override EEVEE render samples (default 6 on laptop_4gb, 16 on --full-res)")
+    parser.add_argument("--samples", type=int, help="Override EEVEE render samples (default 8 on laptop_4gb, 16 on --full-res)")
     parser.add_argument("--full-res", action="store_true", help="Render 3D shots at native 1080x1920 instead of laptop_4gb 720x1280")
     parser.add_argument("--allow-short", action="store_true", help="Skip 55-78s length requirement for short smoke tests")
     parser.add_argument("--update-tracker", action="store_true", help="Update 05_PROJECTS/TRACKER.md on pass")

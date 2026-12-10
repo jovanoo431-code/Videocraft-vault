@@ -1,20 +1,20 @@
 {
   "sfx": {
     "whoosh": {
-      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\whoosh.wav",
-      "source": "synth_fallback"
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\whoosh.mp3",
+      "source": "curated"
     },
     "pop": {
-      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\pop.wav",
-      "source": "synth_fallback"
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\pop.mp3",
+      "source": "curated"
     },
     "thud": {
-      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\thud.wav",
-      "source": "synth_fallback"
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\thud.mp3",
+      "source": "curated"
     },
     "boom": {
-      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\boom.wav",
-      "source": "synth_fallback"
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\boom.mp3",
+      "source": "curated"
     },
     "coin_cascade": {
       "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\coin_cascade.wav",
@@ -29,8 +29,8 @@
       "source": "synth_fallback"
     },
     "riser": {
-      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\riser.wav",
-      "source": "synth_fallback"
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\riser.mp3",
+      "source": "curated"
     },
     "alarm": {
       "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\alarm.wav",
@@ -41,8 +41,8 @@
       "source": "synth_fallback"
     },
     "click": {
-      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\click.wav",
-      "source": "synth_fallback"
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\click.mp3",
+      "source": "curated"
     },
     "lever": {
       "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\lever.wav",
@@ -57,5 +57,13 @@
       "source": "synth_fallback"
     }
   },
+  "curated_sfx_files": [
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\boom.mp3",
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\click.mp3",
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\pop.mp3",
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\riser.mp3",
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\thud.mp3",
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\whoosh.mp3"
+  ],
   "music": []
 }

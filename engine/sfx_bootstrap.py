@@ -36,20 +36,20 @@ SFX_KEYS = (
 )
 
 _SUBSTR_ALIASES = {
-    "whoosh": ("whoosh",),
+    "whoosh": ("whoosh", "swish", "swoosh"),
     "pop": ("pop", "bubble"),
-    "thud": ("thud", "hit_deep"),
-    "boom": ("boom", "impact", "sub_hit"),
-    "coin_cascade": ("coin", "coins"),
-    "zap": ("zap", "electric"),
-    "tick": ("tick", "clock"),
-    "riser": ("riser", "swell"),
-    "alarm": ("alarm", "siren"),
-    "freeze": ("freeze", "ice"),
-    "click": ("click", "ui_click"),
-    "lever": ("lever", "switch", "clunk"),
-    "cash_register": ("cash", "kaching"),
-    "glimmer": ("glimmer", "sparkle", "chime"),
+    "thud": ("thud", "hit_deep", "slam"),
+    "boom": ("boom", "impact", "sub_hit", "explosion"),
+    "coin_cascade": ("coin_cascade", "coin", "coins"),
+    "zap": ("zap", "electric", "spark"),
+    "tick": ("tick", "clock", "timer"),
+    "riser": ("riser", "swell", "sweep"),
+    "alarm": ("alarm", "siren", "alert", "beep"),
+    "freeze": ("freeze", "ice", "frost"),
+    "click": ("click", "ui_click", "button", "tap"),
+    "lever": ("lever", "switch", "clunk", "latch"),
+    "cash_register": ("cash_register", "cash", "kaching", "register"),
+    "glimmer": ("glimmer", "sparkle", "chime", "ding"),
 }
 
 
@@ -167,18 +167,41 @@ def bootstrap_sfx_manifest(ensure_synth: bool = True) -> Dict[str, Any]:
     music_dir = REPO_ROOT / "03_CURATED_ASSETS" / "music"
     synth_dir = REPO_ROOT / "tmp" / "_synth_sfx"
 
-    curated_files = [p for p in sfx_dir.rglob("*") if p.is_file() and p.suffix.lower() in (".wav", ".mp3", ".m4a", ".ogg")] if sfx_dir.exists() else []
-    music_files = [p for p in music_dir.rglob("*") if p.is_file() and p.suffix.lower() in (".wav", ".mp3", ".m4a", ".ogg")] if music_dir.exists() else []
+    curated_files = (
+        sorted(
+            [p for p in sfx_dir.rglob("*") if p.is_file() and p.suffix.lower() in (".wav", ".mp3", ".m4a", ".ogg")],
+            key=lambda p: p.as_posix().lower(),
+        )
+        if sfx_dir.exists()
+        else []
+    )
+    music_files = (
+        sorted(
+            [p for p in music_dir.rglob("*") if p.is_file() and p.suffix.lower() in (".wav", ".mp3", ".m4a", ".ogg")],
+            key=lambda p: p.as_posix().lower(),
+        )
+        if music_dir.exists()
+        else []
+    )
 
     sfx_map: Dict[str, Dict[str, str]] = {}
     for key in SFX_KEYS:
         found: Optional[Path] = None
         aliases = _SUBSTR_ALIASES.get(key, (key,))
+        # Priority 1: exact stem match
         for f in curated_files:
-            stem = f.stem.lower()
-            if any(a in stem for a in aliases):
+            if f.stem.lower() == key.lower():
                 found = f
                 break
+        # Priority 2: deterministic alias substring match (longest alias first)
+        if found is None:
+            for a in sorted(aliases, key=len, reverse=True):
+                for f in curated_files:
+                    if a in f.stem.lower():
+                        found = f
+                        break
+                if found is not None:
+                    break
         if found is not None:
             sfx_map[key] = {"path": str(found.resolve()), "source": "curated"}
         else:
@@ -189,6 +212,7 @@ def bootstrap_sfx_manifest(ensure_synth: bool = True) -> Dict[str, Any]:
 
     manifest = {
         "sfx": sfx_map,
+        "curated_sfx_files": [str(f.resolve()) for f in curated_files],
         "music": [str(m.resolve()) for m in music_files],
     }
     manifest_path = REPO_ROOT / "03_CURATED_ASSETS" / "sfx_story_manifest.json"

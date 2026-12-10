@@ -21,7 +21,7 @@ if str(ENGINE_DIR) not in sys.path:
 from blender_studio.blender_env import configure_eevee, enable_compositor_denoise  # noqa: E402
 from blender_studio.camera_director import setup_camera  # noqa: E402
 from blender_studio.character_rig import build_character  # noqa: E402
-from blender_studio.environments import ENV_CATALOG, build_environment  # noqa: E402
+from blender_studio.environments import ENV_CATALOG, build_environment, estimate_screen_width_ratio  # noqa: E402
 from blender_studio.props_and_fx import build_props_and_fx  # noqa: E402
 
 
@@ -37,6 +37,8 @@ def render_single_shot(
     width: int = 720,
     height: int = 1280,
     profile: str = "laptop_4gb",
+    precheck_width: int = 270,
+    precheck_height: int = 480,
 ) -> float:
     t0 = time.perf_counter()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -62,6 +64,8 @@ def render_single_shot(
         is_precheck=is_precheck,
         output_path=out_path,
         profile=profile,
+        precheck_width=precheck_width,
+        precheck_height=precheck_height,
     )
     enable_compositor_denoise(scene, enabled=not is_precheck, profile=profile)
 
@@ -105,9 +109,34 @@ def render_single_shot(
             num_frames=num_frames,
             render_style=render_style,
             look_target_loc=look_target,
+            lighting_mood=lighting_mood,
         )
 
-    view_spec = env_cfg["cam_views"].get(cam_view, ENV_CATALOG[env_name]["cam_views"]["hero_med"])
+    view_spec = dict(env_cfg["cam_views"].get(cam_view, ENV_CATALOG[env_name]["cam_views"]["hero_med"]))
+    shot_screens = shot.get("screens") or []
+    if shot_screens:
+        ratios = [
+            (
+                estimate_screen_width_ratio(env_name, cam_view, sc.get("slot", "bg_screen"), sc["template"], view_override=view_spec),
+                sc,
+            )
+            for sc in shot_screens
+        ]
+        max_ratio, best_sc = max(ratios, key=lambda x: x[0])
+        if max_ratio < 0.32:
+            old_lens = float(view_spec.get("lens", 36.0))
+            new_lens = min(56.0, round(old_lens * (0.38 / max(max_ratio, 0.12)), 1))
+            view_spec["lens"] = new_lens
+            sl_name = best_sc.get("slot", "bg_screen")
+            scr_loc = env_cfg["slots"].get(sl_name, env_cfg["slots"].get("bg_screen", {})).get("loc")
+            if scr_loc:
+                tgt = list(view_spec["target"])
+                view_spec["target"] = [
+                    round(tgt[0] * 0.45 + float(scr_loc[0]) * 0.55, 3),
+                    round(tgt[1] * 0.50 + float(scr_loc[1]) * 0.50, 3),
+                    round(tgt[2] * 0.45 + float(scr_loc[2]) * 0.55, 3),
+                ]
+            print(f"[AUTO_CAM_TIGHTEN] {shot['id']} screen_ratio={max_ratio*100:.1f}% < 32% -> lens {old_lens}->{new_lens}")
     setup_camera(
         scene,
         view_spec,
@@ -130,7 +159,7 @@ def render_single_shot(
         bpy.ops.render.render(animation=True)
 
     dt = time.perf_counter() - t0
-    res_lbl = "270x480" if is_precheck else f"{width}x{height}"
+    res_lbl = f"{precheck_width}x{precheck_height}" if is_precheck else f"{width}x{height}"
     eff_samples = 4 if is_precheck else samples
     print(f"[SHOT_DONE] id={shot['id']} mode={mode} style={render_style} res={res_lbl} samples={eff_samples} frames={num_frames} sec={dt:.2f}")
     return dt
@@ -148,7 +177,7 @@ def main() -> int:
     cast = story["cast"]
     envelope_frames = job.get("envelope_frames") or []
     mode = job["mode"]
-    samples = int(job.get("samples", 6))
+    samples = int(job.get("samples", 8))
     width = int(job.get("render_width", 720))
     height = int(job.get("render_height", 1280))
     profile = str(job.get("profile", "laptop_4gb"))
@@ -168,6 +197,8 @@ def main() -> int:
             width=width,
             height=height,
             profile=profile,
+            precheck_width=int(task.get("precheck_width", 270)),
+            precheck_height=int(task.get("precheck_height", 480)),
         )
     return 0
 

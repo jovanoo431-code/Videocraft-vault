@@ -5,12 +5,13 @@
     "world_render_style": "hybrid_textured",
     "caption_accent_color": "#D946EF",
     "voice_file": "voice_48k.wav",
-    "rehook_drop_s": 47.3,
+    "music_track": null,
+    "rehook_drop_s": 41.76,
     "fps": 30
   },
   "cast": {
     "exec": {
-      "skin": "#F5D0B5",
+      "skin": "#F4C8A8",
       "hair_style": "side_part",
       "hair_color": "#1E293B",
       "outfit_style": "shirt_tie",
@@ -19,7 +20,7 @@
       "accessories": ["glasses", "lanyard_badge"]
     },
     "alex": {
-      "skin": "#F5D0B5",
+      "skin": "#F4C8A8",
       "hair_style": "curly_top",
       "hair_color": "#3B2820",
       "outfit_style": "hoodie",
@@ -28,7 +29,7 @@
       "accessories": ["headphones"]
     },
     "maya": {
-      "skin": "#EBC0A0",
+      "skin": "#EAB896",
       "hair_style": "bob",
       "hair_color": "#111827",
       "outfit_style": "knit_sweater",
@@ -41,7 +42,7 @@
     {
       "id": "S01",
       "start_s": 0.0,
-      "end_s": 2.7,
+      "end_s": 2.15,
       "kind": "3d",
       "env": "warehouse_giant",
       "cam_view": "hero_med",
@@ -51,57 +52,54 @@
         { "id": "exec", "slot": "center_hero", "pose": "point_up", "expr": "smug", "speaking": true, "offset": [-0.42, 0.0, 0.0] }
       ],
       "screens": [
-        { "template": "counter_hero", "title": "AI CHIP SPEND", "subtitle": "BILLIONS HOARDED", "start_val": 100, "end_val": 500, "prefix": "$", "suffix": "B" }
+        { "template": "counter_hero", "title": "AI CHIP SPEND", "subtitle": "BILLIONS", "start_val": 100, "end_val": 500, "prefix": "$", "suffix": "B" }
       ],
       "props": [
-        { "type": "object_pile", "slot": "hero_prop", "variant": "ram", "count": 900, "scale": 1.1 }
+        { "type": "object_pile", "slot": "hero_prop", "variant": "ram", "count": 600, "scale": 1.05 }
+      ],
+      "fx": [
+        { "type": "coin_river_rain", "variant": "gold", "intensity": 1.1 }
       ],
       "sfx": ["whoosh"]
     },
     {
       "id": "S02",
-      "start_s": 2.7,
-      "end_s": 5.15,
+      "start_s": 2.15,
+      "end_s": 4.1,
       "kind": "3d",
-      "env": "city_skyline",
-      "cam_view": "drone_high",
-      "cam_move": "drone_flyover",
+      "env": "warehouse_giant",
+      "cam_view": "wide_establish",
+      "cam_move": "pull_back",
       "lighting_mood": "bright_day",
-      "screens": [
-        { "template": "stadium_flipboard", "title": "GLOBAL RAM HOARDED", "start_val": 1000000, "end_val": 50000000, "suffix": " GB" }
+      "actors": [
+        { "id": "exec", "slot": "left_actor", "pose": "stand_idle", "expr": "smug" }
       ],
       "props": [
-        { "type": "pallet_stacks", "slot": "hero_prop", "scale": 1.2 }
+        { "type": "object_pile", "slot": "hero_prop", "variant": "ram", "count": 900, "scale": 1.15 }
       ],
-      "fx": [
-        { "type": "coin_river_rain", "variant": "gold", "intensity": 1.2 }
-      ],
-      "sfx": ["coin_cascade"]
+      "sfx": ["thud"]
     },
     {
       "id": "S03",
-      "start_s": 5.15,
-      "end_s": 8.1,
+      "start_s": 4.1,
+      "end_s": 7.1,
       "kind": "3d",
       "env": "tech_lab_vault",
-      "cam_view": "hero_med",
+      "cam_view": "closeup_reaction",
       "cam_move": "impact_shake",
       "lighting_mood": "dramatic_lab",
       "actors": [
-        { "id": "exec", "slot": "center_hero", "pose": "hands_on_head_panic", "expr": "shocked", "sweat_drop": true, "offset": [-0.42, 0.0, 0.0] }
-      ],
-      "screens": [
-        { "template": "progress_upgrade", "title": "HARDWARE VALUE", "start_val": 100, "end_val": 0, "suffix": "%" }
+        { "id": "exec", "slot": "center_hero", "pose": "hands_on_head_panic", "expr": "shocked", "sweat_drop": true }
       ],
       "fx": [
-        { "type": "shockwave_ring", "color": "#D946EF", "intensity": 1.3 }
+        { "type": "shockwave_ring", "color": "#38BDF8", "intensity": 1.1 }
       ],
       "sfx": ["boom"]
     },
     {
       "id": "S04",
-      "start_s": 8.1,
-      "end_s": 11.05,
+      "start_s": 7.1,
+      "end_s": 9.65,
       "kind": "3d",
       "env": "tech_lab_vault",
       "cam_view": "wide_establish",
@@ -111,31 +109,34 @@
         { "id": "alex", "slot": "left_actor", "pose": "stand_idle", "expr": "worried" }
       ],
       "screens": [
-        { "template": "live_feed_wall", "title": "AI MEMORY LOAD", "rows": ["VRAM: 99% FULL", "16-BIT WEIGHTS", "RAM BOTTLENECK", "CLUSTER OVERLOAD"] }
+        { "template": "live_feed_wall", "title": "AI MEMORY LOAD", "rows": ["VRAM: 99% FULL", "16-BIT WEIGHTS", "RAM BOTTLENECK", "OVERLOAD"] }
+      ],
+      "props": [
+        { "type": "freeze_console", "slot": "hero_prop" }
       ],
       "fx": [
-        { "type": "electric_arcs", "color": "#38BDF8", "intensity": 1.1 }
+        { "type": "electric_arcs", "slot": "hero_prop", "color": "#38BDF8", "intensity": 1.1 }
       ],
-      "sfx": ["zap"]
+      "sfx": ["riser"]
     },
     {
       "id": "S05",
-      "start_s": 11.05,
-      "end_s": 14.05,
+      "start_s": 9.65,
+      "end_s": 12.45,
       "kind": "3d",
       "env": "warehouse_giant",
       "cam_view": "screen_closeup",
       "cam_move": "push_in",
       "lighting_mood": "neon_hype",
       "screens": [
-        { "template": "counter_hero", "title": "NEURAL WEIGHTS", "subtitle": "HEAVY PRECISION", "start_val": 16, "end_val": 16, "suffix": "-BIT" }
+        { "template": "counter_hero", "title": "NEURAL WEIGHTS", "subtitle": "16-BIT MATH", "start_val": 16, "end_val": 16, "suffix": "-BIT" }
       ],
-      "sfx": ["tick"]
+      "sfx": ["click"]
     },
     {
       "id": "S06",
-      "start_s": 14.05,
-      "end_s": 17.05,
+      "start_s": 12.45,
+      "end_s": 15.05,
       "kind": "3d",
       "env": "tech_lab_vault",
       "cam_view": "hero_med",
@@ -147,12 +148,12 @@
       "screens": [
         { "template": "progress_upgrade", "title": "1-BIT AI MATH", "start_val": 100, "end_val": 1, "suffix": "% RAM" }
       ],
-      "sfx": ["glimmer"]
+      "sfx": ["pop"]
     },
     {
       "id": "S07",
-      "start_s": 17.05,
-      "end_s": 19.0,
+      "start_s": 15.05,
+      "end_s": 17.48,
       "kind": "3d",
       "env": "tech_lab_vault",
       "cam_view": "low_dramatic",
@@ -162,34 +163,14 @@
         { "id": "maya", "slot": "center_hero", "pose": "talk_gesturing", "expr": "smug", "offset": [-0.42, 0.0, 0.0] }
       ],
       "screens": [
-        { "template": "stadium_flipboard", "title": "ONLY 3 VALUES: -1, 0, +1", "start_val": -1, "end_val": 1 }
+        { "template": "stadium_flipboard", "title": "ONLY: -1, 0, +1", "start_val": -1, "end_val": 1 }
       ],
       "sfx": ["click"]
     },
     {
       "id": "S08",
-      "start_s": 19.0,
-      "end_s": 20.85,
-      "kind": "3d",
-      "env": "tech_lab_vault",
-      "cam_view": "wide_establish",
-      "cam_move": "dutch_punch",
-      "lighting_mood": "cold_freeze",
-      "actors": [
-        { "id": "exec", "slot": "center_hero", "pose": "stand_idle", "expr": "shocked", "offset": [-0.35, 0.0, 0.0] }
-      ],
-      "props": [
-        { "type": "freeze_console", "slot": "hero_prop" }
-      ],
-      "fx": [
-        { "type": "freeze_beam", "color": "#7DD3FC", "intensity": 1.2 }
-      ],
-      "sfx": ["freeze"]
-    },
-    {
-      "id": "S09",
-      "start_s": 20.85,
-      "end_s": 23.1,
+      "start_s": 17.48,
+      "end_s": 19.5,
       "kind": "3d",
       "env": "bedroom_desk",
       "cam_view": "two_shot",
@@ -197,7 +178,7 @@
       "lighting_mood": "bright_day",
       "actors": [
         { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "happy", "speaking": true, "look_at": "maya" },
-        { "id": "maya", "slot": "window_peek", "pose": "stand_idle", "expr": "shocked", "look_at": "alex" }
+        { "id": "maya", "slot": "window_peek", "pose": "stand_idle", "expr": "shocked", "look_at": "alex", "offset": [-0.14, 0.0, 0.0] }
       ],
       "screens": [
         { "template": "task_manager", "title": "1-BIT AI", "subtitle": "1% Memory" }
@@ -205,24 +186,24 @@
       "sfx": ["pop"]
     },
     {
-      "id": "S10",
-      "start_s": 23.1,
-      "end_s": 25.45,
+      "id": "S09",
+      "start_s": 19.5,
+      "end_s": 22.45,
       "kind": "3d",
       "env": "bedroom_desk",
       "cam_view": "over_shoulder",
       "cam_move": "static_breathe",
       "lighting_mood": "bright_day",
       "actors": [
-        { "id": "maya", "slot": "window_peek", "pose": "talk_gesturing", "expr": "deadpan", "speaking": true, "look_at": "alex" },
+        { "id": "maya", "slot": "window_peek", "pose": "talk_gesturing", "expr": "deadpan", "speaking": true, "look_at": "alex", "offset": [-0.14, 0.0, 0.0] },
         { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "smug", "look_at": "maya" }
       ],
       "sfx": ["whoosh"]
     },
     {
-      "id": "S11",
-      "start_s": 25.45,
-      "end_s": 28.35,
+      "id": "S10",
+      "start_s": 22.45,
+      "end_s": 25.45,
       "kind": "3d",
       "env": "bedroom_desk",
       "cam_view": "hero_med",
@@ -234,64 +215,61 @@
       "screens": [
         { "template": "counter_hero", "title": "MEMORY USED", "subtitle": "ZERO LAG", "start_val": 99, "end_val": 1, "suffix": "%" }
       ],
-      "sfx": ["tick"]
+      "sfx": ["click"]
     },
     {
-      "id": "S12",
-      "start_s": 28.35,
-      "end_s": 31.1,
+      "id": "S11",
+      "start_s": 25.45,
+      "end_s": 27.35,
       "kind": "3d",
       "env": "warehouse_giant",
       "cam_view": "wide_establish",
       "cam_move": "pull_back",
       "lighting_mood": "moody_overcast",
       "actors": [
-        { "id": "exec", "slot": "right_actor", "pose": "stand_idle", "expr": "worried", "sweat_drop": true }
+        { "id": "exec", "slot": "right_actor", "pose": "hands_on_head_panic", "expr": "worried", "sweat_drop": true }
       ],
       "props": [
-        { "type": "object_pile", "slot": "hero_prop", "variant": "ram", "count": 1400, "scale": 1.3 },
+        { "type": "object_pile", "slot": "hero_prop", "variant": "ram", "count": 1100, "scale": 1.25 },
         { "type": "pallet_stacks", "slot": "left_actor", "scale": 1.0 }
       ],
       "sfx": ["thud"]
     },
     {
-      "id": "S13",
-      "start_s": 31.1,
-      "end_s": 32.55,
+      "id": "S12",
+      "start_s": 27.35,
+      "end_s": 29.2,
       "kind": "3d",
       "env": "warehouse_giant",
-      "cam_view": "wide_establish",
+      "cam_view": "closeup_reaction",
       "cam_move": "dutch_punch",
       "lighting_mood": "moody_overcast",
       "actors": [
-        { "id": "exec", "slot": "center_hero", "pose": "hands_on_head_panic", "expr": "sad_curb", "offset": [-0.35, 0.0, 0.0] }
-      ],
-      "props": [
-        { "type": "object_pile", "slot": "hero_prop", "variant": "ram", "count": 1600, "scale": 1.3 }
+        { "id": "exec", "slot": "center_hero", "pose": "stand_idle", "expr": "sad_curb", "sweat_drop": true }
       ],
       "sfx": ["whoosh"]
     },
     {
-      "id": "S14",
-      "start_s": 32.55,
-      "end_s": 35.45,
+      "id": "S13",
+      "start_s": 29.2,
+      "end_s": 31.7,
       "kind": "3d",
       "env": "retail_store",
       "cam_view": "wide_establish",
       "cam_move": "pan_reveal",
       "lighting_mood": "bright_day",
       "actors": [
-        { "id": "maya", "slot": "left_actor", "pose": "hold_megaphone", "expr": "shocked" }
+        { "id": "maya", "slot": "left_actor", "pose": "hold_megaphone", "expr": "shocked", "offset": [0.15, 0.0, 0.0] }
       ],
       "screens": [
         { "template": "hang_tag", "title": "64GB RAM KIT", "start_val": 200, "end_val": 200, "prefix": "$", "year": "2026" }
       ],
-      "sfx": ["cash_register"]
+      "sfx": ["pop"]
     },
     {
-      "id": "S15",
-      "start_s": 35.45,
-      "end_s": 38.45,
+      "id": "S14",
+      "start_s": 31.7,
+      "end_s": 34.25,
       "kind": "3d",
       "env": "retail_store",
       "cam_view": "screen_closeup",
@@ -303,9 +281,9 @@
       "sfx": ["thud"]
     },
     {
-      "id": "S16",
-      "start_s": 38.45,
-      "end_s": 40.3,
+      "id": "S15",
+      "start_s": 34.25,
+      "end_s": 35.9,
       "kind": "3d",
       "env": "factory_exterior",
       "cam_view": "wide_establish",
@@ -317,26 +295,29 @@
       "sfx": ["riser"]
     },
     {
-      "id": "S17",
-      "start_s": 40.3,
-      "end_s": 41.9,
+      "id": "S16",
+      "start_s": 35.9,
+      "end_s": 37.5,
       "kind": "3d",
-      "env": "tech_lab_vault",
+      "env": "factory_exterior",
       "cam_view": "hero_med",
       "cam_move": "pull_back",
       "lighting_mood": "cold_freeze",
       "actors": [
-        { "id": "exec", "slot": "center_hero", "pose": "stand_idle", "expr": "deadpan", "offset": [-0.42, 0.0, 0.0] }
+        { "id": "exec", "slot": "center_hero", "pose": "stand_idle", "expr": "deadpan", "offset": [-0.38, 0.0, 0.0] }
       ],
       "props": [
-        { "type": "giant_padlock", "slot": "hero_prop", "scale": 1.2 }
+        { "type": "giant_padlock", "slot": "hero_prop", "scale": 1.15 }
+      ],
+      "fx": [
+        { "type": "freeze_beam", "slot": "hero_prop", "color": "#7DD3FC", "intensity": 1.0 }
       ],
       "sfx": ["boom"]
     },
     {
-      "id": "S18",
-      "start_s": 41.9,
-      "end_s": 44.3,
+      "id": "S17",
+      "start_s": 37.5,
+      "end_s": 38.75,
       "kind": "comic_2d",
       "comic_card": {
         "headline": "FREE AI!",
@@ -349,9 +330,9 @@
       "sfx": ["pop"]
     },
     {
-      "id": "S19",
-      "start_s": 44.3,
-      "end_s": 47.15,
+      "id": "S18",
+      "start_s": 38.75,
+      "end_s": 41.45,
       "kind": "3d",
       "env": "suburban_street",
       "cam_view": "two_shot",
@@ -362,28 +343,28 @@
         { "id": "maya", "slot": "right_actor", "pose": "arms_raised_celebrate", "expr": "happy" }
       ],
       "fx": [
-        { "type": "coin_river_rain", "variant": "gold", "intensity": 1.3 }
+        { "type": "coin_river_rain", "variant": "gold", "intensity": 1.2 }
       ],
-      "sfx": ["coin_cascade"]
+      "sfx": ["riser"]
     },
     {
-      "id": "S20",
-      "start_s": 47.15,
-      "end_s": 49.45,
+      "id": "S19",
+      "start_s": 41.45,
+      "end_s": 43.05,
       "kind": "3d",
       "env": "bedroom_desk",
-      "cam_view": "over_shoulder",
+      "cam_view": "closeup_reaction",
       "cam_move": "dutch_punch",
       "lighting_mood": "moody_overcast",
       "actors": [
         { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "worried", "sweat_drop": true, "speaking": true }
       ],
-      "sfx": ["alarm"]
+      "sfx": ["boom"]
     },
     {
-      "id": "S21",
-      "start_s": 49.45,
-      "end_s": 51.85,
+      "id": "S20",
+      "start_s": 43.05,
+      "end_s": 44.75,
       "kind": "3d",
       "env": "tech_lab_vault",
       "cam_view": "low_dramatic",
@@ -392,15 +373,29 @@
       "actors": [
         { "id": "exec", "slot": "center_hero", "pose": "point_up", "expr": "worried", "speaking": true }
       ],
-      "fx": [
-        { "type": "electric_arcs", "color": "#EF4444", "intensity": 1.2 }
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S21",
+      "start_s": 44.75,
+      "end_s": 46.4,
+      "kind": "3d",
+      "env": "city_skyline",
+      "cam_view": "wide_establish",
+      "cam_move": "push_in",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "exec", "slot": "center_hero", "pose": "stand_idle", "expr": "worried", "offset": [-0.38, 0.0, 0.0] }
       ],
-      "sfx": ["zap"]
+      "screens": [
+        { "template": "progress_upgrade", "title": "HARDWARE BARRIER", "start_val": 100, "end_val": 0, "suffix": "%" }
+      ],
+      "sfx": ["click"]
     },
     {
       "id": "S22",
-      "start_s": 51.85,
-      "end_s": 54.65,
+      "start_s": 46.4,
+      "end_s": 49.0,
       "kind": "3d",
       "env": "bedroom_desk",
       "cam_view": "hero_med",
@@ -410,51 +405,42 @@
         { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "manic_grin" }
       ],
       "screens": [
-        { "template": "counter_hero", "title": "AI AGENTS LAUNCHED", "subtitle": "ONE BEDROOM PC", "start_val": 1, "end_val": 10000000 }
+        { "template": "counter_hero", "title": "AI AGENTS", "subtitle": "1 BEDROOM PC", "start_val": 1, "end_val": 10000000 }
       ],
       "sfx": ["riser"]
     },
     {
       "id": "S23",
-      "start_s": 54.65,
-      "end_s": 57.45,
-      "kind": "3d",
-      "env": "tech_lab_vault",
-      "cam_view": "wide_establish",
-      "cam_move": "orbit_right",
-      "lighting_mood": "neon_hype",
-      "actors": [
-        { "id": "alex", "slot": "left_actor", "pose": "talk_gesturing", "expr": "manic_grin" }
-      ],
-      "screens": [
-        { "template": "live_feed_wall", "title": "10M BOT SWARM", "rows": ["BOT_01: POSTING", "BOT_42: REPLYING", "BOT_88: VIRAL", "RAM USAGE: 1%"] }
-      ],
-      "fx": [
-        { "type": "electric_arcs", "color": "#D946EF", "intensity": 1.3 }
-      ],
-      "sfx": ["zap"]
-    },
-    {
-      "id": "S24",
-      "start_s": 57.45,
-      "end_s": 59.95,
+      "start_s": 49.0,
+      "end_s": 51.65,
       "kind": "3d",
       "env": "city_skyline",
       "cam_view": "drone_high",
       "cam_move": "drone_flyover",
       "lighting_mood": "neon_hype",
       "screens": [
-        { "template": "stadium_flipboard", "title": "BOT POSTS PER SEC", "start_val": 1000, "end_val": 9999999 }
-      ],
-      "fx": [
-        { "type": "coin_river_rain", "variant": "gold", "intensity": 1.2 }
+        { "template": "live_feed_wall", "title": "10M BOT SWARM", "rows": ["BOT_01: POSTING", "BOT_42: REPLYING", "BOT_88: VIRAL", "RAM USAGE: 1%"] }
       ],
       "sfx": ["whoosh"]
     },
     {
+      "id": "S24",
+      "start_s": 51.65,
+      "end_s": 54.25,
+      "kind": "3d",
+      "env": "city_skyline",
+      "cam_view": "wide_establish",
+      "cam_move": "orbit_right",
+      "lighting_mood": "neon_hype",
+      "screens": [
+        { "template": "stadium_flipboard", "title": "BOT POSTS / SEC", "start_val": 1000, "end_val": 9999999 }
+      ],
+      "sfx": ["click"]
+    },
+    {
       "id": "S25",
-      "start_s": 59.95,
-      "end_s": 62.75,
+      "start_s": 54.25,
+      "end_s": 57.15,
       "kind": "3d",
       "env": "retail_store",
       "cam_view": "wide_establish",
@@ -464,31 +450,31 @@
         { "id": "alex", "slot": "left_actor", "pose": "arms_raised_celebrate", "expr": "smug", "offset": [0.15, 0.0, 0.0] }
       ],
       "screens": [
-        { "template": "price_sign", "title": "CHEAP RAM FOR PC", "subtitle": "IN STOCK NOW", "start_val": 5, "end_val": 5, "prefix": "$" }
+        { "template": "price_sign", "title": "GAMING RAM", "subtitle": "IN STOCK", "start_val": 200, "end_val": 5, "prefix": "$" }
       ],
-      "sfx": ["cash_register"]
+      "sfx": ["pop"]
     },
     {
       "id": "S26",
-      "start_s": 62.75,
-      "end_s": 65.65,
+      "start_s": 57.15,
+      "end_s": 59.45,
       "kind": "3d",
-      "env": "bedroom_desk",
+      "env": "suburban_street",
       "cam_view": "hero_med",
       "cam_move": "pull_back",
       "lighting_mood": "moody_overcast",
       "actors": [
-        { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "deadpan" }
+        { "id": "alex", "slot": "curb_seat", "pose": "sit_curb_sad", "expr": "sad_curb", "offset": [-0.38, 0.0, 0.0] }
       ],
       "screens": [
-        { "template": "progress_upgrade", "title": "HUMAN USERS ONLINE", "start_val": 80, "end_val": 1, "suffix": "%" }
+        { "template": "progress_upgrade", "title": "INTERNET TRAFFIC", "start_val": 1, "end_val": 99, "suffix": "% BOTS" }
       ],
-      "sfx": ["tick"]
+      "sfx": ["thud"]
     },
     {
       "id": "S27",
-      "start_s": 65.65,
-      "end_s": 68.508,
+      "start_s": 59.45,
+      "end_s": 61.7216,
       "kind": "3d",
       "env": "suburban_street",
       "cam_view": "two_shot",
@@ -498,7 +484,7 @@
         { "id": "alex", "slot": "curb_seat", "pose": "sit_curb_sad", "expr": "sad_curb" },
         { "id": "maya", "slot": "right_actor", "pose": "stand_idle", "expr": "deadpan" }
       ],
-      "sfx": ["thud"]
+      "sfx": ["boom"]
     }
   ]
 }

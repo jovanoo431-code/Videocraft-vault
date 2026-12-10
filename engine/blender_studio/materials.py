@@ -215,7 +215,7 @@ def make_material(
             bsdf.inputs["Specular IOR Level"].default_value = 0.15
         if "Emission Color" in bsdf.inputs and "Emission Strength" in bsdf.inputs:
             bsdf.inputs["Emission Color"].default_value = base_rgba
-            bsdf.inputs["Emission Strength"].default_value = max(0.20, float(emission_strength))
+            bsdf.inputs["Emission Strength"].default_value = max(0.14, float(emission_strength))
 
     elif mat_kind == "gold_coin":
         # Bright gleaming metallic gold (never dark brown in EEVEE)

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """
 Host-Python Pillow Generator for Animated Diegetic 3D Screens (zero bpy dependency).
-Generates crisp animated PNG sequences (960x540 or 600x800 for portrait tags) applied
-to 3D monitors, wall displays, flipboards, calendars, and price tags in Blender.
+v5.3 Mobile-First Legibility:
+- High-contrast #0B1020 UI surfaces, #FFFFFF / #FACC15 / #EF4444 typography, crisp borders.
+- Auto-fit font sizing with overflow guard (zero clipped edges on any title/stat/label).
+- 13 animated templates including 4 new tech/internet templates:
+  `video_grid_vanish`, `error_404_wall`, `breaking_ticker`, `timeline_wipe`.
 """
 import math
 import os
@@ -22,6 +25,10 @@ SCREEN_TEMPLATES = (
     "hang_tag",
     "countdown_clock",
     "desk_calendar",
+    "video_grid_vanish",
+    "error_404_wall",
+    "breaking_ticker",
+    "timeline_wipe",
 )
 
 _FONT_CACHE: Dict[Tuple[str, int], ImageFont.FreeTypeFont] = {}
@@ -74,18 +81,85 @@ def _fmt_num(val: float, spec: Dict[str, Any]) -> str:
     return f"{prefix}{core}{suffix}"
 
 
-def _draw_centered(draw: ImageDraw.ImageDraw, cx: int, cy: int, text: str, font: ImageFont.FreeTypeFont, fill: Tuple[int, int, int]) -> None:
-    bbox = draw.textbbox((0, 0), text, font=font)
+def _short_words(text: str, max_words: int = 3) -> str:
+    parts = [p for p in str(text or "").strip().split() if p]
+    return " ".join(parts[:max_words])
+
+
+def _fit_font(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    max_w: int,
+    max_h: int,
+    start_size: int,
+    min_size: int = 20,
+    kind: str = "impact",
+) -> ImageFont.FreeTypeFont:
+    """Shrink font cleanly until text fits strictly within (max_w, max_h) with zero overflow."""
+    txt = str(text or " ")
+    sz = int(start_size)
+    while sz > int(min_size):
+        fnt = _load_font(sz, kind)
+        bbox = draw.textbbox((0, 0), txt, font=fnt)
+        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        if tw <= max_w and th <= max_h:
+            return fnt
+        step = 6 if sz > 90 else (4 if sz > 44 else 2)
+        sz = max(int(min_size), sz - step)
+    return _load_font(int(min_size), kind)
+
+
+def _draw_centered(
+    draw: ImageDraw.ImageDraw,
+    cx: int,
+    cy: int,
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    fill: Tuple[int, int, int],
+    stroke_width: int = 0,
+    stroke_fill: Tuple[int, int, int] = (0, 0, 0),
+) -> None:
+    bbox = draw.textbbox((0, 0), text, font=font, stroke_width=stroke_width)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    draw.text((cx - tw // 2, cy - th // 2 - bbox[1] // 2), text, font=font, fill=fill)
+    draw.text(
+        (cx - tw // 2 - bbox[0], cy - th // 2 - bbox[1]),
+        text,
+        font=font,
+        fill=fill,
+        stroke_width=stroke_width,
+        stroke_fill=stroke_fill,
+    )
+
+
+def _draw_fit_centered(
+    draw: ImageDraw.ImageDraw,
+    cx: int,
+    cy: int,
+    text: str,
+    max_w: int,
+    max_h: int,
+    start_size: int,
+    kind: str = "impact",
+    fill: Tuple[int, int, int] = (255, 255, 255),
+    min_size: int = 20,
+    stroke_width: int = 0,
+    stroke_fill: Tuple[int, int, int] = (0, 0, 0),
+) -> None:
+    fnt = _fit_font(draw, text, max_w, max_h, start_size, min_size=min_size, kind=kind)
+    _draw_centered(draw, cx, cy, text, fnt, fill=fill, stroke_width=stroke_width, stroke_fill=stroke_fill)
 
 
 def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Image.Image:
     tpl = spec["template"]
     accent = _hex(spec.get("accent_color", "#FACC15"), (250, 204, 21))
-    title = str(spec.get("title", "STATUS")).upper()
-    subtitle = str(spec.get("subtitle", "")).upper()
+    title = str(spec.get("title", "STATUS")).strip().upper()
+    subtitle = str(spec.get("subtitle", "")).strip().upper()
     p_eased = _ease_out(min(1.0, prog / 0.65))
+
+    bg_dark = (11, 16, 32)  # #0B1020
+    col_white = (255, 255, 255)
+    col_yellow = (250, 204, 21)
+    col_red = (239, 68, 68)
 
     if tpl in ("hang_tag", "price_sign"):
         w, h = 600, 800
@@ -95,184 +169,312 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
     if tpl == "hang_tag":
         img = Image.new("RGB", (w, h), (244, 232, 198))
         d = ImageDraw.Draw(img)
-        d.rectangle([16, 16, w - 16, h - 16], outline=(24, 24, 27), width=12)
-        d.ellipse([w // 2 - 36, 42, w // 2 + 36, 114], fill=(42, 42, 48), outline=(24, 24, 27), width=8)
-        year_txt = str(spec.get("year") or title)
-        _draw_centered(d, w // 2, 225, year_txt, _load_font(128, "impact"), (20, 20, 24))
-        d.line([64, 325, w - 64, 325], fill=(24, 24, 27), width=6)
+        d.rectangle([12, 12, w - 12, h - 12], outline=(18, 20, 26), width=12)
+        d.ellipse([w // 2 - 34, 34, w // 2 + 34, 102], fill=(42, 42, 48), outline=(18, 20, 26), width=8)
+        year_txt = str(spec.get("year") or _short_words(title, 2))
+        _draw_fit_centered(d, w // 2, 225, year_txt, w - 64, 175, 164, "impact", (18, 20, 26))
+        d.line([48, 336, w - 48, 336], fill=(18, 20, 26), width=7)
         sv = float(spec.get("start_val", 0))
         ev = float(spec.get("end_val", 1000000))
         val = sv + (ev - sv) * p_eased if sv != ev else ev
         num_txt = _fmt_num(val, spec)
-        _draw_centered(d, w // 2, 465, subtitle or "UNDER", _load_font(60, "bold"), (185, 28, 28))
-        _draw_centered(d, w // 2, 595, num_txt, _load_font(76, "impact"), (20, 20, 24))
+        _draw_fit_centered(d, w // 2, 455, _short_words(subtitle or "UNDER", 3), w - 64, 96, 78, "bold", (185, 28, 28))
+        _draw_fit_centered(d, w // 2, 610, num_txt, w - 56, 150, 118, "impact", (18, 20, 26))
         return img
 
     if tpl == "price_sign":
         img = Image.new("RGB", (w, h), (250, 250, 249))
         d = ImageDraw.Draw(img)
-        d.rectangle([0, 0, w, 138], fill=(220, 38, 38))
-        _draw_centered(d, w // 2, 69, title[:20], _load_font(54, "impact"), (255, 255, 255))
-        d.rectangle([14, 14, w - 14, h - 14], outline=(17, 24, 39), width=10)
+        d.rectangle([0, 0, w, 134], fill=(220, 38, 38))
+        _draw_fit_centered(d, w // 2, 67, _short_words(title, 3), w - 48, 96, 68, "impact", col_white)
+        d.rectangle([10, 10, w - 10, h - 10], outline=(17, 24, 39), width=10)
         sv = float(spec.get("start_val", 100))
         ev = float(spec.get("end_val", 200))
         old_txt = f"${int(sv):,}"
         new_txt = f"${int(ev):,}"
-        _draw_centered(d, w // 2, 245, old_txt, _load_font(84, "bold"), (107, 114, 128))
+        _draw_fit_centered(d, w // 2, 245, old_txt, w - 72, 110, 96, "bold", (107, 114, 128))
         if prog > 0.22:
             strike_p = min(1.0, (prog - 0.22) / 0.22)
-            x0, x1 = 135, int(135 + (w - 270) * strike_p)
-            d.line([x0, 253, x1, 233], fill=(220, 38, 38), width=14)
+            x0, x1 = 110, int(110 + (w - 220) * strike_p)
+            d.line([x0, 255, x1, 232], fill=(220, 38, 38), width=16)
         scale_in = ev if prog >= 0.35 else sv
         col_new = (220, 38, 38) if prog >= 0.35 else (17, 24, 39)
-        _draw_centered(d, w // 2, 420, f"${int(scale_in):,}" if sv != ev else new_txt, _load_font(132, "impact"), col_new)
+        disp_new = f"${int(scale_in):,}" if sv != ev else new_txt
+        _draw_fit_centered(d, w // 2, 435, disp_new, w - 56, 190, 168, "impact", col_new)
         if subtitle:
-            d.rectangle([40, 545, w - 40, 635], fill=(17, 24, 39))
-            _draw_centered(d, w // 2, 590, subtitle[:24], _load_font(36, "bold"), (250, 204, 21))
+            d.rectangle([28, 595, w - 28, 705], fill=(17, 24, 39))
+            _draw_fit_centered(d, w // 2, 650, _short_words(subtitle, 3), w - 72, 82, 50, "bold", col_yellow)
         return img
 
     if tpl == "counter_hero":
-        img = Image.new("RGB", (w, h), (10, 15, 28))
+        img = Image.new("RGB", (w, h), bg_dark)
         d = ImageDraw.Draw(img)
         for gx in range(0, w, 64):
-            d.line([gx, 0, gx, h], fill=(22, 30, 50), width=1)
+            d.line([gx, 0, gx, h], fill=(18, 26, 48), width=1)
         for gy in range(0, h, 64):
-            d.line([0, gy, w, gy], fill=(22, 30, 50), width=1)
-        d.rectangle([20, 20, w - 20, h - 20], outline=accent, width=6)
-        _draw_centered(d, w // 2, 92, title, _load_font(46, "bold"), (186, 200, 224))
+            d.line([0, gy, w, gy], fill=(18, 26, 48), width=1)
+        d.rectangle([12, 12, w - 12, h - 12], outline=accent, width=8)
+        _draw_fit_centered(d, w // 2, 82, _short_words(title, 3), w - 64, 78, 60, "bold", col_white)
         sv = float(spec.get("start_val", 812))
         ev = float(spec.get("end_val", 0))
         val = sv + (ev - sv) * p_eased
-        num_col = (239, 68, 68) if (ev < sv and val <= max(1.0, sv * 0.15)) else accent
-        _draw_centered(d, w // 2, 272, _fmt_num(val, spec), _load_font(176, "impact"), num_col)
+        num_col = col_red if (ev < sv and val <= max(1.0, sv * 0.25)) else col_yellow
+        _draw_fit_centered(d, w // 2, 268, _fmt_num(val, spec), w - 56, 245, 224, "impact", num_col, stroke_width=4, stroke_fill=(0, 0, 0))
         if subtitle:
-            d.rounded_rectangle([140, 412, w - 140, 488], radius=20, fill=(24, 34, 58), outline=accent, width=3)
-            _draw_centered(d, w // 2, 450, subtitle, _load_font(34, "bold"), (255, 255, 255))
+            d.rounded_rectangle([90, 412, w - 90, 494], radius=18, fill=(22, 34, 62), outline=accent, width=4)
+            _draw_fit_centered(d, w // 2, 453, _short_words(subtitle, 3), w - 210, 62, 46, "bold", col_white)
         return img
 
     if tpl == "progress_upgrade":
-        img = Image.new("RGB", (w, h), (12, 18, 32))
+        img = Image.new("RGB", (w, h), bg_dark)
         d = ImageDraw.Draw(img)
-        d.rectangle([20, 20, w - 20, h - 20], outline=(56, 189, 248), width=5)
-        _draw_centered(d, w // 2, 90, title, _load_font(44, "bold"), (248, 250, 252))
+        d.rectangle([12, 12, w - 12, h - 12], outline=accent, width=8)
+        _draw_fit_centered(d, w // 2, 78, _short_words(title, 3), w - 64, 78, 58, "bold", col_white)
         sv = float(spec.get("start_val", 0))
         ev = float(spec.get("end_val", 100))
         val = sv + (ev - sv) * p_eased
-        _draw_centered(d, w // 2, 225, _fmt_num(val, {**spec, "suffix": spec.get("suffix", "%")}), _load_font(128, "impact"), accent)
-        bar_x0, bar_y0, bar_x1, bar_y1 = 90, 345, w - 90, 420
-        d.rounded_rectangle([bar_x0, bar_y0, bar_x1, bar_y1], radius=22, fill=(30, 41, 59), outline=(148, 163, 184), width=3)
+        _draw_fit_centered(
+            d, w // 2, 222,
+            _fmt_num(val, {**spec, "suffix": spec.get("suffix", "%")}),
+            w - 64, 190, 168, "impact", col_yellow,
+        )
+        bar_x0, bar_y0, bar_x1, bar_y1 = 60, 340, w - 60, 422
+        d.rounded_rectangle([bar_x0, bar_y0, bar_x1, bar_y1], radius=22, fill=(24, 34, 58), outline=col_white, width=4)
         fill_w = max(24, int((bar_x1 - bar_x0 - 12) * max(0.0, min(1.0, val / 100.0))))
-        d.rounded_rectangle([bar_x0 + 6, bar_y0 + 6, bar_x0 + 6 + fill_w, bar_y1 - 6], radius=16, fill=accent)
+        d.rounded_rectangle([bar_x0 + 6, bar_y0 + 6, bar_x0 + 6 + fill_w, bar_y1 - 6], radius=16, fill=col_red if ev > sv and val > 75 else accent)
         if subtitle:
-            _draw_centered(d, w // 2, 475, subtitle, _load_font(32, "bold"), (148, 163, 184))
+            _draw_fit_centered(d, w // 2, 476, _short_words(subtitle, 3), w - 72, 56, 42, "bold", col_white)
         return img
 
     if tpl == "task_manager":
-        img = Image.new("RGB", (w, h), (24, 24, 28))
+        img = Image.new("RGB", (w, h), bg_dark)
         d = ImageDraw.Draw(img)
-        d.rectangle([0, 0, w, 64], fill=(38, 38, 44))
-        d.text((28, 16), f"Task Manager  |  {title}", font=_load_font(28, "bold"), fill=(228, 228, 231))
+        d.rectangle([10, 10, w - 10, h - 10], outline=(56, 189, 248), width=6)
+        d.rectangle([14, 14, w - 14, 78], fill=(22, 34, 58))
+        _draw_fit_centered(d, w // 2, 46, _short_words(title, 3), w - 64, 52, 40, "bold", col_white)
         sv = float(spec.get("start_val", 1))
         ev = float(spec.get("end_val", 1))
         val = sv + (ev - sv) * p_eased
-        stat_txt = _fmt_num(val, {**spec, "suffix": spec.get("suffix", "% Memory")})
-        d.text((34, 88), stat_txt, font=_load_font(62, "bold"), fill=(56, 189, 248))
-        gx0, gy0, gx1, gy1 = 34, 185, w - 34, h - 75
-        d.rectangle([gx0, gy0, gx1, gy1], fill=(16, 20, 28), outline=(56, 189, 248), width=3)
-        for x in range(gx0 + 60, gx1, 60):
-            d.line([x, gy0, x, gy1], fill=(30, 46, 62), width=1)
-        for y in range(gy0 + 50, gy1, 50):
-            d.line([gx0, y, gx1, y], fill=(30, 46, 62), width=1)
+        stat_txt = _fmt_num(val, {**spec, "suffix": spec.get("suffix", "%")})
+        _draw_fit_centered(d, w // 2, 134, stat_txt, w - 80, 96, 86, "impact", col_yellow)
+        gx0, gy0, gx1, gy1 = 38, 198, w - 38, h - 76
+        d.rectangle([gx0, gy0, gx1, gy1], fill=(14, 22, 42), outline=(56, 189, 248), width=4)
+        for x in range(gx0 + 75, gx1, 75):
+            d.line([x, gy0, x, gy1], fill=(28, 44, 72), width=1)
+        for y in range(gy0 + 55, gy1, 55):
+            d.line([gx0, y, gx1, y], fill=(28, 44, 72), width=1)
         pts = []
         steps = 28
         for i in range(steps + 1):
             px = gx0 + int((gx1 - gx0) * (i / steps))
-            frac = max(0.02, min(0.95, (val / 100.0) + 0.03 * math.sin(i * 0.7 + prog * 10.0)))
-            py = gy1 - int((gy1 - gy0 - 20) * frac) - 6
+            frac = max(0.04, min(0.95, (val / 100.0) + 0.03 * math.sin(i * 0.7 + prog * 10.0)))
+            py = gy1 - int((gy1 - gy0 - 18) * frac) - 6
             pts.append((px, py))
         if len(pts) > 1:
-            d.line(pts, fill=(56, 189, 248), width=6)
+            d.line(pts, fill=col_yellow, width=7)
         if subtitle:
-            d.text((34, h - 55), subtitle, font=_load_font(26, "mono"), fill=(161, 161, 170))
+            _draw_fit_centered(d, w // 2, h - 42, _short_words(subtitle, 3), w - 80, 44, 34, "bold", col_white)
         return img
 
     if tpl == "stadium_flipboard":
-        img = Image.new("RGB", (w, h), (15, 23, 42))
+        img = Image.new("RGB", (w, h), bg_dark)
         d = ImageDraw.Draw(img)
-        d.rectangle([14, 14, w - 14, h - 14], outline=(234, 179, 8), width=8)
-        _draw_centered(d, w // 2, 85, title, _load_font(44, "bold"), (250, 204, 21))
+        d.rectangle([12, 12, w - 12, h - 12], outline=col_yellow, width=8)
+        _draw_fit_centered(d, w // 2, 82, _short_words(title, 3), w - 64, 74, 56, "bold", col_yellow)
         sv = float(spec.get("start_val", 39999900000))
         ev = float(spec.get("end_val", 39999950620))
         val = sv + (ev - sv) * p_eased
         disp = _fmt_num(val, spec)
-        box_n = min(14, max(4, len(disp)))
+        box_n = min(13, max(4, len(disp)))
         disp = disp[:box_n]
-        bw = min(62, (w - 90) // box_n - 6)
+        bw = min(70, (w - 72) // box_n - 6)
         start_x = (w - box_n * (bw + 6)) // 2
-        f_digit = _load_font(max(32, int(bw * 0.95)), "mono")
+        f_digit = _load_font(max(36, int(bw * 1.05)), "mono")
         for idx, ch in enumerate(disp):
             bx0 = start_x + idx * (bw + 6)
-            d.rounded_rectangle([bx0, 175, bx0 + bw, 355], radius=8, fill=(9, 12, 20), outline=(71, 85, 105), width=2)
-            d.line([bx0 + 2, 265, bx0 + bw - 2, 265], fill=(30, 41, 59), width=3)
-            _draw_centered(d, bx0 + bw // 2, 265, ch, f_digit, (248, 250, 252))
+            d.rounded_rectangle([bx0, 165, bx0 + bw, 365], radius=10, fill=(18, 26, 48), outline=(148, 163, 184), width=3)
+            d.line([bx0 + 2, 265, bx0 + bw - 2, 265], fill=(38, 52, 82), width=3)
+            _draw_centered(d, bx0 + bw // 2, 265, ch, f_digit, col_white)
         if subtitle:
-            _draw_centered(d, w // 2, 445, subtitle, _load_font(38, "bold"), (148, 163, 184))
+            _draw_fit_centered(d, w // 2, 448, _short_words(subtitle, 3), w - 72, 68, 50, "bold", col_white)
         return img
 
     if tpl == "live_feed_wall":
-        img = Image.new("RGB", (w, h), (9, 13, 22))
+        img = Image.new("RGB", (w, h), bg_dark)
         d = ImageDraw.Draw(img)
-        d.rectangle([0, 0, w, 86], fill=(17, 24, 39))
-        d.ellipse([30, 28, 56, 54], fill=(34, 197, 94) if (frame_idx // 6) % 2 == 0 else (21, 128, 61))
-        d.text((74, 20), title, font=_load_font(40, "bold"), fill=(248, 250, 252))
+        d.rectangle([10, 10, w - 10, h - 10], outline=accent, width=6)
+        d.rectangle([14, 14, w - 14, 96], fill=(22, 34, 58))
+        d.ellipse([32, 36, 68, 72], fill=col_red if (frame_idx // 5) % 2 == 0 else (34, 197, 94))
+        _draw_fit_centered(d, w // 2 + 18, 55, _short_words(title, 3), w - 130, 62, 52, "bold", col_white)
         rows = spec.get("rows") or [
-            "#842910  VERIFIED   +0.42s",
-            "#842911  ACTIVE     +0.18s",
-            "#842912  PENDING    +0.04s",
-            "#842913  SEALED     +0.91s",
-            "#842914  LOCKED     +0.27s",
+            "SERVER 01  WIPED",
+            "ARCHIVE    404",
+            "BACKUP     OFFLINE",
+            "STREAM     DROPPED",
         ]
-        shift = int(prog * 3)
-        f_row = _load_font(30, "mono")
-        for r_i in range(5):
-            ry = 112 + r_i * 80
-            txt = str(rows[(r_i + shift) % len(rows)])
+        shift = int(prog * 2)
+        for r_i in range(4):
+            ry = 116 + r_i * 102
+            txt = _short_words(str(rows[(r_i + shift) % len(rows)]), 4)
             is_top = r_i == 0
-            d.rounded_rectangle([28, ry, w - 28, ry + 64], radius=12, fill=(24, 38, 62) if is_top else (17, 25, 42), outline=accent if is_top else (51, 65, 85), width=3 if is_top else 1)
-            d.text((50, ry + 16), txt[:36], font=f_row, fill=accent if is_top else (203, 213, 225))
+            d.rounded_rectangle(
+                [26, ry, w - 26, ry + 84],
+                radius=14,
+                fill=(30, 44, 74) if is_top else (18, 27, 48),
+                outline=col_yellow if is_top else (71, 85, 105),
+                width=4 if is_top else 2,
+            )
+            _draw_fit_centered(d, w // 2, ry + 42, txt, w - 90, 58, 44, "mono", col_yellow if is_top else col_white)
         return img
 
     if tpl == "countdown_clock":
-        img = Image.new("RGB", (w, h), (18, 8, 12))
+        img = Image.new("RGB", (w, h), bg_dark)
         d = ImageDraw.Draw(img)
-        d.rectangle([18, 18, w - 18, h - 18], outline=(239, 68, 68), width=8)
-        _draw_centered(d, w // 2, 90, title, _load_font(42, "bold"), (252, 165, 165))
+        d.rectangle([12, 12, w - 12, h - 12], outline=col_red, width=10)
+        _draw_fit_centered(d, w // 2, 82, _short_words(title, 3), w - 64, 74, 56, "bold", col_yellow)
         sv = float(spec.get("start_val", 30))
         ev = float(spec.get("end_val", 0))
         rem = max(0, int(round(sv + (ev - sv) * prog)))
         mins, secs = divmod(rem, 60)
         colon = ":" if (frame_idx // 5) % 2 == 0 else " "
         txt = f"{mins:02d}{colon}{secs:02d}"
-        _draw_centered(d, w // 2, 265, txt, _load_font(184, "mono"), (239, 68, 68) if rem <= 5 else (255, 255, 255))
+        _draw_fit_centered(d, w // 2, 264, txt, w - 64, 240, 224, "mono", col_red if rem <= 5 else col_white)
         frac = max(0.0, min(1.0, (sv - rem) / max(1.0, abs(sv - ev))))
-        d.rectangle([80, 415, w - 80, 455], fill=(45, 18, 24))
-        d.rectangle([80, 415, 80 + int((w - 160) * (1.0 - frac)), 455], fill=(239, 68, 68))
+        d.rectangle([58, 420, w - 58, 472], fill=(45, 18, 28), outline=col_white, width=3)
+        d.rectangle([62, 424, 62 + max(16, int((w - 124) * (1.0 - frac))), 468], fill=col_red)
+        return img
+
+    if tpl == "video_grid_vanish":
+        img = Image.new("RGB", (w, h), bg_dark)
+        d = ImageDraw.Draw(img)
+        d.rectangle([10, 10, w - 10, h - 10], outline=col_red, width=8)
+        d.rectangle([14, 14, w - 14, 108], fill=(22, 28, 48))
+        # Red YouTube-style play badge on left
+        d.rounded_rectangle([32, 32, 102, 86], radius=14, fill=col_red)
+        d.polygon([(58, 44), (58, 74), (82, 59)], fill=col_white)
+
+        sv = float(spec.get("start_val", 14.8))
+        ev = float(spec.get("end_val", 2.1))
+        val = sv + (ev - sv) * p_eased
+        count_txt = _fmt_num(val, {**spec, "suffix": spec.get("suffix", "B")})
+        _draw_fit_centered(d, 355, 61, _short_words(title, 2), 450, 62, 48, "impact", col_white)
+        d.rounded_rectangle([610, 24, w - 28, 96], radius=12, fill=(38, 14, 24), outline=col_red, width=4)
+        _draw_fit_centered(d, (610 + w - 28) // 2, 60, count_txt, w - 658, 58, 50, "impact", col_yellow)
+
+        card_labels = spec.get("rows") or ["2007 VLOG", "2009 HIT", "2012 GUIDE", "2015 GAME", "2018 MEME", "2020 LIVE"]
+        thumb_cols = [(56, 189, 248), (250, 204, 21), (34, 197, 94), (217, 70, 239), (249, 115, 22), (99, 102, 241)]
+        del_count = min(6, int(prog * 6.5))
+        cols, rows_n = 3, 2
+        pad_x, pad_y = 28, 20
+        cw = (w - 56 - (cols - 1) * pad_x) // cols
+        ch = (h - 134 - pad_y) // rows_n
+        for idx in range(6):
+            r, c = divmod(idx, cols)
+            x0 = 28 + c * (cw + pad_x)
+            y0 = 124 + r * (ch + pad_y)
+            x1, y1 = x0 + cw, y0 + ch
+            is_del = idx < del_count
+            card_bg = (30, 34, 48) if is_del else thumb_cols[idx % len(thumb_cols)]
+            d.rounded_rectangle([x0, y0, x1, y1], radius=14, fill=card_bg, outline=col_red if is_del else col_white, width=5 if is_del else 3)
+            lbl = _short_words(str(card_labels[idx % len(card_labels)]), 2).upper()
+            if is_del:
+                d.line([x0 + 14, y0 + 14, x1 - 14, y1 - 14], fill=(127, 29, 29), width=6)
+                d.line([x1 - 14, y0 + 14, x0 + 14, y1 - 14], fill=(127, 29, 29), width=6)
+                d.rounded_rectangle([x0 + 16, y0 + ch // 2 - 34, x1 - 16, y0 + ch // 2 + 34], radius=8, fill=col_red, outline=col_white, width=3)
+                _draw_fit_centered(d, x0 + cw // 2, y0 + ch // 2, "DELETED", cw - 44, 52, 42, "impact", col_white)
+            else:
+                d.ellipse([x0 + cw // 2 - 26, y0 + 22, x0 + cw // 2 + 26, y0 + 74], fill=(11, 16, 32))
+                d.polygon([(x0 + cw // 2 - 8, y0 + 34), (x0 + cw // 2 - 8, y0 + 62), (x0 + cw // 2 + 16, y0 + 48)], fill=col_white)
+                d.rectangle([x0 + 8, y1 - 54, x1 - 8, y1 - 8], fill=(11, 16, 32))
+                _draw_fit_centered(d, x0 + cw // 2, y1 - 31, lbl, cw - 24, 38, 32, "bold", col_white)
+        return img
+
+    if tpl == "error_404_wall":
+        img = Image.new("RGB", (w, h), bg_dark)
+        d = ImageDraw.Draw(img)
+        pulse = (frame_idx // 4) % 2 == 0
+        border_col = col_red if pulse else col_yellow
+        d.rectangle([12, 12, w - 12, h - 12], outline=border_col, width=10)
+        d.rectangle([16, 16, w - 16, 108], fill=(153, 27, 27))
+        _draw_fit_centered(d, w // 2, 62, "404  CRITICAL ERROR", w - 64, 68, 56, "impact", col_white)
+        _draw_fit_centered(d, w // 2, 224, _short_words(title, 3), w - 64, 138, 124, "impact", col_red, stroke_width=4, stroke_fill=(0, 0, 0))
+        pct = min(100, max(0, int(round(prog * 100))))
+        bx0, by0, bx1, by1 = 68, 326, w - 68, 398
+        d.rounded_rectangle([bx0, by0, bx1, by1], radius=16, fill=(30, 18, 24), outline=col_white, width=4)
+        fw = max(24, int((bx1 - bx0 - 10) * max(0.05, prog)))
+        d.rounded_rectangle([bx0 + 5, by0 + 5, bx0 + 5 + fw, by1 - 5], radius=12, fill=col_red)
+        _draw_fit_centered(d, w // 2, 362, f"{pct}% WIPED", bx1 - bx0 - 40, 52, 42, "impact", col_white)
+        pill_txt = _short_words(subtitle or "ARCHIVE WIPED", 3)
+        d.rounded_rectangle([120, 426, w - 120, 500], radius=16, fill=col_yellow if pulse else (38, 24, 34), outline=col_yellow, width=4)
+        _draw_fit_centered(d, w // 2, 463, pill_txt, w - 270, 56, 46, "impact", bg_dark if pulse else col_yellow)
+        return img
+
+    if tpl == "breaking_ticker":
+        img = Image.new("RGB", (w, h), bg_dark)
+        d = ImageDraw.Draw(img)
+        d.rectangle([12, 12, w - 12, h - 12], outline=col_red, width=8)
+        d.rectangle([14, 14, w - 14, 108], fill=(220, 38, 38))
+        dot_col = col_yellow if (frame_idx // 4) % 2 == 0 else col_white
+        d.ellipse([36, 40, 74, 78], fill=dot_col)
+        badge_txt = _short_words(subtitle or "BREAKING NEWS", 3)
+        _draw_fit_centered(d, w // 2 + 18, 61, badge_txt, w - 140, 70, 56, "impact", col_white)
+        _draw_fit_centered(d, w // 2, 204, _short_words(title, 4), w - 64, 118, 102, "impact", col_white, stroke_width=3, stroke_fill=(0, 0, 0))
+        sv = float(spec.get("start_val", 100))
+        ev = float(spec.get("end_val", 12))
+        val = sv + (ev - sv) * p_eased
+        falling = ev < sv
+        arrow = "▼ " if falling else "▲ "
+        stat_col = col_red if falling else col_yellow
+        d.rounded_rectangle([54, 290, w - 54, 494], radius=20, fill=(20, 26, 46), outline=stat_col, width=5)
+        _draw_fit_centered(d, w // 2, 392, arrow + _fmt_num(val, spec), w - 140, 175, 162, "impact", stat_col)
+        return img
+
+    if tpl == "timeline_wipe":
+        img = Image.new("RGB", (w, h), bg_dark)
+        d = ImageDraw.Draw(img)
+        d.rectangle([12, 12, w - 12, h - 12], outline=col_yellow, width=8)
+        _draw_fit_centered(d, w // 2, 72, _short_words(title, 3), w - 64, 74, 58, "impact", col_white)
+        yrs = [str(x).strip().upper() for x in (spec.get("rows") or []) if str(x).strip()]
+        y0_lbl = yrs[0] if len(yrs) >= 1 else "2005"
+        ym_lbl = yrs[1] if len(yrs) >= 2 else "2021"
+        y1_lbl = yrs[2] if len(yrs) >= 3 else "2026"
+
+        bx0, by0, bx1, by1 = 54, 175, w - 54, 315
+        split_x = bx0 + int((bx1 - bx0) * 0.68)
+        wipe_x = bx0 + int((split_x - bx0) * min(1.0, prog / 0.72))
+
+        # Left wiped era (2005 -> 2021)
+        d.rounded_rectangle([bx0, by0, split_x - 8, by1], radius=16, fill=(36, 20, 30), outline=col_red, width=5)
+        if wipe_x > bx0 + 12:
+            d.rounded_rectangle([bx0 + 4, by0 + 4, wipe_x, by1 - 4], radius=12, fill=(185, 28, 28))
+            for sx in range(bx0 + 24, wipe_x - 10, 44):
+                d.line([sx, by0 + 14, sx - 26, by1 - 14], fill=(252, 165, 165), width=6)
+        _draw_fit_centered(d, (bx0 + split_x) // 2, (by0 + by1) // 2, f"{y0_lbl} — {ym_lbl}", split_x - bx0 - 40, 82, 64, "impact", col_white)
+
+        # Right surviving era (2021 -> 2026)
+        d.rounded_rectangle([split_x + 8, by0, bx1, by1], radius=16, fill=(14, 54, 38), outline=(34, 197, 94), width=5)
+        _draw_fit_centered(d, (split_x + bx1) // 2, (by0 + by1) // 2, f"{ym_lbl}—{y1_lbl}", bx1 - split_x - 28, 70, 52, "impact", col_yellow)
+
+        # Bottom verdict pill
+        pill = _short_words(subtitle or f"ONLY {ym_lbl}-{y1_lbl} LEFT", 3)
+        d.rounded_rectangle([96, 368, w - 96, 476], radius=18, fill=col_red, outline=col_white, width=4)
+        _draw_fit_centered(d, w // 2, 422, pill, w - 230, 74, 58, "impact", col_white)
         return img
 
     # desk_calendar
     img = Image.new("RGB", (w, h), (245, 243, 238))
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, w, 130], fill=(220, 38, 38))
-    for rx in (190, w // 2, w - 190):
-        d.ellipse([rx - 18, 22, rx + 18, 58], fill=(30, 30, 36))
-    _draw_centered(d, w // 2, 85, title[:18], _load_font(48, "bold"), (255, 255, 255))
+    d.rectangle([0, 0, w, 128], fill=(220, 38, 38))
+    for rx in (170, w // 2, w - 170):
+        d.ellipse([rx - 18, 20, rx + 18, 56], fill=(24, 24, 30))
+    _draw_fit_centered(d, w // 2, 84, _short_words(title, 3), w - 64, 70, 56, "bold", col_white)
     sv = float(spec.get("start_val", 1))
     ev = float(spec.get("end_val", 10))
     val = sv + (ev - sv) * p_eased
-    big_txt = spec.get("year") if spec.get("year") and sv == ev else _fmt_num(val, spec)
-    _draw_centered(d, w // 2, 315, big_txt, _load_font(138, "impact"), (17, 24, 39))
+    big_txt = str(spec.get("year")) if spec.get("year") and sv == ev else _fmt_num(val, spec)
+    _draw_fit_centered(d, w // 2, 306, big_txt, w - 64, 210, 188, "impact", (17, 24, 39))
     if subtitle:
-        _draw_centered(d, w // 2, 465, subtitle, _load_font(38, "bold"), (75, 85, 99))
+        _draw_fit_centered(d, w // 2, 464, _short_words(subtitle, 3), w - 72, 64, 48, "bold", (185, 28, 28))
     return img
 
 

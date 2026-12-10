@@ -1,0 +1,777 @@
+[
+  {
+    "start": 0.0,
+    "end": 0.1,
+    "word": " Big"
+  },
+  {
+    "start": 0.1,
+    "end": 0.3,
+    "word": " tech"
+  },
+  {
+    "start": 0.3,
+    "end": 0.48,
+    "word": " spent"
+  },
+  {
+    "start": 0.48,
+    "end": 0.82,
+    "word": " hundreds"
+  },
+  {
+    "start": 0.82,
+    "end": 1.02,
+    "word": " of"
+  },
+  {
+    "start": 1.02,
+    "end": 1.28,
+    "word": " billions"
+  },
+  {
+    "start": 1.28,
+    "end": 1.78,
+    "word": " hoarding"
+  },
+  {
+    "start": 1.78,
+    "end": 1.98,
+    "word": " AI"
+  },
+  {
+    "start": 1.98,
+    "end": 2.4,
+    "word": " chips"
+  },
+  {
+    "start": 2.4,
+    "end": 2.64,
+    "word": " and"
+  },
+  {
+    "start": 2.64,
+    "end": 2.9,
+    "word": " mountains"
+  },
+  {
+    "start": 2.9,
+    "end": 3.12,
+    "word": " of"
+  },
+  {
+    "start": 3.12,
+    "end": 3.36,
+    "word": " RAM."
+  },
+  {
+    "start": 3.62,
+    "end": 3.72,
+    "word": " Then"
+  },
+  {
+    "start": 3.72,
+    "end": 3.88,
+    "word": " one"
+  },
+  {
+    "start": 3.88,
+    "end": 4.28,
+    "word": " software"
+  },
+  {
+    "start": 4.28,
+    "end": 4.56,
+    "word": " trick"
+  },
+  {
+    "start": 4.56,
+    "end": 4.8,
+    "word": " made"
+  },
+  {
+    "start": 4.8,
+    "end": 4.92,
+    "word": " it"
+  },
+  {
+    "start": 4.92,
+    "end": 5.18,
+    "word": " worthless"
+  },
+  {
+    "start": 5.18,
+    "end": 5.6,
+    "word": " overnight."
+  },
+  {
+    "start": 5.98,
+    "end": 6.14,
+    "word": " Today,"
+  },
+  {
+    "start": 6.4,
+    "end": 6.5,
+    "word": " AI"
+  },
+  {
+    "start": 6.5,
+    "end": 6.88,
+    "word": " devours"
+  },
+  {
+    "start": 6.88,
+    "end": 7.34,
+    "word": " massive"
+  },
+  {
+    "start": 7.34,
+    "end": 7.66,
+    "word": " memory"
+  },
+  {
+    "start": 7.66,
+    "end": 8.02,
+    "word": " because"
+  },
+  {
+    "start": 8.02,
+    "end": 8.28,
+    "word": " every"
+  },
+  {
+    "start": 8.28,
+    "end": 8.56,
+    "word": " neural"
+  },
+  {
+    "start": 8.56,
+    "end": 8.78,
+    "word": " weight"
+  },
+  {
+    "start": 8.78,
+    "end": 9.06,
+    "word": " uses"
+  },
+  {
+    "start": 9.06,
+    "end": 9.52,
+    "word": " 16"
+  },
+  {
+    "start": 9.52,
+    "end": 9.78,
+    "word": "-bit"
+  },
+  {
+    "start": 9.78,
+    "end": 10.16,
+    "word": " math,"
+  },
+  {
+    "start": 10.28,
+    "end": 10.48,
+    "word": " until"
+  },
+  {
+    "start": 10.48,
+    "end": 10.94,
+    "word": " researchers"
+  },
+  {
+    "start": 10.94,
+    "end": 11.36,
+    "word": " proved"
+  },
+  {
+    "start": 11.36,
+    "end": 11.66,
+    "word": " one"
+  },
+  {
+    "start": 11.66,
+    "end": 11.82,
+    "word": "-bit"
+  },
+  {
+    "start": 11.82,
+    "end": 12.08,
+    "word": " AI"
+  },
+  {
+    "start": 12.08,
+    "end": 12.46,
+    "word": " works"
+  },
+  {
+    "start": 12.46,
+    "end": 12.8,
+    "word": " using"
+  },
+  {
+    "start": 12.8,
+    "end": 13.04,
+    "word": " just"
+  },
+  {
+    "start": 13.04,
+    "end": 13.28,
+    "word": " minus"
+  },
+  {
+    "start": 13.28,
+    "end": 13.64,
+    "word": " one,"
+  },
+  {
+    "start": 13.92,
+    "end": 14.2,
+    "word": " zero,"
+  },
+  {
+    "start": 14.56,
+    "end": 14.66,
+    "word": " and"
+  },
+  {
+    "start": 14.66,
+    "end": 14.9,
+    "word": " one."
+  },
+  {
+    "start": 15.08,
+    "end": 15.22,
+    "word": " Bro,"
+  },
+  {
+    "start": 15.58,
+    "end": 15.72,
+    "word": " check"
+  },
+  {
+    "start": 15.72,
+    "end": 15.98,
+    "word": " task"
+  },
+  {
+    "start": 15.98,
+    "end": 16.28,
+    "word": " manager"
+  },
+  {
+    "start": 16.28,
+    "end": 16.56,
+    "word": " right"
+  },
+  {
+    "start": 16.56,
+    "end": 16.8,
+    "word": " now."
+  },
+  {
+    "start": 17.06,
+    "end": 17.24,
+    "word": " You're"
+  },
+  {
+    "start": 17.24,
+    "end": 17.38,
+    "word": " running"
+  },
+  {
+    "start": 17.38,
+    "end": 17.54,
+    "word": " an"
+  },
+  {
+    "start": 17.54,
+    "end": 17.78,
+    "word": " AI"
+  },
+  {
+    "start": 17.78,
+    "end": 18.06,
+    "word": " on"
+  },
+  {
+    "start": 18.06,
+    "end": 18.56,
+    "word": " grandma's"
+  },
+  {
+    "start": 18.56,
+    "end": 18.92,
+    "word": " laptop?"
+  },
+  {
+    "start": 19.24,
+    "end": 19.38,
+    "word": " 1"
+  },
+  {
+    "start": 19.38,
+    "end": 19.66,
+    "word": "%"
+  },
+  {
+    "start": 19.66,
+    "end": 19.96,
+    "word": " memory,"
+  },
+  {
+    "start": 20.34,
+    "end": 20.56,
+    "word": " zero"
+  },
+  {
+    "start": 20.56,
+    "end": 20.9,
+    "word": " lag."
+  },
+  {
+    "start": 21.16,
+    "end": 21.32,
+    "word": " Giant"
+  },
+  {
+    "start": 21.32,
+    "end": 21.8,
+    "word": " warehouses"
+  },
+  {
+    "start": 21.8,
+    "end": 22.26,
+    "word": " overflow"
+  },
+  {
+    "start": 22.26,
+    "end": 22.6,
+    "word": " with"
+  },
+  {
+    "start": 22.6,
+    "end": 22.92,
+    "word": " unsold"
+  },
+  {
+    "start": 22.92,
+    "end": 23.16,
+    "word": " RAM"
+  },
+  {
+    "start": 23.16,
+    "end": 23.44,
+    "word": " sticks."
+  },
+  {
+    "start": 23.8,
+    "end": 23.98,
+    "word": " Tech"
+  },
+  {
+    "start": 23.98,
+    "end": 24.18,
+    "word": " stores"
+  },
+  {
+    "start": 24.18,
+    "end": 24.5,
+    "word": " slash"
+  },
+  {
+    "start": 24.5,
+    "end": 25.2,
+    "word": " 64"
+  },
+  {
+    "start": 25.2,
+    "end": 25.52,
+    "word": " gigabytes"
+  },
+  {
+    "start": 25.52,
+    "end": 26.0,
+    "word": " kits"
+  },
+  {
+    "start": 26.0,
+    "end": 26.24,
+    "word": " from"
+  },
+  {
+    "start": 26.24,
+    "end": 26.72,
+    "word": " $200"
+  },
+  {
+    "start": 26.72,
+    "end": 27.26,
+    "word": " to"
+  },
+  {
+    "start": 27.26,
+    "end": 27.58,
+    "word": " $5."
+  },
+  {
+    "start": 28.180000000000003,
+    "end": 28.52,
+    "word": " Massive"
+  },
+  {
+    "start": 28.52,
+    "end": 28.74,
+    "word": " server"
+  },
+  {
+    "start": 28.74,
+    "end": 29.16,
+    "word": " factories"
+  },
+  {
+    "start": 29.16,
+    "end": 29.48,
+    "word": " lock"
+  },
+  {
+    "start": 29.48,
+    "end": 29.68,
+    "word": " up"
+  },
+  {
+    "start": 29.68,
+    "end": 29.84,
+    "word": " and"
+  },
+  {
+    "start": 29.84,
+    "end": 30.0,
+    "word": " go"
+  },
+  {
+    "start": 30.0,
+    "end": 30.38,
+    "word": " silent."
+  },
+  {
+    "start": 30.72,
+    "end": 30.8,
+    "word": " Free"
+  },
+  {
+    "start": 30.8,
+    "end": 31.02,
+    "word": " AI"
+  },
+  {
+    "start": 31.02,
+    "end": 31.3,
+    "word": " for"
+  },
+  {
+    "start": 31.3,
+    "end": 31.58,
+    "word": " everyone."
+  },
+  {
+    "start": 31.9,
+    "end": 32.0,
+    "word": " No"
+  },
+  {
+    "start": 32.0,
+    "end": 32.32,
+    "word": " subscriptions,"
+  },
+  {
+    "start": 32.86,
+    "end": 32.96,
+    "word": " no"
+  },
+  {
+    "start": 32.96,
+    "end": 33.26,
+    "word": " cloud"
+  },
+  {
+    "start": 33.26,
+    "end": 33.5,
+    "word": " bills."
+  },
+  {
+    "start": 34.14,
+    "end": 34.32,
+    "word": " Wait,"
+  },
+  {
+    "start": 34.52,
+    "end": 34.68,
+    "word": " so"
+  },
+  {
+    "start": 34.68,
+    "end": 34.86,
+    "word": " what's"
+  },
+  {
+    "start": 34.86,
+    "end": 34.96,
+    "word": " the"
+  },
+  {
+    "start": 34.96,
+    "end": 35.16,
+    "word": " catch?"
+  },
+  {
+    "start": 35.52,
+    "end": 35.6,
+    "word": " If"
+  },
+  {
+    "start": 35.6,
+    "end": 35.86,
+    "word": " hardware"
+  },
+  {
+    "start": 35.86,
+    "end": 36.16,
+    "word": " isn't"
+  },
+  {
+    "start": 36.16,
+    "end": 36.26,
+    "word": " the"
+  },
+  {
+    "start": 36.26,
+    "end": 36.66,
+    "word": " gatekeeper"
+  },
+  {
+    "start": 36.66,
+    "end": 36.94,
+    "word": " anymore,"
+  },
+  {
+    "start": 37.34,
+    "end": 37.44,
+    "word": " what"
+  },
+  {
+    "start": 37.44,
+    "end": 37.7,
+    "word": " happens"
+  },
+  {
+    "start": 37.7,
+    "end": 38.0,
+    "word": " next?"
+  },
+  {
+    "start": 38.32,
+    "end": 38.48,
+    "word": " Any"
+  },
+  {
+    "start": 38.48,
+    "end": 38.84,
+    "word": " teenager"
+  },
+  {
+    "start": 38.84,
+    "end": 39.14,
+    "word": " can"
+  },
+  {
+    "start": 39.14,
+    "end": 39.42,
+    "word": " launch"
+  },
+  {
+    "start": 39.42,
+    "end": 39.7,
+    "word": " 10"
+  },
+  {
+    "start": 39.7,
+    "end": 39.96,
+    "word": " million"
+  },
+  {
+    "start": 39.96,
+    "end": 40.46,
+    "word": " autonomous"
+  },
+  {
+    "start": 40.46,
+    "end": 40.9,
+    "word": " AI"
+  },
+  {
+    "start": 40.9,
+    "end": 41.4,
+    "word": " agents"
+  },
+  {
+    "start": 41.4,
+    "end": 41.6,
+    "word": " from"
+  },
+  {
+    "start": 41.6,
+    "end": 41.78,
+    "word": " one"
+  },
+  {
+    "start": 41.78,
+    "end": 42.1,
+    "word": " bedroom"
+  },
+  {
+    "start": 42.1,
+    "end": 42.46,
+    "word": " PC,"
+  },
+  {
+    "start": 42.9,
+    "end": 43.1,
+    "word": " flooding"
+  },
+  {
+    "start": 43.1,
+    "end": 43.34,
+    "word": " every"
+  },
+  {
+    "start": 43.34,
+    "end": 43.6,
+    "word": " feed"
+  },
+  {
+    "start": 43.6,
+    "end": 44.08,
+    "word": " nonstop."
+  },
+  {
+    "start": 44.38,
+    "end": 44.66,
+    "word": " Congrats,"
+  },
+  {
+    "start": 45.1,
+    "end": 45.2,
+    "word": " you"
+  },
+  {
+    "start": 45.2,
+    "end": 45.5,
+    "word": " finally"
+  },
+  {
+    "start": 45.5,
+    "end": 45.76,
+    "word": " got"
+  },
+  {
+    "start": 45.76,
+    "end": 46.02,
+    "word": " cheap"
+  },
+  {
+    "start": 46.02,
+    "end": 46.26,
+    "word": " RAM"
+  },
+  {
+    "start": 46.26,
+    "end": 46.44,
+    "word": " for"
+  },
+  {
+    "start": 46.44,
+    "end": 46.52,
+    "word": " your"
+  },
+  {
+    "start": 46.52,
+    "end": 46.92,
+    "word": " PC."
+  },
+  {
+    "start": 47.32,
+    "end": 47.5,
+    "word": " Just"
+  },
+  {
+    "start": 47.5,
+    "end": 47.64,
+    "word": " in"
+  },
+  {
+    "start": 47.64,
+    "end": 47.86,
+    "word": " time"
+  },
+  {
+    "start": 47.86,
+    "end": 48.06,
+    "word": " for"
+  },
+  {
+    "start": 48.06,
+    "end": 48.16,
+    "word": " an"
+  },
+  {
+    "start": 48.16,
+    "end": 48.44,
+    "word": " internet"
+  },
+  {
+    "start": 48.44,
+    "end": 48.7,
+    "word": " that"
+  },
+  {
+    "start": 48.7,
+    "end": 48.82,
+    "word": " is"
+  },
+  {
+    "start": 48.82,
+    "end": 49.3,
+    "word": " 99"
+  },
+  {
+    "start": 49.3,
+    "end": 49.7,
+    "word": "%"
+  },
+  {
+    "start": 49.7,
+    "end": 50.04,
+    "word": " bots"
+  },
+  {
+    "start": 50.04,
+    "end": 50.44,
+    "word": " talking"
+  },
+  {
+    "start": 50.44,
+    "end": 50.62,
+    "word": " to"
+  },
+  {
+    "start": 50.62,
+    "end": 50.78,
+    "word": " other"
+  },
+  {
+    "start": 50.78,
+    "end": 51.06,
+    "word": " bots."
+  }
+]

@@ -25,73 +25,73 @@ if HAS_BPY:
 
 LIGHTING_MOODS: Dict[str, Dict[str, Any]] = {
     "bright_day": {
-        "sky_top": "#2563EB",
+        "sky_top": "#1D4ED8",
         "sky_horizon": "#93C5FD",
-        "sun_energy": 3.8,
+        "sun_energy": 4.1,
         "sun_color": "#FFF6E5",
         "sun_rot_deg": (46, 12, -32),
-        "sun_elev_deg": 32.0,
-        "fill_energy": 105.0,
+        "sun_elev_deg": 30.0,
+        "fill_energy": 95.0,
         "fill_color": "#DBEAFE",
-        "rim_energy": 145.0,
-        "rim_color": "#FFFBEB",
-        "world_strength": 0.65,
+        "rim_energy": 250.0,
+        "rim_color": "#FCD34D",
+        "world_strength": 0.56,
         "physical_sky": True,
     },
     "dramatic_lab": {
-        "sky_top": "#0F1D3A",
-        "sky_horizon": "#1E325C",
-        "sun_energy": 2.4,
-        "sun_color": "#E0F2FE",
-        "sun_rot_deg": (54, -22, -45),
+        "sky_top": "#091326",
+        "sky_horizon": "#172B52",
+        "sun_energy": 3.0,
+        "sun_color": "#F0F9FF",
+        "sun_rot_deg": (50, -18, -32),
         "sun_elev_deg": 24.0,
-        "fill_energy": 140.0,
-        "fill_color": "#60A5FA",
-        "rim_energy": 145.0,
+        "fill_energy": 155.0,
+        "fill_color": "#93C5FD",
+        "rim_energy": 280.0,
         "rim_color": "#38BDF8",
-        "world_strength": 0.72,
-        "physical_sky": False,
-    },
-    "moody_overcast": {
-        "sky_top": "#334155",
-        "sky_horizon": "#94A3B8",
-        "sun_energy": 2.1,
-        "sun_color": "#E2E8F0",
-        "sun_rot_deg": (58, 0, -20),
-        "sun_elev_deg": 18.0,
-        "fill_energy": 115.0,
-        "fill_color": "#CBD5E1",
-        "rim_energy": 125.0,
-        "rim_color": "#E0F2FE",
         "world_strength": 0.62,
         "physical_sky": False,
     },
+    "moody_overcast": {
+        "sky_top": "#1E293B",
+        "sky_horizon": "#64748B",
+        "sun_energy": 2.4,
+        "sun_color": "#FDE68A",
+        "sun_rot_deg": (54, 8, -24),
+        "sun_elev_deg": 18.0,
+        "fill_energy": 95.0,
+        "fill_color": "#BAE6FD",
+        "rim_energy": 240.0,
+        "rim_color": "#FBBF24",
+        "world_strength": 0.54,
+        "physical_sky": False,
+    },
     "neon_hype": {
-        "sky_top": "#1A0B2E",
+        "sky_top": "#130724",
         "sky_horizon": "#2E1065",
-        "sun_energy": 2.6,
+        "sun_energy": 2.8,
         "sun_color": "#F5D0FE",
         "sun_rot_deg": (44, 18, -38),
         "sun_elev_deg": 12.0,
-        "fill_energy": 125.0,
+        "fill_energy": 115.0,
         "fill_color": "#D946EF",
-        "rim_energy": 195.0,
+        "rim_energy": 285.0,
         "rim_color": "#22D3EE",
-        "world_strength": 0.70,
+        "world_strength": 0.58,
         "physical_sky": False,
     },
     "cold_freeze": {
-        "sky_top": "#0C2D48",
-        "sky_horizon": "#7DD3FC",
-        "sun_energy": 3.2,
+        "sky_top": "#082036",
+        "sky_horizon": "#60A5FA",
+        "sun_energy": 3.4,
         "sun_color": "#E0F7FF",
         "sun_rot_deg": (50, -15, -28),
         "sun_elev_deg": 28.0,
-        "fill_energy": 130.0,
+        "fill_energy": 115.0,
         "fill_color": "#7DD3FC",
-        "rim_energy": 175.0,
-        "rim_color": "#FFFFFF",
-        "world_strength": 0.75,
+        "rim_energy": 260.0,
+        "rim_color": "#38BDF8",
+        "world_strength": 0.64,
         "physical_sky": True,
     },
 }
@@ -99,14 +99,14 @@ LIGHTING_MOODS: Dict[str, Dict[str, Any]] = {
 
 # Guaranteed non-clipping Stage Anchors for 9:16 (1080x1920)
 _DEFAULT_CAMS = {
-    "hero_med": {"loc": [0.0, -3.75, 1.32], "target": [0.0, 0.25, 1.12], "lens": 36.0},
+    "hero_med": {"loc": [0.0, -3.65, 1.32], "target": [0.0, 0.25, 1.15], "lens": 36.0},
     "closeup_reaction": {"loc": [0.38, -2.05, 1.50], "target": [0.0, -0.25, 1.38], "lens": 44.0},
-    "two_shot": {"loc": [0.0, -4.65, 1.48], "target": [0.0, 0.35, 1.18], "lens": 33.0},
-    "wide_establish": {"loc": [0.22, -5.85, 1.72], "target": [0.0, 0.85, 1.28], "lens": 32.0},
+    "two_shot": {"loc": [0.0, -4.45, 1.48], "target": [0.0, 0.35, 1.22], "lens": 33.0},
+    "wide_establish": {"loc": [0.20, -5.20, 1.72], "target": [0.0, 0.85, 1.38], "lens": 33.0},
     "over_shoulder": {"loc": [-1.25, -2.55, 1.48], "target": [0.55, 0.75, 1.28], "lens": 40.0},
-    "screen_closeup": {"loc": [0.0, -1.25, 2.28], "target": [0.0, 2.85, 2.28], "lens": 34.0},
+    "screen_closeup": {"loc": [0.0, -1.55, 2.28], "target": [0.0, 2.65, 2.28], "lens": 32.0},
     "low_dramatic": {"loc": [0.42, -3.25, 0.56], "target": [0.0, 0.25, 1.38], "lens": 34.0},
-    "drone_high": {"loc": [-2.2, -7.8, 4.9], "target": [0.0, 1.1, 1.35], "lens": 32.0},
+    "drone_high": {"loc": [-1.8, -6.5, 4.2], "target": [0.0, 1.1, 1.55], "lens": 33.0},
 }
 
 
@@ -118,13 +118,15 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "left_actor": {"loc": [-0.82, -0.10, 0.0], "rot_z_deg": -22.0},
             "right_actor": {"loc": [0.82, -0.10, 0.0], "rot_z_deg": 22.0},
             "desk_chair": {"loc": [-0.95, 0.35, 0.0], "rot_z_deg": -15.0},
-            "bg_screen": {"loc": [0.22, 2.85, 2.52], "rot_z_deg": 0.0, "scale": 2.30},
+            "bg_screen": {"loc": [0.15, 2.65, 2.38], "rot_z_deg": 0.0, "scale": 2.65},
             "hero_prop": {"loc": [0.75, 1.35, 0.0], "rot_z_deg": 18.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
-            "hero_med": {"loc": [-0.15, -3.95, 1.32], "target": [0.12, 0.45, 1.24], "lens": 35.0},
-            "wide_establish": {"loc": [0.15, -5.85, 1.75], "target": [0.0, 0.9, 1.35], "lens": 31.0},
+            "hero_med": {"loc": [-0.15, -3.75, 1.32], "target": [0.10, 0.45, 1.35], "lens": 35.0},
+            "two_shot": {"loc": [0.05, -4.35, 1.48], "target": [0.08, 0.55, 1.38], "lens": 33.0},
+            "wide_establish": {"loc": [0.10, -5.20, 1.70], "target": [0.05, 0.90, 1.50], "lens": 33.0},
+            "screen_closeup": {"loc": [0.15, -2.05, 2.38], "target": [0.15, 2.65, 2.38], "lens": 31.0},
         },
     },
     "bedroom_desk": {
@@ -135,16 +137,16 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "window_peek": {"loc": [1.14, 0.62, 0.0], "rot_z_deg": 52.0},
             "left_actor": {"loc": [-0.88, -0.15, 0.0], "rot_z_deg": -22.0},
             "right_actor": {"loc": [1.06, 0.45, 0.0], "rot_z_deg": 45.0},
-            "bg_screen": {"loc": [0.18, 1.32, 1.22], "rot_z_deg": 0.0, "scale": 1.05},
+            "bg_screen": {"loc": [0.18, 1.32, 1.24], "rot_z_deg": 0.0, "scale": 1.24},
             "hero_prop": {"loc": [-0.65, 1.16, 0.78], "rot_z_deg": 12.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
-            "hero_med": {"loc": [0.88, -2.55, 1.46], "target": [0.02, 0.85, 1.12], "lens": 34.0},
+            "hero_med": {"loc": [0.85, -2.45, 1.46], "target": [0.04, 0.85, 1.16], "lens": 34.0},
             "closeup_reaction": {"loc": [1.18, 1.48, 1.38], "target": [-0.36, 0.42, 1.24], "lens": 34.0},
             "two_shot": {"loc": [1.05, -3.15, 1.52], "target": [0.18, 0.82, 1.16], "lens": 31.0},
             "over_shoulder": {"loc": [-1.25, -2.45, 1.48], "target": [0.15, 1.05, 1.16], "lens": 36.0},
-            "screen_closeup": {"loc": [0.18, -0.95, 1.22], "target": [0.18, 1.32, 1.22], "lens": 32.0},
+            "screen_closeup": {"loc": [0.18, -0.95, 1.24], "target": [0.18, 1.32, 1.24], "lens": 32.0},
         },
     },
     "tech_lab_vault": {
@@ -154,13 +156,14 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "left_actor": {"loc": [-0.78, -0.35, 0.0], "rot_z_deg": -22.0},
             "right_actor": {"loc": [0.78, -0.35, 0.0], "rot_z_deg": 22.0},
             "desk_chair": {"loc": [-0.85, 0.40, 0.0], "rot_z_deg": -18.0},
-            "bg_screen": {"loc": [0.0, 2.75, 2.68], "rot_z_deg": 0.0, "scale": 1.98},
+            "bg_screen": {"loc": [0.15, 2.55, 2.65], "rot_z_deg": 0.0, "scale": 2.45},
             "hero_prop": {"loc": [0.0, 1.40, 0.0], "rot_z_deg": 0.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
-            "hero_med": {"loc": [0.0, -4.15, 1.36], "target": [0.0, 0.55, 1.32], "lens": 35.0},
-            "screen_closeup": {"loc": [0.0, -1.25, 2.58], "target": [0.0, 2.75, 2.68], "lens": 34.0},
+            "hero_med": {"loc": [0.0, -3.85, 1.38], "target": [0.0, 0.55, 1.48], "lens": 35.0},
+            "wide_establish": {"loc": [0.15, -5.05, 1.65], "target": [0.0, 0.85, 1.54], "lens": 33.0},
+            "screen_closeup": {"loc": [0.0, -1.85, 2.65], "target": [0.15, 2.55, 2.65], "lens": 31.0},
         },
     },
     "suburban_street": {
@@ -170,12 +173,13 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "left_actor": {"loc": [-0.82, -0.25, 0.0], "rot_z_deg": -22.0},
             "right_actor": {"loc": [0.82, -0.25, 0.0], "rot_z_deg": 22.0},
             "curb_seat": {"loc": [0.0, 0.55, 0.0], "rot_z_deg": 0.0},
-            "bg_screen": {"loc": [0.58, 2.55, 1.95], "rot_z_deg": 8.0, "scale": 1.58},
+            "bg_screen": {"loc": [0.42, 2.45, 2.02], "rot_z_deg": 6.0, "scale": 1.98},
             "hero_prop": {"loc": [-0.45, 1.85, 0.0], "rot_z_deg": -8.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
             "closeup_reaction": {"loc": [0.42, -1.35, 1.24], "target": [0.0, 0.35, 1.08], "lens": 42.0},
+            "screen_closeup": {"loc": [0.42, -1.25, 2.02], "target": [0.42, 2.45, 2.02], "lens": 31.0},
         },
     },
     "retail_store": {
@@ -185,12 +189,13 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "desk_chair": {"loc": [-0.35, 0.65, 0.0], "rot_z_deg": 0.0},
             "left_actor": {"loc": [-0.78, -0.25, 0.0], "rot_z_deg": -20.0},
             "right_actor": {"loc": [0.78, -0.25, 0.0], "rot_z_deg": 20.0},
-            "bg_screen": {"loc": [0.52, 1.92, 1.78], "rot_z_deg": 8.0, "scale": 1.32},
+            "bg_screen": {"loc": [0.35, 1.85, 1.82], "rot_z_deg": 4.0, "scale": 1.65},
             "hero_prop": {"loc": [0.55, 0.85, 0.92], "rot_z_deg": 0.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
-            "screen_closeup": {"loc": [0.52, -0.38, 1.74], "target": [0.52, 1.92, 1.78], "lens": 33.0},
+            "hero_med": {"loc": [-0.08, -3.55, 1.32], "target": [0.08, 0.45, 1.25], "lens": 35.0},
+            "screen_closeup": {"loc": [0.35, -0.85, 1.82], "target": [0.35, 1.85, 1.82], "lens": 31.0},
         },
     },
     "city_skyline": {
@@ -199,13 +204,16 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "center_hero": {"loc": [0.0, 0.0, 0.0], "rot_z_deg": 0.0},
             "left_actor": {"loc": [-0.85, 0.0, 0.0], "rot_z_deg": -20.0},
             "right_actor": {"loc": [0.85, 0.0, 0.0], "rot_z_deg": 20.0},
-            "rooftop_hang": {"loc": [0.58, 1.85, 2.82], "rot_z_deg": 12.0, "scale": 1.44},
-            "bg_screen": {"loc": [0.58, 1.85, 2.82], "rot_z_deg": 12.0, "scale": 1.44},
+            "rooftop_hang": {"loc": [0.18, 2.35, 2.65], "rot_z_deg": 4.0, "scale": 2.55},
+            "bg_screen": {"loc": [0.18, 2.35, 2.65], "rot_z_deg": 4.0, "scale": 2.55},
             "hero_prop": {"loc": [-0.15, 0.85, 0.2], "rot_z_deg": 0.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
-            "drone_high": {"loc": [-1.85, -6.2, 3.85], "target": [0.05, 1.15, 1.55], "lens": 31.0},
+            "hero_med": {"loc": [0.0, -3.80, 1.38], "target": [0.0, 0.45, 1.56], "lens": 35.0},
+            "wide_establish": {"loc": [0.15, -4.65, 1.72], "target": [0.0, 1.05, 1.82], "lens": 34.0},
+            "drone_high": {"loc": [-1.10, -4.80, 3.10], "target": [0.0, 1.45, 2.08], "lens": 35.0},
+            "screen_closeup": {"loc": [0.18, -2.25, 2.65], "target": [0.18, 2.35, 2.65], "lens": 31.0},
         },
     },
     "factory_exterior": {
@@ -214,12 +222,85 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "center_hero": {"loc": [0.0, -0.45, 0.0], "rot_z_deg": 0.0},
             "left_actor": {"loc": [-0.85, -0.35, 0.0], "rot_z_deg": -22.0},
             "right_actor": {"loc": [0.85, -0.35, 0.0], "rot_z_deg": 22.0},
-            "bg_screen": {"loc": [0.0, 3.35, 3.15], "rot_z_deg": 0.0, "scale": 2.65},
+            "bg_screen": {"loc": [0.0, 3.05, 2.85], "rot_z_deg": 0.0, "scale": 3.10},
             "hero_prop": {"loc": [0.85, 1.45, 0.0], "rot_z_deg": -15.0},
         },
-        "cam_views": _DEFAULT_CAMS,
+        "cam_views": {
+            **_DEFAULT_CAMS,
+            "hero_med": {"loc": [0.0, -3.95, 1.35], "target": [0.0, 0.45, 1.42], "lens": 34.0},
+            "wide_establish": {"loc": [0.15, -5.25, 1.72], "target": [0.0, 0.90, 1.62], "lens": 33.0},
+            "drone_high": {"loc": [-1.45, -5.80, 3.85], "target": [0.0, 1.25, 2.05], "lens": 33.0},
+            "screen_closeup": {"loc": [0.0, -2.35, 2.85], "target": [0.0, 3.05, 2.85], "lens": 31.0},
+        },
     },
 }
+
+
+def compute_screen_world_dims(slot_tf: Dict[str, Any], template: str = "counter_hero") -> Tuple[float, float]:
+    """Return world (width, height) in meters for a screen template mounted at slot_tf."""
+    is_portrait = template in ("hang_tag", "price_sign")
+    aspect = 0.75 if is_portrait else (16.0 / 9.0)
+    scale = float(slot_tf.get("scale", 1.8))
+    w = scale * 0.72 if is_portrait else scale
+    h = w / aspect
+    return (w, h)
+
+
+def estimate_screen_width_ratio(
+    env_name: str,
+    cam_view: str,
+    slot_name: str = "bg_screen",
+    template: str = "counter_hero",
+    view_override: Optional[Dict[str, Any]] = None,
+) -> float:
+    """Pure-Python geometric estimate of screen width fraction [0..1] in 9:16 portrait frame."""
+    cfg = ENV_CATALOG.get(env_name)
+    if not cfg:
+        return 1.0
+    slots = cfg.get("slots", {})
+    slot_tf = slots.get(slot_name, slots.get("bg_screen"))
+    if not slot_tf:
+        return 1.0
+    view = view_override or cfg["cam_views"].get(cam_view, cfg["cam_views"].get("hero_med"))
+    if not view:
+        return 1.0
+
+    w, _h = compute_screen_world_dims(slot_tf, template)
+    sc = [float(x) for x in slot_tf.get("loc", [0.0, 2.5, 2.0])]
+    rot_rad = math.radians(float(slot_tf.get("rot_z_deg", 0.0)))
+    rx, ry = math.cos(rot_rad) * (w * 0.5), math.sin(rot_rad) * (w * 0.5)
+    p_left = (sc[0] - rx, sc[1] - ry, sc[2])
+    p_right = (sc[0] + rx, sc[1] + ry, sc[2])
+
+    cam_loc = [float(x) for x in view["loc"]]
+    tgt = [float(x) for x in view["target"]]
+    lens = float(view.get("lens", 36.0))
+    # Camera basis with sensor_fit='VERTICAL', sensor_height=36mm, 9:16 -> horiz sensor = 20.25mm
+    fwd = [tgt[i] - cam_loc[i] for i in range(3)]
+    flen = math.sqrt(sum(c * c for c in fwd)) or 1.0
+    fwd = [c / flen for c in fwd]
+    world_up = (0.0, 0.0, 1.0)
+    right = [
+        fwd[1] * world_up[2] - fwd[2] * world_up[1],
+        fwd[2] * world_up[0] - fwd[0] * world_up[2],
+        fwd[0] * world_up[1] - fwd[1] * world_up[0],
+    ]
+    rlen = math.sqrt(sum(c * c for c in right)) or 1.0
+    right = [c / rlen for c in right]
+
+    half_tan_x = 10.125 / max(10.0, lens)
+
+    def proj_x(pt: Tuple[float, float, float]) -> float:
+        d = [pt[i] - cam_loc[i] for i in range(3)]
+        z_cam = sum(d[i] * fwd[i] for i in range(3))
+        if z_cam <= 0.1:
+            return 0.0
+        x_cam = sum(d[i] * right[i] for i in range(3))
+        return max(-1.0, min(1.0, x_cam / (z_cam * half_tan_x)))
+
+    xl = proj_x(p_left)
+    xr = proj_x(p_right)
+    return round(abs(xr - xl) * 0.5, 4)
 
 
 # ---------------------- Architectural Primitives ---------------------- #
@@ -411,21 +492,21 @@ def _mount_screen(
     slot_tf: Dict[str, Any],
     render_style: str,
 ) -> None:
-    aspect = float(screen_asset.get("aspect", 16.0 / 9.0))
-    scale = float(slot_tf.get("scale", 1.8))
-    w = scale
-    h = scale / aspect
+    tpl = str(screen_asset.get("template", "counter_hero"))
+    w, h = compute_screen_world_dims(slot_tf, tpl)
     loc = tuple(slot_tf.get("loc", [0.0, 2.5, 2.0]))
     rot_z = float(slot_tf.get("rot_z_deg", 0.0))
 
     frame_m = make_material(f"{name}_bezel", "#0F172A", render_style, "brushed_metal", 0.35, 0.7)
     _add_box(col, f"{name}_bezel", (loc[0], loc[1] + 0.04, loc[2]), (w + 0.12, 0.07, h + 0.12), frame_m, (0, 0, rot_z), outline=(render_style == "cel_comic"))
+    glow_m = make_material(f"{name}_rim_glow", "#38BDF8", render_style, "neon_emission", emission_strength=1.55)
+    _add_box(col, f"{name}_rim_glow", (loc[0], loc[1] + 0.015, loc[2]), (w + 0.07, 0.02, h + 0.07), glow_m, (0, 0, rot_z))
 
     scr_m = make_image_sequence_material(
         f"{name}_mat",
         screen_asset["first_frame"],
         frame_count=int(screen_asset["frame_count"]),
-        emission_strength=1.22,
+        emission_strength=1.16,
         alpha_blend=False,
     )
     mesh = bpy.data.meshes.new(name + "_plane")

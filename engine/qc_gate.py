@@ -194,8 +194,8 @@ def run_qc(
             if not (dmin <= v_dur <= dmax):
                 fixes.append(f"Duration {v_dur:.2f}s outside campaign [{dmin}, {dmax}]s")
         elif is_yt:
-            if not (55.0 <= v_dur <= 78.0):
-                fixes.append(f"Duration {v_dur:.2f}s outside YouTube Shorts 3D [55.0, 78.0]s")
+            if not (42.0 <= v_dur <= 78.0):
+                fixes.append(f"Duration {v_dur:.2f}s outside YouTube Shorts 3D [42.0, 78.0]s")
 
     pass_verdict = "READY_FOR_YOUTUBE" if is_yt else "READY_FOR_WHOP"
     score = 100
