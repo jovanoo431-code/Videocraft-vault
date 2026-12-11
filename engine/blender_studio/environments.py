@@ -118,15 +118,15 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "left_actor": {"loc": [-0.82, -0.10, 0.0], "rot_z_deg": -22.0},
             "right_actor": {"loc": [0.82, -0.10, 0.0], "rot_z_deg": 22.0},
             "desk_chair": {"loc": [-0.95, 0.35, 0.0], "rot_z_deg": -15.0},
-            "bg_screen": {"loc": [0.15, 2.65, 2.38], "rot_z_deg": 0.0, "scale": 2.65},
+            "bg_screen": {"loc": [0.0, 2.65, 2.42], "rot_z_deg": 0.0, "scale": 2.60},
             "hero_prop": {"loc": [0.75, 1.35, 0.0], "rot_z_deg": 18.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
-            "hero_med": {"loc": [-0.15, -3.75, 1.32], "target": [0.10, 0.45, 1.35], "lens": 35.0},
-            "two_shot": {"loc": [0.05, -4.35, 1.48], "target": [0.08, 0.55, 1.38], "lens": 33.0},
+            "hero_med": {"loc": [-0.12, -3.95, 1.32], "target": [0.0, 0.45, 1.38], "lens": 34.0},
+            "two_shot": {"loc": [0.05, -4.35, 1.48], "target": [0.04, 0.55, 1.38], "lens": 33.0},
             "wide_establish": {"loc": [0.10, -5.20, 1.70], "target": [0.05, 0.90, 1.50], "lens": 33.0},
-            "screen_closeup": {"loc": [0.15, -2.05, 2.38], "target": [0.15, 2.65, 2.38], "lens": 31.0},
+            "screen_closeup": {"loc": [0.0, -2.35, 2.42], "target": [0.0, 2.65, 2.42], "lens": 30.0},
         },
     },
     "bedroom_desk": {
@@ -136,7 +136,7 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "center_hero": {"loc": [-0.45, -0.35, 0.0], "rot_z_deg": 10.0},
             "window_peek": {"loc": [1.14, 0.62, 0.0], "rot_z_deg": 52.0},
             "left_actor": {"loc": [-0.88, -0.15, 0.0], "rot_z_deg": -22.0},
-            "right_actor": {"loc": [1.06, 0.45, 0.0], "rot_z_deg": 45.0},
+            "right_actor": {"loc": [0.42, -0.22, 0.0], "rot_z_deg": 162.0},
             "bg_screen": {"loc": [0.18, 1.32, 1.24], "rot_z_deg": 0.0, "scale": 1.24},
             "hero_prop": {"loc": [-0.65, 1.16, 0.78], "rot_z_deg": 12.0},
         },
@@ -144,9 +144,9 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             **_DEFAULT_CAMS,
             "hero_med": {"loc": [0.85, -2.45, 1.46], "target": [0.04, 0.85, 1.16], "lens": 34.0},
             "closeup_reaction": {"loc": [1.18, 1.48, 1.38], "target": [-0.36, 0.42, 1.24], "lens": 34.0},
-            "two_shot": {"loc": [1.05, -3.15, 1.52], "target": [0.18, 0.82, 1.16], "lens": 31.0},
+            "two_shot": {"loc": [2.25, 1.92, 1.50], "target": [0.02, 0.12, 1.14], "lens": 27.0},
             "over_shoulder": {"loc": [-1.25, -2.45, 1.48], "target": [0.15, 1.05, 1.16], "lens": 36.0},
-            "screen_closeup": {"loc": [0.18, -0.95, 1.24], "target": [0.18, 1.32, 1.24], "lens": 32.0},
+            "screen_closeup": {"loc": [0.18, -1.20, 1.24], "target": [0.18, 1.32, 1.24], "lens": 30.0},
         },
     },
     "tech_lab_vault": {
@@ -156,14 +156,14 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "left_actor": {"loc": [-0.78, -0.35, 0.0], "rot_z_deg": -22.0},
             "right_actor": {"loc": [0.78, -0.35, 0.0], "rot_z_deg": 22.0},
             "desk_chair": {"loc": [-0.85, 0.40, 0.0], "rot_z_deg": -18.0},
-            "bg_screen": {"loc": [0.15, 2.55, 2.65], "rot_z_deg": 0.0, "scale": 2.45},
+            "bg_screen": {"loc": [0.0, 2.38, 2.62], "rot_z_deg": 0.0, "scale": 2.32},
             "hero_prop": {"loc": [0.0, 1.40, 0.0], "rot_z_deg": 0.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
-            "hero_med": {"loc": [0.0, -3.85, 1.38], "target": [0.0, 0.55, 1.48], "lens": 35.0},
+            "hero_med": {"loc": [0.0, -4.05, 1.38], "target": [0.0, 0.50, 1.50], "lens": 34.0},
             "wide_establish": {"loc": [0.15, -5.05, 1.65], "target": [0.0, 0.85, 1.54], "lens": 33.0},
-            "screen_closeup": {"loc": [0.0, -1.85, 2.65], "target": [0.15, 2.55, 2.65], "lens": 31.0},
+            "screen_closeup": {"loc": [0.0, -2.05, 2.62], "target": [0.0, 2.38, 2.62], "lens": 30.0},
         },
     },
     "suburban_street": {
@@ -179,7 +179,7 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
         "cam_views": {
             **_DEFAULT_CAMS,
             "closeup_reaction": {"loc": [0.42, -1.35, 1.24], "target": [0.0, 0.35, 1.08], "lens": 42.0},
-            "screen_closeup": {"loc": [0.42, -1.25, 2.02], "target": [0.42, 2.45, 2.02], "lens": 31.0},
+            "screen_closeup": {"loc": [0.42, -1.40, 2.02], "target": [0.42, 2.45, 2.02], "lens": 30.0},
         },
     },
     "retail_store": {
@@ -195,7 +195,7 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
         "cam_views": {
             **_DEFAULT_CAMS,
             "hero_med": {"loc": [-0.08, -3.55, 1.32], "target": [0.08, 0.45, 1.25], "lens": 35.0},
-            "screen_closeup": {"loc": [0.35, -0.85, 1.82], "target": [0.35, 1.85, 1.82], "lens": 31.0},
+            "screen_closeup": {"loc": [0.35, -1.40, 1.82], "target": [0.35, 1.85, 1.82], "lens": 30.0},
         },
     },
     "city_skyline": {
@@ -204,16 +204,16 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "center_hero": {"loc": [0.0, 0.0, 0.0], "rot_z_deg": 0.0},
             "left_actor": {"loc": [-0.85, 0.0, 0.0], "rot_z_deg": -20.0},
             "right_actor": {"loc": [0.85, 0.0, 0.0], "rot_z_deg": 20.0},
-            "rooftop_hang": {"loc": [0.18, 2.35, 2.65], "rot_z_deg": 4.0, "scale": 2.55},
-            "bg_screen": {"loc": [0.18, 2.35, 2.65], "rot_z_deg": 4.0, "scale": 2.55},
+            "rooftop_hang": {"loc": [0.0, 2.35, 2.65], "rot_z_deg": 2.0, "scale": 2.55},
+            "bg_screen": {"loc": [0.0, 2.35, 2.65], "rot_z_deg": 2.0, "scale": 2.55},
             "hero_prop": {"loc": [-0.15, 0.85, 0.2], "rot_z_deg": 0.0},
         },
         "cam_views": {
             **_DEFAULT_CAMS,
-            "hero_med": {"loc": [0.0, -3.80, 1.38], "target": [0.0, 0.45, 1.56], "lens": 35.0},
-            "wide_establish": {"loc": [0.15, -4.65, 1.72], "target": [0.0, 1.05, 1.82], "lens": 34.0},
-            "drone_high": {"loc": [-1.10, -4.80, 3.10], "target": [0.0, 1.45, 2.08], "lens": 35.0},
-            "screen_closeup": {"loc": [0.18, -2.25, 2.65], "target": [0.18, 2.35, 2.65], "lens": 31.0},
+            "hero_med": {"loc": [0.0, -4.15, 1.38], "target": [0.0, 0.45, 1.56], "lens": 33.0},
+            "wide_establish": {"loc": [0.15, -4.75, 1.72], "target": [0.0, 1.05, 1.82], "lens": 33.0},
+            "drone_high": {"loc": [-1.10, -4.80, 3.10], "target": [0.0, 1.45, 2.08], "lens": 34.0},
+            "screen_closeup": {"loc": [0.0, -2.50, 2.65], "target": [0.0, 2.35, 2.65], "lens": 30.0},
         },
     },
     "factory_exterior": {
@@ -230,7 +230,7 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "hero_med": {"loc": [0.0, -3.95, 1.35], "target": [0.0, 0.45, 1.42], "lens": 34.0},
             "wide_establish": {"loc": [0.15, -5.25, 1.72], "target": [0.0, 0.90, 1.62], "lens": 33.0},
             "drone_high": {"loc": [-1.45, -5.80, 3.85], "target": [0.0, 1.25, 2.05], "lens": 33.0},
-            "screen_closeup": {"loc": [0.0, -2.35, 2.85], "target": [0.0, 3.05, 2.85], "lens": 31.0},
+            "screen_closeup": {"loc": [0.0, -2.80, 2.85], "target": [0.0, 3.05, 2.85], "lens": 30.0},
         },
     },
 }
@@ -246,36 +246,36 @@ def compute_screen_world_dims(slot_tf: Dict[str, Any], template: str = "counter_
     return (w, h)
 
 
-def estimate_screen_width_ratio(
+def estimate_screen_bounds(
     env_name: str,
     cam_view: str,
     slot_name: str = "bg_screen",
     template: str = "counter_hero",
     view_override: Optional[Dict[str, Any]] = None,
-) -> float:
-    """Pure-Python geometric estimate of screen width fraction [0..1] in 9:16 portrait frame."""
+) -> Dict[str, Any]:
+    """Pure-Python geometric bounds of full screen bezel in 9:16 portrait frame ([0..1] X range)."""
     cfg = ENV_CATALOG.get(env_name)
     if not cfg:
-        return 1.0
+        return {"left_u": 0.1, "right_u": 0.9, "width_ratio": 0.8, "clipped": False}
     slots = cfg.get("slots", {})
     slot_tf = slots.get(slot_name, slots.get("bg_screen"))
     if not slot_tf:
-        return 1.0
+        return {"left_u": 0.1, "right_u": 0.9, "width_ratio": 0.8, "clipped": False}
     view = view_override or cfg["cam_views"].get(cam_view, cfg["cam_views"].get("hero_med"))
     if not view:
-        return 1.0
+        return {"left_u": 0.1, "right_u": 0.9, "width_ratio": 0.8, "clipped": False}
 
     w, _h = compute_screen_world_dims(slot_tf, template)
+    bezel_w = w + 0.14
     sc = [float(x) for x in slot_tf.get("loc", [0.0, 2.5, 2.0])]
     rot_rad = math.radians(float(slot_tf.get("rot_z_deg", 0.0)))
-    rx, ry = math.cos(rot_rad) * (w * 0.5), math.sin(rot_rad) * (w * 0.5)
+    rx, ry = math.cos(rot_rad) * (bezel_w * 0.5), math.sin(rot_rad) * (bezel_w * 0.5)
     p_left = (sc[0] - rx, sc[1] - ry, sc[2])
     p_right = (sc[0] + rx, sc[1] + ry, sc[2])
 
     cam_loc = [float(x) for x in view["loc"]]
     tgt = [float(x) for x in view["target"]]
     lens = float(view.get("lens", 36.0))
-    # Camera basis with sensor_fit='VERTICAL', sensor_height=36mm, 9:16 -> horiz sensor = 20.25mm
     fwd = [tgt[i] - cam_loc[i] for i in range(3)]
     flen = math.sqrt(sum(c * c for c in fwd)) or 1.0
     fwd = [c / flen for c in fwd]
@@ -290,17 +290,39 @@ def estimate_screen_width_ratio(
 
     half_tan_x = 10.125 / max(10.0, lens)
 
-    def proj_x(pt: Tuple[float, float, float]) -> float:
+    def proj_ndc(pt: Tuple[float, float, float]) -> float:
         d = [pt[i] - cam_loc[i] for i in range(3)]
         z_cam = sum(d[i] * fwd[i] for i in range(3))
         if z_cam <= 0.1:
             return 0.0
         x_cam = sum(d[i] * right[i] for i in range(3))
-        return max(-1.0, min(1.0, x_cam / (z_cam * half_tan_x)))
+        return x_cam / (z_cam * half_tan_x)
 
-    xl = proj_x(p_left)
-    xr = proj_x(p_right)
-    return round(abs(xr - xl) * 0.5, 4)
+    ndc_l = proj_ndc(p_left)
+    ndc_r = proj_ndc(p_right)
+    u_a = 0.5 * (ndc_l + 1.0)
+    u_b = 0.5 * (ndc_r + 1.0)
+    left_u = round(min(u_a, u_b), 4)
+    right_u = round(max(u_a, u_b), 4)
+    vis_l = max(0.0, min(1.0, left_u))
+    vis_r = max(0.0, min(1.0, right_u))
+    return {
+        "left_u": left_u,
+        "right_u": right_u,
+        "width_ratio": round(abs(vis_r - vis_l), 4),
+        "clipped": bool(left_u < 0.04 or right_u > 0.96),
+    }
+
+
+def estimate_screen_width_ratio(
+    env_name: str,
+    cam_view: str,
+    slot_name: str = "bg_screen",
+    template: str = "counter_hero",
+    view_override: Optional[Dict[str, Any]] = None,
+) -> float:
+    """Pure-Python geometric estimate of screen width fraction [0..1] in 9:16 portrait frame."""
+    return float(estimate_screen_bounds(env_name, cam_view, slot_name, template, view_override=view_override)["width_ratio"])
 
 
 # ---------------------- Architectural Primitives ---------------------- #
@@ -618,18 +640,30 @@ def build_environment(
             _add_box(col, "bd_kb", (0.02, 1.05, 0.79), (0.44, 0.16, 0.025), rgb_m)
             _add_box(col, "bd_mouse", (0.36, 1.05, 0.79), (0.075, 0.11, 0.03), cyan_m)
             _add_box(col, "bd_mon_stand", (0.05, 1.38, 0.88), (0.12, 0.08, 0.24), metal_m)
-            # Warm desk lamp + coffee mug
-            _add_cyl(col, "bd_lamp_base", (0.84, 1.46, 0.79), 0.09, 0.03, metal_m, segments=14)
-            _add_cyl(col, "bd_lamp_stem", (0.84, 1.46, 0.96), 0.018, 0.32, metal_m, (12, -10, 0), segments=10)
-            _add_cyl(col, "bd_lamp_shade", (0.78, 1.42, 1.12), 0.11, 0.14, lamp_glow, (18, -14, 0), segments=14)
-            _add_cyl(col, "bd_mug", (-0.36, 1.02, 0.83), 0.045, 0.11, make_material("bd_mug_m", "#F8FAFC", render_style, "matte"), segments=14)
-            # Glass Gaming PC tower with glowing RGB fans
-            _add_box(col, "bd_pc_case", (-0.68, 1.22, 1.02), (0.28, 0.48, 0.50), make_material("bd_pc", "#090D16", render_style, "brushed_metal", 0.3, 0.8), outline=cel_out)
-            _add_box(col, "bd_pc_fan1", (-0.68, 0.97, 1.12), (0.16, 0.02, 0.16), rgb_m)
-            _add_box(col, "bd_pc_fan2", (-0.68, 0.97, 0.92), (0.16, 0.02, 0.16), cyan_m)
+            # Warm desk lamp placed at far outer-left desk edge (never blocks monitor or standing actor!) + coffee mug
+            _add_cyl(col, "bd_lamp_base", (-0.92, 1.48, 0.79), 0.08, 0.03, metal_m, segments=14)
+            _add_cyl(col, "bd_lamp_stem", (-0.92, 1.48, 0.94), 0.018, 0.28, metal_m, (8, 8, 0), segments=10)
+            _add_cyl(col, "bd_lamp_shade", (-0.88, 1.44, 1.08), 0.10, 0.13, lamp_glow, (14, 10, 0), segments=14)
+            _add_cyl(col, "bd_mug", (-0.42, 1.02, 0.83), 0.045, 0.11, make_material("bd_mug_m", "#F8FAFC", render_style, "matte"), segments=14)
+            # Gaming PC tower cleanly on floor beside left desk leg (never collides with monitor or lamp)
+            _add_box(col, "bd_pc_case", (-0.78, 1.25, 0.25), (0.26, 0.46, 0.50), make_material("bd_pc", "#090D16", render_style, "brushed_metal", 0.3, 0.8), outline=cel_out)
+            _add_box(col, "bd_pc_fan1", (-0.78, 1.01, 0.34), (0.15, 0.02, 0.15), rgb_m)
+            _add_box(col, "bd_pc_fan2", (-0.78, 1.01, 0.15), (0.15, 0.02, 0.15), cyan_m)
+
+        # Dedicated soft warm front-key fill on seated/dialogue actor faces in bedroom_desk
+        face_fill_d = bpy.data.lights.new("bd_face_fill", type="AREA")
+        face_fill_d.energy = 95.0
+        face_fill_d.color = hex_to_linear_rgba("#FFF1DF")[:3]
+        face_fill_d.size = 1.6
+        if hasattr(face_fill_d, "use_shadow"):
+            face_fill_d.use_shadow = False
+        face_fill = bpy.data.objects.new("bd_face_fill", face_fill_d)
+        face_fill.location = (0.80, 1.28, 1.48)
+        face_fill.rotation_euler = (math.radians(78), 0.0, math.radians(128))
+        col.objects.link(face_fill)
 
     elif env_name == "tech_lab_vault":
-        fl = make_material("lv_floor", "#0F172A", render_style, "brushed_metal", 0.22, 0.75)
+        fl = make_material("lv_floor", "#1E293B", render_style, "concrete", 0.72, 0.05)
         wall = make_material("lv_wall", "#1E293B", render_style, "brushed_metal", 0.40, 0.65)
         rack_m = make_material("lv_rack", "#090D16", render_style, "brushed_metal", 0.35, 0.70)
         steel = make_material("lv_steel", "#94A3B8", render_style, "brushed_metal", 0.25, 0.88)
@@ -654,13 +688,13 @@ def build_environment(
             _add_box(col, f"lv_spoke_{ang}", (0, 3.22, 1.48), (0.88, 0.06, 0.06), gold, (0, ang, 0))
         _add_cyl(col, "lv_hub", (0, 3.20, 1.48), 0.18, 0.12, steel, (90, 0, 0), 16)
 
-        # 4 Server Racks (or curated GLB racks) with Glowing Status LEDs
-        for rx in (-2.25, -1.45, 1.45, 2.25):
-            if try_import_glb("server_rack", col, loc=(rx, 2.75, 0.0), scale=1.0, target_height=2.70) is None:
-                _add_box(col, f"lv_sr_{rx}", (rx, 2.75, 1.35), (0.68, 0.68, 2.70), rack_m, outline=cel_out)
+        # 4 Server Racks (widened gap so central bg_screen is 100% unobstructed) with Glowing Status LEDs
+        for rx in (-2.58, -1.80, 1.80, 2.58):
+            if try_import_glb("server_rack", col, loc=(rx, 2.85, 0.0), scale=1.0, target_height=2.70) is None:
+                _add_box(col, f"lv_sr_{rx}", (rx, 2.85, 1.35), (0.68, 0.68, 2.70), rack_m, outline=cel_out)
                 for row_i in range(7):
                     lz = 0.45 + row_i * 0.32
-                    _add_box(col, f"lv_led_{rx}_{row_i}", (rx, 2.40, lz), (0.50, 0.02, 0.045), led_b if row_i % 2 == 0 else led_g)
+                    _add_box(col, f"lv_led_{rx}_{row_i}", (rx, 2.50, lz), (0.50, 0.02, 0.045), led_b if row_i % 2 == 0 else led_g)
 
     elif env_name == "suburban_street":
         asph = make_material("st_road", "#334155", render_style, "asphalt", 0.9)

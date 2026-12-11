@@ -799,14 +799,14 @@ POSE_KINEMATICS: Dict[str, Dict[str, Any]] = {
     "point_up": {
         "torso_deg": (2, 0, -6),
         "head_deg": (-6, 0, 4),
-        "arm_L": [(0.0, 0.0, 0.0), (-0.07, -0.05, -0.22), (-0.08, -0.14, -0.43)],
-        "arm_R": [(0.0, 0.0, 0.0), (0.14, -0.12, 0.12), (0.18, -0.18, 0.38)],
+        "arm_L": [(0.0, 0.0, 0.0), (-0.09, -0.05, -0.22), (-0.10, -0.14, -0.43)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.24, -0.14, 0.14), (0.28, -0.20, 0.42)],
     },
     "arms_raised_celebrate": {
         "torso_deg": (-5, 0, 0),
         "head_deg": (-10, 0, 0),
-        "arm_L": [(0.0, 0.0, 0.0), (-0.16, -0.08, 0.15), (-0.22, -0.12, 0.38)],
-        "arm_R": [(0.0, 0.0, 0.0), (0.16, -0.08, 0.15), (0.22, -0.12, 0.38)],
+        "arm_L": [(0.0, 0.0, 0.0), (-0.26, -0.10, 0.18), (-0.32, -0.14, 0.44)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.26, -0.10, 0.18), (0.32, -0.14, 0.44)],
     },
     "sit_desk_lean": {
         "torso_deg": (10, 0, 0),
@@ -823,8 +823,8 @@ POSE_KINEMATICS: Dict[str, Dict[str, Any]] = {
     "hands_on_head_panic": {
         "torso_deg": (-4, 0, 0),
         "head_deg": (-6, 0, 0),
-        "arm_L": [(0.0, 0.0, 0.0), (-0.24, -0.08, 0.16), (-0.08, -0.04, 0.34)],
-        "arm_R": [(0.0, 0.0, 0.0), (0.24, -0.08, 0.16), (0.08, -0.04, 0.34)],
+        "arm_L": [(0.0, 0.0, 0.0), (-0.28, -0.14, 0.16), (-0.22, -0.16, 0.34)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.28, -0.14, 0.16), (0.22, -0.16, 0.34)],
     },
     "window_peek": {
         "torso_deg": (6, 0, -8),
@@ -862,6 +862,8 @@ def build_character(
     look_target_loc: Optional[Tuple[float, float, float]] = None,
     col: Optional[Any] = None,
     lighting_mood: str = "bright_day",
+    cam_loc: Optional[Tuple[float, float, float]] = None,
+    cam_view: str = "hero_med",
 ) -> Any:
     """Build articulated Pill-Stickman with continuous swept limbs & floor/chair grounding."""
     if not HAS_BPY:
@@ -887,9 +889,20 @@ def build_character(
         if abs(dx) > 1e-3 or abs(dy) > 1e-3:
             target_yaw = math.degrees(math.atan2(dx, -dy))
             if is_desk_sit:
-                # Keep OfficeChair anchored facing desk; turn seated actor's head toward friend!
+                # Keep OfficeChair anchored facing desk; turn seated actor's head toward friend/camera!
                 rel = ((target_yaw - yaw_deg + 180.0) % 360.0) - 180.0
+                if cam_view == "two_shot" and cam_loc is not None:
+                    cam_yaw = math.degrees(math.atan2(cam_loc[0] - loc[0], -(cam_loc[1] - loc[1])))
+                    cam_rel = ((cam_yaw - yaw_deg + 180.0) % 360.0) - 180.0
+                    rel = rel * 0.65 + cam_rel * 0.35
                 head_look_yaw_deg = max(-42.0, min(42.0, rel))
+            elif cam_view == "two_shot" and cam_loc is not None:
+                # Open 3/4 theatrical framing: rotate body ~30 deg toward camera so never rigid 90-deg profile
+                cam_yaw = math.degrees(math.atan2(cam_loc[0] - loc[0], -(cam_loc[1] - loc[1])))
+                diff_cam = ((cam_yaw - target_yaw + 180.0) % 360.0) - 180.0
+                shift = max(-32.0, min(32.0, diff_cam * 0.42))
+                yaw_deg = target_yaw + shift
+                head_look_yaw_deg = max(-22.0, min(22.0, -shift * 0.45))
             else:
                 yaw_deg = target_yaw
 
@@ -991,6 +1004,11 @@ def build_character(
         arm_piv.location = (sx, 0.0, 0.21)
         _link_obj(target_col, arm_piv, torso)
         arm_pivs[side] = arm_piv
+
+        # Smooth spherical shoulder cap bridging torso & sleeve seamlessly (eliminates shoulder pinch/step)
+        sh_cap = _make_capsule_mesh(f"{aid}_sh_cap_{side}", 0.064, 0.128, arm_mat, outline_thickness=0.0065)
+        sh_cap.location = (sx * 0.88, 0.0, 0.205)
+        _link_obj(target_col, sh_cap, torso)
 
         pts = kpose[arm_key]
         arm_tube = _make_continuous_limb(f"{aid}_arm_{side}", pts, 0.044, arm_mat, outline_thickness=0.0065)

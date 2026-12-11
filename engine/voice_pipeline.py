@@ -203,7 +203,10 @@ def _conform_vo_48k(src_audio: Path, dst_wav: Path, tighten_silences: bool = Tru
         filters.append(
             "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:stop_periods=-1:stop_duration=0.12:stop_threshold=-40dB"
         )
-    filters.append("highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=10:release=120,alimiter=limit=0.88:level=disabled")
+    filters.append(
+        "highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=10:release=120,"
+        "alimiter=limit=0.88:level=disabled,apad=pad_dur=0.40"
+    )
     res = subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error",

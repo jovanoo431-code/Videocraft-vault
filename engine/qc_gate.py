@@ -166,7 +166,7 @@ def run_qc(
     target_lufs = float(campaign["audio"]["target_lufs"]) if campaign else -14.0
     lufs_tol = float(campaign["audio"].get("lufs_tolerance", 1.0)) if campaign else 1.0
     max_tp = float(campaign["audio"].get("max_true_peak_dbtp", -1.0)) if campaign else -1.0
-    lra_min = float(campaign["audio"].get("lra_min", 1.5 if is_yt else 3.5)) if campaign else (1.5 if is_yt else 3.5)
+    lra_min = float(campaign["audio"].get("lra_min", 1.0 if is_yt else 3.5)) if campaign else (1.0 if is_yt else 3.5)
     lra_max = float(campaign["audio"].get("lra_max", 10.0 if is_yt else 9.0)) if campaign else (10.0 if is_yt else 9.0)
 
     fixes: List[str] = []

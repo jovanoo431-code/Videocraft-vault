@@ -24,3 +24,4 @@ Riferimenti: [[INDEX]] · `campaigns/` · `engine/CHEATSHEET.md`.
 | `patricia_vibe_coding_trojan_horse` | `patricia` | `READY` | `100` | `42.90` | `-14.3` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |
 | `patricia_doctors_make_own_drugs` | `patricia` | `READY` | `100` | `34.90` | `-14.3` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |
 | `2026-12-06_ai-stops-needing-ram` | `yt_shorts_3d` | `READY` | `100` | `61.67` | `-13.9` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |
+| `2026-12-10_youtube-deletes-old-videos` | `yt_shorts_3d` | `READY` | `100` | `46.43` | `-13.9` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |

@@ -7,9 +7,10 @@ rest<=3.0s, rehook 42-62%), mobile screen readability >=32%, and SFX coverage.
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 import jsonschema
 
@@ -20,7 +21,7 @@ if str(ENGINE_DIR) not in sys.path:
 
 from blender_studio.camera_director import CAM_MOVES  # noqa: E402
 from blender_studio.character_rig import ACCESSORIES, EXPRESSIONS, HAIR_STYLES, OUTFIT_STYLES, POSES  # noqa: E402
-from blender_studio.environments import ENV_CATALOG, LIGHTING_MOODS, estimate_screen_width_ratio  # noqa: E402
+from blender_studio.environments import ENV_CATALOG, LIGHTING_MOODS, estimate_screen_bounds  # noqa: E402
 from blender_studio.props_and_fx import FX_CATALOG, PROP_CATALOG  # noqa: E402
 from blender_studio.screen_animator import SCREEN_TEMPLATES  # noqa: E402
 from sfx_bootstrap import SFX_KEYS  # noqa: E402
@@ -33,6 +34,49 @@ HOOK_DYNAMIC_CAM_MOVES = (
     "orbit_right",
     "impact_shake",
 )
+
+_NEG_MOOD_WORDS = {
+    "break", "breaks", "broken", "wiped", "wipe", "erased", "erase", "erasing",
+    "lose", "loses", "lost", "crash", "crashed", "slop", "deleted", "delete",
+    "gone", "vanish", "vanished", "worst", "dead", "bankrupt", "destroyed",
+    "collapse", "fail", "failed", "panic", "disaster",
+}
+_DMG_SCREEN_WORDS = ("WIPED", "BROKEN", "ERASED", "LOST", "DELETED", "CRASH", "BURNED")
+_NUM_WORD_MAP = {
+    "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+    "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+    "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50",
+    "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90",
+    "hundred": "100", "half": "50",
+}
+
+
+def _load_story_words(story_dir: Path) -> List[Tuple[float, float, str]]:
+    tsv = story_dir / "words.tsv"
+    if not tsv.exists():
+        return []
+    out: List[Tuple[float, float, str]] = []
+    for ln in tsv.read_text(encoding="utf-8-sig").splitlines()[1:]:
+        parts = ln.split("\t")
+        if len(parts) < 4:
+            continue
+        try:
+            st, en = float(parts[0]), float(parts[1])
+            w = parts[3].strip()
+            if w:
+                out.append((st, en, w))
+        except ValueError:
+            continue
+    return out
+
+
+def _words_in_window(words: List[Tuple[float, float, str]], st: float, en: float, pad: float = 0.0) -> List[str]:
+    res: List[str] = []
+    for wst, wen, w in words:
+        mid = 0.5 * (wst + wen)
+        if (st - pad) <= mid <= (en + pad):
+            res.append(w)
+    return res
 
 
 def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
@@ -92,6 +136,7 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
     prev_end = None
     prev_screens = set()
     total_dur = float(shots[-1]["end_s"])
+    story_words = _load_story_words(sb_path.parent)
 
     if rehook_s is not None and total_dur > 0:
         pct = float(rehook_s) / total_dur
@@ -194,6 +239,14 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                     errors.append(f"UNKNOWN_SCREEN_TPL: {sid}.{sc['template']}")
                 if sc["template"] == "price_sign" and sc.get("start_val") == sc.get("end_val"):
                     errors.append(f"PRICE_SIGN_NO_CHANGE: {sid} price_sign has start_val == end_val ({sc.get('start_val')})")
+                scr_blob = f"{sc.get('title', '')} {sc.get('subtitle', '')}".upper()
+                if any(dw in scr_blob for dw in _DMG_SCREEN_WORDS):
+                    if sc.get("start_val") is not None and sc.get("end_val") is not None:
+                        if float(sc["end_val"]) < float(sc["start_val"]):
+                            errors.append(
+                                f"SCREEN_DIRECTION_BUG: {sid} '{sc['title']}' implies damage/loss "
+                                f"but animates downward ({sc['start_val']} -> {sc['end_val']}); animate upward (e.g. 0 -> 80) or rename to remaining count"
+                            )
                 sl = sc.get("slot", "bg_screen")
                 if sl not in env_cfg["slots"]:
                     errors.append(f"UNKNOWN_SCREEN_SLOT: {sid}.{sl} not in {env}")
@@ -209,16 +262,31 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                         warnings.append(f"ACTOR_SCREEN_BLOCK: {sid} un-offset center_hero '{a['id']}' may block bg_screen")
 
             if s.get("screens"):
-                ratios = [
-                    estimate_screen_width_ratio(env, str(s.get("cam_view")), sc.get("slot", "bg_screen"), sc["template"])
+                bounds_l = [
+                    estimate_screen_bounds(env, str(s.get("cam_view")), sc.get("slot", "bg_screen"), sc["template"])
                     for sc in s.get("screens") or []
                 ]
-                max_ratio = max(ratios) if ratios else 1.0
+                max_ratio = max((b["width_ratio"] for b in bounds_l), default=1.0)
                 if max_ratio < 0.32:
                     warnings.append(
                         f"SCREEN_TOO_SMALL: {sid} max screen width coverage={max_ratio * 100:.1f}% (< 32%); "
                         "render_shot will auto-tighten camera"
                     )
+                if any(b["clipped"] and b["left_u"] < 0.98 and b["right_u"] > 0.02 for b in bounds_l):
+                    warnings.append(
+                        f"SCREEN_EDGE_CLIP: {sid} screen bezel exceeds [4%..96%]; render_shot will auto-pullback"
+                    )
+
+            if story_words:
+                win_toks = {re.sub(r"[^a-z]", "", w.lower()) for w in _words_in_window(story_words, st, en, pad=0.15)}
+                neg_hits = sorted(win_toks & _NEG_MOOD_WORDS)
+                if neg_hits:
+                    for a in s.get("actors") or []:
+                        if a.get("pose") == "arms_raised_celebrate" or a.get("expr") == "happy":
+                            errors.append(
+                                f"MOOD_MISMATCH: {sid} actor '{a['id']}' uses positive pose/expr ({a.get('pose')}/{a.get('expr')}) "
+                                f"on negative narration ({', '.join(neg_hits)})"
+                            )
 
             for p in s.get("props") or []:
                 if p["type"] not in PROP_CATALOG:
@@ -235,6 +303,24 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                     errors.append(f"UNKNOWN_FX_SLOT: {sid}.{sl} not in {env}")
 
         else:
+            if kind == "comic_2d" and story_words:
+                headline = str((s.get("comic_card") or {}).get("headline", ""))
+                win_raw = _words_in_window(story_words, st, en, pad=0.35)
+                win_norm = set()
+                for wt in win_raw:
+                    cl = re.sub(r"[^a-z0-9]", "", wt.lower())
+                    if cl:
+                        win_norm.add(cl)
+                        if cl in _NUM_WORD_MAP:
+                            win_norm.add(_NUM_WORD_MAP[cl])
+                h_nums = re.findall(r"\d+", headline)
+                h_words = [w for w in re.findall(r"[a-z]{4,}", headline.lower())]
+                num_ok = all(n in win_norm for n in h_nums)
+                word_ok = any(any(hw[:4] in wn or wn[:4] in hw for wn in win_norm if len(wn) >= 4) for hw in h_words)
+                if (h_nums and not num_ok) or (not h_nums and h_words and not word_ok):
+                    errors.append(
+                        f"COMIC_TEXT_DESYNC: {sid} headline '{headline}' does not match narration in [{st:.2f}..{en:.2f}s] ({' '.join(win_raw)})"
+                    )
             prev_screens = set()
             prev_env_key = None
             prev_env_cam_key = None
@@ -256,8 +342,8 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
 
     if len(shots) >= 8:
         for env_k, cnt in env_counts.items():
-            if cnt > 5:
-                errors.append(f"ENV_OVERUSE: '{env_k}' used {cnt}x (max 5x per Short)")
+            if cnt > 4:
+                errors.append(f"ENV_OVERUSE: '{env_k}' used {cnt}x (max 4x per Short)")
 
     return {
         "status": "pass" if not errors else "fail",

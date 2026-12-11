@@ -16,18 +16,18 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 
+_NUM_WORDS = {
+    "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+    "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+    "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14", "fifteen": "15",
+    "sixteen": "16", "seventeen": "17", "eighteen": "18", "nineteen": "19",
+    "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50",
+    "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90",
+    "hundred": "100",
+}
+
 _NORM_ALIASES = {
-    "one": "1",
-    "two": "2",
-    "three": "3",
-    "four": "4",
-    "five": "5",
-    "six": "6",
-    "seven": "7",
-    "eight": "8",
-    "nine": "9",
-    "ten": "10",
-    "sixteen": "16",
+    **_NUM_WORDS,
     "sixtyfour": "64",
     "twohundred": "200",
     "ninetynine": "99",
@@ -42,6 +42,52 @@ _NORM_ALIASES = {
 def _norm_key(token: str) -> str:
     s = re.sub(r"[^a-z0-9%]", "", token.lower())
     return _NORM_ALIASES.get(s, s)
+
+
+def _normalize_display_tokens(tokens: List[str]) -> List[str]:
+    """Collapse spoken `<number> percent` / `<number> %` -> `<N>%` and `$ <num>` -> `$<num>`."""
+    out: List[str] = []
+    i = 0
+    while i < len(tokens):
+        cur = tokens[i]
+        if i + 1 < len(tokens):
+            nxt = tokens[i + 1]
+            c_clean = re.sub(r"[^a-z0-9]", "", cur.lower())
+            n_m = re.match(r"^(percent|%)([.,!?;:]*)$", nxt.lower())
+            if n_m and (c_clean.isdigit() or c_clean in _NUM_WORDS):
+                num_str = c_clean if c_clean.isdigit() else _NUM_WORDS[c_clean]
+                out.append(f"{num_str}%{n_m.group(2)}")
+                i += 2
+                continue
+            if cur == "$" and re.match(r"^\d+", nxt):
+                out.append(f"${nxt}")
+                i += 2
+                continue
+        out.append(cur)
+        i += 1
+    return out
+
+
+def _merge_whisper_symbols(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Merge split Whisper tokens like ('80', '%') -> '80%' and ('$', '5') -> '$5'."""
+    out: List[Dict[str, Any]] = []
+    i = 0
+    while i < len(rows):
+        cur = dict(rows[i])
+        if i + 1 < len(rows):
+            nxt = rows[i + 1]
+            cw = cur["word"].strip()
+            nw = nxt["word"].strip()
+            if (re.match(r"^\d+(?:\.\d+)?$", cw) and nw.startswith("%")) or (cw == "$" and re.match(r"^\d+", nw)):
+                cur["word"] = f"{cw}{nw}"
+                cur["end_s"] = float(nxt["end_s"])
+                cur["emph"] = max(float(cur["emph"]), float(nxt["emph"]))
+                out.append(cur)
+                i += 2
+                continue
+        out.append(cur)
+        i += 1
+    return out
 
 
 def _extract_script_words(script_path: Path) -> List[str]:
@@ -64,7 +110,7 @@ def _extract_script_words(script_path: Path) -> List[str]:
             tok_c = tok.strip()
             if tok_c and re.search(r"[A-Za-z0-9$%]", tok_c):
                 tokens.append(tok_c)
-    return tokens
+    return _normalize_display_tokens(tokens)
 
 
 def _force_align_words(whisper_words: List[Dict[str, Any]], script_words: List[str]) -> List[Dict[str, Any]]:
@@ -161,14 +207,52 @@ def _split_lines(tokens: List[str], max_chars_per_line: int = 16) -> List[str]:
     return [" ".join(tokens[:best_idx]), " ".join(tokens[best_idx:])]
 
 
+def _finalize_cue_fields(cue: Dict[str, Any], accent: str) -> None:
+    tokens_upper = [x["word"].upper() for x in cue["words"]]
+    cue["lines"] = _split_lines(tokens_upper)
+    best_w = max(cue["words"], key=lambda x: (x["emph"], len(re.sub(r"[^A-Z0-9]", "", x["word"].upper()))))
+    emph_clean = re.sub(r"[^A-Z0-9'%]", "", best_w["word"].upper())
+    has_num = any(ch_c.isdigit() for ch_c in best_w["word"])
+    cue["emphasis_word"] = emph_clean or None
+    cue["emphasis_accent"] = bool(best_w["emph"] >= 1.10 or has_num or len(cue["words"]) <= 2)
+    cue["_accent_hint"] = accent
+
+
+def verify_caption_integrity(
+    cues: List[Dict[str, Any]],
+    expected_tokens: List[str],
+    min_cue_limit_s: float = 0.25,
+) -> Dict[str, Any]:
+    """Verify >=98% script word coverage, min cue >= 0.25s, max cue <= 2.0s, and 0 overlaps."""
+    cue_tokens = [w["word"].upper() for c in cues for w in (c.get("words") or [])]
+    exp_norm = [_norm_key(t) for t in expected_tokens if _norm_key(t)]
+    got_norm = [_norm_key(t) for t in cue_tokens if _norm_key(t)]
+    sm = difflib.SequenceMatcher(None, exp_norm, got_norm, autojunk=False)
+    matched = sum(b.size for b in sm.get_matching_blocks())
+    coverage = round(matched / max(1, len(exp_norm)), 4) if exp_norm else 1.0
+    durs = [round(float(c["end_s"]) - float(c["start_s"]), 4) for c in cues]
+    min_d = min(durs, default=0.0)
+    max_d = max(durs, default=0.0)
+    overlaps = sum(1 for i in range(len(cues) - 1) if cues[i]["end_s"] > cues[i + 1]["start_s"] + 1e-4)
+    return {
+        "cue_count": len(cues),
+        "word_coverage": coverage,
+        "min_cue_s": round(min_d, 3),
+        "max_cue_s": round(max_d, 3),
+        "overlaps": overlaps,
+        "ok": bool(coverage >= 0.98 and (not cues or min_d >= min_cue_limit_s) and max_d <= 2.0 and overlaps == 0),
+    }
+
+
 def compile_captions(
     words_tsv_path: Path,
     storyboard: Dict[str, Any],
     accent_color: Optional[str] = None,
     script_path: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
-    words = load_words_tsv(words_tsv_path)
+    words = _merge_whisper_symbols(load_words_tsv(words_tsv_path))
     resolved_script = script_path if script_path is not None else (words_tsv_path.parent / "script.md")
+    sc_words: List[str] = []
     if resolved_script.exists():
         sc_words = _extract_script_words(resolved_script)
         if sc_words:
@@ -275,6 +359,31 @@ def compile_captions(
     if cues and cues[-1]["end_s"] - cues[-1]["start_s"] > 2.0:
         cues[-1]["end_s"] = round(cues[-1]["start_s"] + 1.98, 3)
 
+    # Enforce minimum cue duration >= 0.25s so fast words are never skipped/flashed
+    idx = 0
+    while idx < len(cues):
+        dur = cues[idx]["end_s"] - cues[idx]["start_s"]
+        if dur < 0.25:
+            max_end = cues[idx + 1]["start_s"] if idx + 1 < len(cues) else (cues[idx]["start_s"] + 0.40)
+            if max_end - cues[idx]["start_s"] >= 0.25:
+                cues[idx]["end_s"] = round(min(cues[idx]["start_s"] + 0.30, max_end), 3)
+            elif idx + 1 < len(cues) and (cues[idx + 1]["end_s"] - cues[idx]["start_s"]) <= 2.0:
+                cues[idx + 1]["start_s"] = cues[idx]["start_s"]
+                cues[idx + 1]["words"] = cues[idx]["words"] + cues[idx + 1]["words"]
+                _finalize_cue_fields(cues[idx + 1], accent)
+                cues.pop(idx)
+                continue
+            elif idx > 0 and (cues[idx]["end_s"] - cues[idx - 1]["start_s"]) <= 2.0:
+                cues[idx - 1]["end_s"] = cues[idx]["end_s"]
+                cues[idx - 1]["words"] = cues[idx - 1]["words"] + cues[idx]["words"]
+                _finalize_cue_fields(cues[idx - 1], accent)
+                cues.pop(idx)
+                continue
+        idx += 1
+
+    for cid, c in enumerate(cues, start=1):
+        c["id"] = cid
+
     return cues
 
 
@@ -287,18 +396,19 @@ def main() -> int:
     args = parser.parse_args()
 
     sb = json.loads(Path(args.storyboard).read_text(encoding="utf-8-sig"))
+    sc_path = Path(args.script) if args.script else (Path(args.words).parent / "script.md")
     cues = compile_captions(
         Path(args.words),
         sb,
-        script_path=Path(args.script) if args.script else None,
+        script_path=sc_path if sc_path.exists() else None,
     )
-    max_dur = max((c["end_s"] - c["start_s"] for c in cues), default=0.0)
-    overlaps = sum(1 for i in range(len(cues) - 1) if cues[i]["end_s"] > cues[i + 1]["start_s"] + 1e-4)
+    exp = _extract_script_words(sc_path) if sc_path.exists() else [r["word"] for r in load_words_tsv(Path(args.words))]
+    stats = verify_caption_integrity(cues, exp)
 
     if args.out:
         Path(args.out).write_text(json.dumps(cues, indent=2), encoding="utf-8")
-    print(json.dumps({"cue_count": len(cues), "max_cue_s": round(max_dur, 3), "overlaps": overlaps}))
-    return 0 if overlaps == 0 and max_dur <= 2.0 else 1
+    print(json.dumps(stats))
+    return 0 if stats["ok"] else 1
 
 
 if __name__ == "__main__":

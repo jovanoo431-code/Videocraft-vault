@@ -245,7 +245,9 @@ def make_material(
         bump.inputs["Distance"].default_value = 0.02
         links.new(noise.outputs["Fac"], bump.inputs["Height"])
         links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
-        bsdf.inputs["Roughness"].default_value = 0.86 if mat_kind != "painted_plaster" else 0.72
+        bsdf.inputs["Roughness"].default_value = max(0.68, float(roughness)) if mat_kind == "concrete" else (0.86 if mat_kind == "asphalt" else 0.74)
+        if "Specular IOR Level" in bsdf.inputs:
+            bsdf.inputs["Specular IOR Level"].default_value = 0.18 if mat_kind in ("concrete", "asphalt") else 0.25
 
     elif mat_kind == "wood":
         wave = nt.nodes.new("ShaderNodeTexWave")

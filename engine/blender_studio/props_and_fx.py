@@ -35,6 +35,7 @@ PROP_CATALOG = (
 
 FX_CATALOG = (
     "coin_river_rain",
+    "money_burn_down",
     "electric_arcs",
     "shockwave_ring",
     "freeze_beam",
@@ -384,6 +385,39 @@ def build_props_and_fx(
                 cobj.keyframe_insert("location", frame=num_frames)
                 cobj.keyframe_insert("rotation_euler", frame=num_frames)
                 set_keyframe_interpolation(cobj, "BEZIER", "AUTO_CLAMPED")
+
+        elif ftype == "money_burn_down":
+            # Downward crimson crash shards + embers flanking/behind actor (NEVER falling onto actor head!)
+            down_m = make_material(f"FX_{idx}_burn_red", col_hex if col_hex != "#38BDF8" else "#EF4444", render_style, "neon_emission", emission_strength=2.2 * inten)
+            ember_m = make_material(f"FX_{idx}_ember", "#F97316", render_style, "neon_emission", emission_strength=2.6 * inten)
+            pt_mb = bpy.data.lights.new(f"FX_{idx}_mb_light", type="POINT")
+            pt_mb.energy = 70.0 * inten
+            pt_mb.color = (1.0, 0.24, 0.18)
+            if hasattr(pt_mb, "use_shadow"):
+                pt_mb.use_shadow = False
+            pt_mb_ob = bpy.data.objects.new(f"FX_{idx}_mb_light", pt_mb)
+            pt_mb_ob.location = (loc[0], loc[1] + 0.55, 1.45)
+            col.objects.link(pt_mb_ob)
+
+            rng = random.Random(404 + idx)
+            for bi in range(22):
+                side_x = rng.choice((-1.0, 1.0)) * rng.uniform(0.65, 1.45)
+                ry = loc[1] + rng.uniform(0.35, 1.05)
+                z0 = rng.uniform(1.8, 3.2)
+                z1 = max(0.15, z0 - rng.uniform(1.2, 2.2))
+                sh = _add_mesh_box(
+                    col,
+                    f"FX_{idx}_mb_{bi}",
+                    (loc[0] + side_x, ry, z0),
+                    (0.055, 0.025, rng.uniform(0.16, 0.34)),
+                    down_m if bi % 3 != 0 else ember_m,
+                    (rng.uniform(-14, 14), rng.uniform(-14, 14), rng.uniform(0, 45)),
+                    outline=False,
+                )
+                sh.keyframe_insert("location", frame=1)
+                sh.location = (loc[0] + side_x, ry, z1)
+                sh.keyframe_insert("location", frame=num_frames)
+                set_keyframe_interpolation(sh, "BEZIER", "AUTO_CLAMPED")
 
         elif ftype == "electric_arcs":
             # Subtle micro-sparks + soft point light anchored strictly on prop/hardware (never in front of actor faces!)

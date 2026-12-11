@@ -21,7 +21,7 @@ if str(ENGINE_DIR) not in sys.path:
 from blender_studio.blender_env import configure_eevee, enable_compositor_denoise  # noqa: E402
 from blender_studio.camera_director import setup_camera  # noqa: E402
 from blender_studio.character_rig import build_character  # noqa: E402
-from blender_studio.environments import ENV_CATALOG, build_environment, estimate_screen_width_ratio  # noqa: E402
+from blender_studio.environments import ENV_CATALOG, build_environment, estimate_screen_bounds  # noqa: E402
 from blender_studio.props_and_fx import build_props_and_fx  # noqa: E402
 
 
@@ -93,6 +93,54 @@ def render_single_shot(
     if len(env_slice) < num_frames:
         env_slice = env_slice + [0.0] * (num_frames - len(env_slice))
 
+    view_spec = dict(env_cfg["cam_views"].get(cam_view, ENV_CATALOG[env_name]["cam_views"]["hero_med"]))
+    shot_screens = shot.get("screens") or []
+    if shot_screens:
+        bounds_list = [
+            (
+                estimate_screen_bounds(env_name, cam_view, sc.get("slot", "bg_screen"), sc["template"], view_override=view_spec),
+                sc,
+            )
+            for sc in shot_screens
+        ]
+        max_b, best_sc = max(bounds_list, key=lambda x: x[0]["width_ratio"])
+        max_ratio = float(max_b["width_ratio"])
+        if max_ratio > 0.05 and max_ratio < 0.32:
+            old_lens = float(view_spec.get("lens", 36.0))
+            new_lens = min(56.0, round(old_lens * (0.38 / max(max_ratio, 0.12)), 1))
+            view_spec["lens"] = new_lens
+            sl_name = best_sc.get("slot", "bg_screen")
+            scr_loc = env_cfg["slots"].get(sl_name, env_cfg["slots"].get("bg_screen", {})).get("loc")
+            if scr_loc:
+                tgt = list(view_spec["target"])
+                view_spec["target"] = [
+                    round(tgt[0] * 0.45 + float(scr_loc[0]) * 0.55, 3),
+                    round(tgt[1] * 0.50 + float(scr_loc[1]) * 0.50, 3),
+                    round(tgt[2] * 0.45 + float(scr_loc[2]) * 0.55, 3),
+                ]
+            print(f"[AUTO_CAM_TIGHTEN] {shot['id']} screen_ratio={max_ratio*100:.1f}% < 32% -> lens {old_lens}->{new_lens}")
+            max_b = estimate_screen_bounds(env_name, cam_view, best_sc.get("slot", "bg_screen"), best_sc["template"], view_override=view_spec)
+
+        # Pull camera back if screen bezel overflows horizontal safe bounds [0.04..0.96]
+        if max_b["left_u"] < 0.98 and max_b["right_u"] > 0.02 and (max_b["left_u"] < 0.04 or max_b["right_u"] > 0.96):
+            orig_loc = [float(x) for x in view_spec["loc"]]
+            tgt = [float(x) for x in view_spec["target"]]
+            sl_name = best_sc.get("slot", "bg_screen")
+            scr_loc = env_cfg["slots"].get(sl_name, env_cfg["slots"].get("bg_screen", {})).get("loc")
+            if scr_loc:
+                tgt[0] = round(tgt[0] * 0.4 + float(scr_loc[0]) * 0.6, 3)
+            for mult in (1.12, 1.24, 1.38, 1.54, 1.72, 1.90):
+                cand_view = {
+                    "loc": [round(tgt[i] + (orig_loc[i] - tgt[i]) * mult, 3) for i in range(3)],
+                    "target": tgt,
+                    "lens": float(view_spec.get("lens", 34.0)),
+                }
+                cb = estimate_screen_bounds(env_name, cam_view, sl_name, best_sc["template"], view_override=cand_view)
+                view_spec = cand_view
+                if cb["left_u"] >= 0.05 and cb["right_u"] <= 0.95:
+                    print(f"[AUTO_CAM_PULLBACK] {shot['id']} bezel clipped ({max_b['left_u']}..{max_b['right_u']}) -> pullback {mult:.2f}x ({cb['left_u']}..{cb['right_u']})")
+                    break
+
     actors_assets = shot_assets.get("actors") or {}
     for a in shot.get("actors") or []:
         aid = str(a["id"])
@@ -110,33 +158,10 @@ def render_single_shot(
             render_style=render_style,
             look_target_loc=look_target,
             lighting_mood=lighting_mood,
+            cam_loc=tuple(float(x) for x in view_spec["loc"]),
+            cam_view=cam_view,
         )
 
-    view_spec = dict(env_cfg["cam_views"].get(cam_view, ENV_CATALOG[env_name]["cam_views"]["hero_med"]))
-    shot_screens = shot.get("screens") or []
-    if shot_screens:
-        ratios = [
-            (
-                estimate_screen_width_ratio(env_name, cam_view, sc.get("slot", "bg_screen"), sc["template"], view_override=view_spec),
-                sc,
-            )
-            for sc in shot_screens
-        ]
-        max_ratio, best_sc = max(ratios, key=lambda x: x[0])
-        if max_ratio < 0.32:
-            old_lens = float(view_spec.get("lens", 36.0))
-            new_lens = min(56.0, round(old_lens * (0.38 / max(max_ratio, 0.12)), 1))
-            view_spec["lens"] = new_lens
-            sl_name = best_sc.get("slot", "bg_screen")
-            scr_loc = env_cfg["slots"].get(sl_name, env_cfg["slots"].get("bg_screen", {})).get("loc")
-            if scr_loc:
-                tgt = list(view_spec["target"])
-                view_spec["target"] = [
-                    round(tgt[0] * 0.45 + float(scr_loc[0]) * 0.55, 3),
-                    round(tgt[1] * 0.50 + float(scr_loc[1]) * 0.50, 3),
-                    round(tgt[2] * 0.45 + float(scr_loc[2]) * 0.55, 3),
-                ]
-            print(f"[AUTO_CAM_TIGHTEN] {shot['id']} screen_ratio={max_ratio*100:.1f}% < 32% -> lens {old_lens}->{new_lens}")
     setup_camera(
         scene,
         view_spec,

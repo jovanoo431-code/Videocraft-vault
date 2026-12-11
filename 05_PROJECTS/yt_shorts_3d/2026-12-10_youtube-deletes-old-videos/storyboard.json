@@ -1,0 +1,396 @@
+{
+  "meta": {
+    "slug": "2026-12-10_youtube-deletes-old-videos",
+    "title": "What if YouTube deleted every video older than 5 years?",
+    "world_render_style": "hybrid_textured",
+    "caption_accent_color": "#FF2A5F",
+    "voice_file": "voice_48k.wav",
+    "music_track": "auto",
+    "rehook_drop_s": 25.28,
+    "fps": 30
+  },
+  "cast": {
+    "alex": {
+      "skin": "#F4C8A8",
+      "hair_style": "curly_top",
+      "hair_color": "#3B2820",
+      "outfit_style": "hoodie",
+      "outfit_color": "#7C3AED",
+      "accent_color": "#FACC15",
+      "accessories": ["headphones"]
+    },
+    "maya": {
+      "skin": "#EAB896",
+      "hair_style": "bob",
+      "hair_color": "#111827",
+      "outfit_style": "knit_sweater",
+      "outfit_color": "#0EA5E9",
+      "accent_color": "#FF2A5F",
+      "accessories": ["glasses"]
+    },
+    "exec": {
+      "skin": "#F4C8A8",
+      "hair_style": "side_part",
+      "hair_color": "#1E293B",
+      "outfit_style": "shirt_tie",
+      "outfit_color": "#1E3A5F",
+      "accent_color": "#EF4444",
+      "accessories": ["glasses", "lanyard_badge"]
+    }
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "start_s": 0.0,
+      "end_s": 1.7,
+      "kind": "3d",
+      "env": "tech_lab_vault",
+      "cam_view": "hero_med",
+      "cam_move": "push_in",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "alex", "slot": "center_hero", "pose": "talk_gesturing", "expr": "shocked", "speaking": true, "offset": [-0.52, 0.10, 0.0] }
+      ],
+      "screens": [
+        { "template": "video_grid_vanish", "title": "YOUTUBE PURGE", "start_val": 14.8, "end_val": 2.1, "suffix": "B" }
+      ],
+      "sfx": ["boom"]
+    },
+    {
+      "id": "S02",
+      "start_s": 1.7,
+      "end_s": 3.3,
+      "kind": "3d",
+      "env": "city_skyline",
+      "cam_view": "hero_med",
+      "cam_move": "dutch_punch",
+      "lighting_mood": "neon_hype",
+      "actors": [
+        { "id": "exec", "slot": "center_hero", "pose": "point_up", "expr": "shocked", "speaking": true, "offset": [-0.56, -0.15, 0.0] }
+      ],
+      "screens": [
+        { "template": "timeline_wipe", "title": "YOUTUBE ARCHIVE", "subtitle": "ONLY 2021-2026", "rows": ["2005", "2021", "2026"] }
+      ],
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S03",
+      "start_s": 3.3,
+      "end_s": 5.7,
+      "kind": "3d",
+      "env": "tech_lab_vault",
+      "cam_view": "wide_establish",
+      "cam_move": "impact_shake",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "exec", "slot": "left_actor", "pose": "hands_on_head_panic", "expr": "shocked", "speaking": true }
+      ],
+      "screens": [
+        { "template": "breaking_ticker", "title": "80% VIDEOS GONE", "subtitle": "BREAKING NEWS", "start_val": 14.8, "end_val": 2.1, "suffix": "B" }
+      ],
+      "fx": [
+        { "type": "shockwave_ring", "color": "#38BDF8", "intensity": 1.1 }
+      ],
+      "sfx": ["click", "boom"]
+    },
+    {
+      "id": "S04",
+      "start_s": 5.7,
+      "end_s": 7.9,
+      "kind": "3d",
+      "env": "warehouse_giant",
+      "cam_view": "wide_establish",
+      "cam_move": "orbit_left",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "maya", "slot": "left_actor", "pose": "talk_gesturing", "expr": "worried", "speaking": true, "offset": [-0.20, -0.25, 0.0] }
+      ],
+      "screens": [
+        { "template": "error_404_wall", "title": "MUSIC WIPED", "subtitle": "404 NOT FOUND", "start_val": 0, "end_val": 100, "suffix": "%" }
+      ],
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S05",
+      "start_s": 7.9,
+      "end_s": 9.38,
+      "kind": "3d",
+      "env": "bedroom_desk",
+      "cam_view": "closeup_reaction",
+      "cam_move": "push_in",
+      "lighting_mood": "neon_hype",
+      "actors": [
+        { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "shocked", "sweat_drop": true, "speaking": true }
+      ],
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S06",
+      "start_s": 9.38,
+      "end_s": 11.12,
+      "kind": "3d",
+      "env": "suburban_street",
+      "cam_view": "wide_establish",
+      "cam_move": "orbit_right",
+      "lighting_mood": "moody_overcast",
+      "actors": [
+        { "id": "maya", "slot": "left_actor", "pose": "talk_gesturing", "expr": "worried", "speaking": true, "offset": [0.12, -0.10, 0.0] }
+      ],
+      "screens": [
+        { "template": "video_grid_vanish", "title": "MEMES ERASED", "start_val": 9.4, "end_val": 0.8, "suffix": "B" }
+      ],
+      "sfx": ["pop"]
+    },
+    {
+      "id": "S07",
+      "start_s": 11.12,
+      "end_s": 13.16,
+      "kind": "3d",
+      "env": "retail_store",
+      "cam_view": "screen_closeup",
+      "cam_move": "dutch_punch",
+      "lighting_mood": "dramatic_lab",
+      "screens": [
+        { "template": "timeline_wipe", "title": "GAMING ARCHIVE", "subtitle": "ALL WIPED", "rows": ["2007", "2021", "2026"] }
+      ],
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S08",
+      "start_s": 13.16,
+      "end_s": 15.34,
+      "kind": "3d",
+      "env": "bedroom_desk",
+      "cam_view": "two_shot",
+      "cam_move": "push_in",
+      "lighting_mood": "bright_day",
+      "actors": [
+        { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "worried", "look_at": "maya", "speaking": true },
+        { "id": "maya", "slot": "right_actor", "pose": "stand_idle", "expr": "deadpan", "look_at": "alex", "speaking": false }
+      ],
+      "sfx": ["click"]
+    },
+    {
+      "id": "S09",
+      "start_s": 15.34,
+      "end_s": 17.64,
+      "kind": "3d",
+      "env": "bedroom_desk",
+      "cam_view": "screen_closeup",
+      "cam_move": "impact_shake",
+      "lighting_mood": "dramatic_lab",
+      "screens": [
+        { "template": "error_404_wall", "title": "2016 TUTORIAL", "subtitle": "PAGE 404", "start_val": 0, "end_val": 100, "suffix": "%" }
+      ],
+      "sfx": ["boom"]
+    },
+    {
+      "id": "S10",
+      "start_s": 17.64,
+      "end_s": 19.84,
+      "kind": "3d",
+      "env": "bedroom_desk",
+      "cam_view": "closeup_reaction",
+      "cam_move": "pull_back",
+      "lighting_mood": "moody_overcast",
+      "actors": [
+        { "id": "maya", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "deadpan", "speaking": true }
+      ],
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S11",
+      "start_s": 19.84,
+      "end_s": 22.0,
+      "kind": "3d",
+      "env": "city_skyline",
+      "cam_view": "wide_establish",
+      "cam_move": "orbit_left",
+      "lighting_mood": "moody_overcast",
+      "actors": [
+        { "id": "exec", "slot": "left_actor", "pose": "talk_gesturing", "expr": "worried", "speaking": true }
+      ],
+      "screens": [
+        { "template": "live_feed_wall", "title": "ARCHIVE STATUS", "rows": ["CODING 404", "CAR FIX 404", "MATH 404", "DOCS WIPED"] }
+      ],
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S12",
+      "start_s": 22.0,
+      "end_s": 24.55,
+      "kind": "3d",
+      "env": "tech_lab_vault",
+      "cam_view": "low_dramatic",
+      "cam_move": "crane_up",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "alex", "slot": "center_hero", "pose": "talk_gesturing", "expr": "worried", "speaking": true, "offset": [-0.46, 0.05, 0.0] }
+      ],
+      "screens": [
+        { "template": "progress_upgrade", "title": "HISTORY WIPED", "subtitle": "ARCHIVES LOST", "start_val": 100, "end_val": 12 }
+      ],
+      "sfx": ["riser"]
+    },
+    {
+      "id": "S13",
+      "start_s": 24.55,
+      "end_s": 26.85,
+      "kind": "3d",
+      "env": "warehouse_giant",
+      "cam_view": "closeup_reaction",
+      "cam_move": "push_in",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "alex", "slot": "center_hero", "pose": "stand_idle", "expr": "shocked", "sweat_drop": true, "speaking": true }
+      ],
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S14",
+      "start_s": 26.85,
+      "end_s": 29.2,
+      "kind": "3d",
+      "env": "warehouse_giant",
+      "cam_view": "hero_med",
+      "cam_move": "orbit_right",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "exec", "slot": "center_hero", "pose": "point_up", "expr": "angry", "speaking": true, "offset": [-0.56, -0.15, 0.0] }
+      ],
+      "screens": [
+        { "template": "breaking_ticker", "title": "LINKS BROKEN", "subtitle": "DOMINO EFFECT", "start_val": 100, "end_val": 48, "suffix": "%" }
+      ],
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S15",
+      "start_s": 29.2,
+      "end_s": 30.95,
+      "kind": "comic_2d",
+      "comic_card": {
+        "headline": "80% WIPED!",
+        "subline": "ONE CLICK",
+        "bg_primary": "#EF4444",
+        "bg_secondary": "#FACC15",
+        "accent_color": "#FFFFFF",
+        "icon": "bolt"
+      },
+      "sfx": ["pop"]
+    },
+    {
+      "id": "S16",
+      "start_s": 30.95,
+      "end_s": 33.4,
+      "kind": "3d",
+      "env": "suburban_street",
+      "cam_view": "hero_med",
+      "cam_move": "pull_back",
+      "lighting_mood": "moody_overcast",
+      "actors": [
+        { "id": "maya", "slot": "curb_seat", "pose": "sit_curb_sad", "expr": "sad_curb", "speaking": true }
+      ],
+      "fx": [
+        { "type": "coin_river_rain", "variant": "gold", "intensity": 1.0 }
+      ],
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S17",
+      "start_s": 33.4,
+      "end_s": 35.88,
+      "kind": "3d",
+      "env": "warehouse_giant",
+      "cam_view": "two_shot",
+      "cam_move": "push_in",
+      "lighting_mood": "neon_hype",
+      "actors": [
+        { "id": "exec", "slot": "left_actor", "pose": "talk_gesturing", "expr": "worried", "look_at": "alex", "speaking": true },
+        { "id": "alex", "slot": "right_actor", "pose": "hands_on_head_panic", "expr": "shocked", "look_at": "exec", "speaking": false }
+      ],
+      "screens": [
+        { "template": "error_404_wall", "title": "TRAINING DATA", "subtitle": "SOURCE MISSING", "start_val": 0, "end_val": 100, "suffix": "%" }
+      ],
+      "sfx": ["riser"]
+    },
+    {
+      "id": "S18",
+      "start_s": 35.88,
+      "end_s": 38.45,
+      "kind": "3d",
+      "env": "city_skyline",
+      "cam_view": "drone_high",
+      "cam_move": "drone_flyover",
+      "lighting_mood": "neon_hype",
+      "actors": [
+        { "id": "exec", "slot": "center_hero", "pose": "point_up", "expr": "worried", "speaking": true, "offset": [-0.56, -0.15, 0.0] }
+      ],
+      "screens": [
+        { "template": "video_grid_vanish", "title": "AI LOOP ERROR", "start_val": 100, "end_val": 14, "suffix": "%" }
+      ],
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S19",
+      "start_s": 38.45,
+      "end_s": 40.55,
+      "kind": "3d",
+      "env": "tech_lab_vault",
+      "cam_view": "hero_med",
+      "cam_move": "dutch_punch",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "alex", "slot": "center_hero", "pose": "stand_idle", "expr": "deadpan", "speaking": true, "offset": [-0.54, 0.05, 0.0] }
+      ],
+      "screens": [
+        { "template": "progress_upgrade", "title": "SERVER SPACE", "subtitle": "50% FREED", "start_val": 10, "end_val": 50 }
+      ],
+      "sfx": ["click"]
+    },
+    {
+      "id": "S20",
+      "start_s": 40.55,
+      "end_s": 42.68,
+      "kind": "3d",
+      "env": "retail_store",
+      "cam_view": "wide_establish",
+      "cam_move": "orbit_left",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "maya", "slot": "left_actor", "pose": "talk_gesturing", "expr": "smug", "speaking": true, "offset": [-0.15, -0.35, 0.0] }
+      ],
+      "screens": [
+        { "template": "timeline_wipe", "title": "ONE DECADE", "subtitle": "ERASED FOREVER", "rows": ["2010", "2020", "2026"] }
+      ],
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S21",
+      "start_s": 42.68,
+      "end_s": 44.8,
+      "kind": "3d",
+      "env": "city_skyline",
+      "cam_view": "hero_med",
+      "cam_move": "push_in",
+      "lighting_mood": "neon_hype",
+      "actors": [
+        { "id": "exec", "slot": "center_hero", "pose": "arms_raised_celebrate", "expr": "smug", "speaking": true }
+      ],
+      "sfx": ["boom"]
+    },
+    {
+      "id": "S22",
+      "start_s": 44.8,
+      "end_s": 46.5,
+      "kind": "3d",
+      "env": "warehouse_giant",
+      "cam_view": "closeup_reaction",
+      "cam_move": "push_in",
+      "lighting_mood": "neon_hype",
+      "actors": [
+        { "id": "alex", "slot": "center_hero", "pose": "point_up", "expr": "smug", "speaking": true }
+      ],
+      "sfx": ["pop"]
+    }
+  ]
+}

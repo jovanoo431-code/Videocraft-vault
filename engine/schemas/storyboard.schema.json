@@ -188,7 +188,8 @@
                 "suffix": { "type": "string" },
                 "year": { "type": "string" },
                 "accent_color": { "type": "string" },
-                "rows": { "type": "array", "items": { "type": "string" } }
+                "rows": { "type": "array", "items": { "type": "string" } },
+                "tiles": { "type": "array", "items": { "type": "string" } }
               }
             }
           },
@@ -231,7 +232,7 @@
               "properties": {
                 "type": {
                   "type": "string",
-                  "enum": ["coin_river_rain", "electric_arcs", "shockwave_ring", "freeze_beam"]
+                  "enum": ["coin_river_rain", "money_burn_down", "electric_arcs", "shockwave_ring", "freeze_beam"]
                 },
                 "slot": { "type": "string" },
                 "variant": { "type": "string" },

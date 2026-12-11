@@ -1,8 +1,8 @@
-# STORY_CHEATSHEET v5.3
-Pipe: `script.md`->`voice_pipeline.py`->`storyboard.json`->`sanitize_story.py`->`render_story.py --precheck`->`--render`(`READY_FOR_YOUTUBE`).
-Captions: NEVER write `captions[]`; auto-compiled from `words.tsv`(`viral-3d-pop`, hidden on `comic_2d`).
-6-Beat(45-52s,135-160w): B1 Hook 0-4s->B2 Impact 4-12s->B3 Dialog 12-21s->B4 Escalate+ReHook 21-29s(`rehook_drop_s` 48-58%)->B5 Mechanism 29-41s->B6 Paradox 41-50s.
-Rules: S01<=1.8s(err>2s)+dynamic `cam_move`(push_in/dutch_punch/crane_up/orbit_left/orbit_right/impact_shake); 0-15s<=2.5s; rest<=3s(warn>2.6s); `rehook_drop_s` 42-62%(err>62%) frontal; max 1 `comic_2d`; max 5x/env & 2 consec `(env,cam_view)`; no dup screens; `price_sign` `start!=end`; `coin_river_rain`=money ONLY; screens>=32% width & <=3w/label; offset `center_hero` before screens; 8smp+OIDN+Bloom; inspect `_precheck`+`_precheck_hd`; 0 XYZ.
+# STORY_CHEATSHEET v5.4
+Pipe: `script.md`->`voice_pipeline.py`->`storyboard.json`->`sanitize_story.py`->`render_story.py --precheck`->`--render`.
+Captions: auto-compiled (`words.tsv`+`script.md`, `80%` kept, min 0.25s, +0.40s tail); NEVER write `captions[]`.
+6-Beat(45-52s,135-160w): B1 0-4s->B2 4-12s->B3 12-21s->B4 ReHook 21-29s(48-58%)->B5 29-41s->B6 41-50s.
+Rules: S01<=1.8s+dyn cam; 0-15s<=2.5s; rest<=3s; `rehook_drop_s` 42-62% frontal; max 1 `comic_2d`(audio-synced); max 4x/env & 2 consec `(env,cam)`; `MOOD_MISMATCH`(no happy/celebrate on loss/wiped); `SCREEN_DIRECTION_BUG`(WIPED/LOST rises 0->80); no dup screens; `price_sign` `start!=end`; `coin_river_rain`=gains, loss=`money_burn_down`; `retail_store`=shops, `tech_lab_vault`=servers/code; `video_grid_vanish` `tiles[]`; screens>=32% inside `[4..96%]`; offset `center_hero` before screens; 8smp+OIDN+Bloom; check `_precheck`+`_precheck_hd`; 0 XYZ.
 
 ## Catalog
 - style: hybrid_textured|cel_comic (`render_style_override`), `music_track`: "auto"
@@ -16,7 +16,7 @@ Rules: S01<=1.8s(err>2s)+dynamic `cam_move`(push_in/dutch_punch/crane_up/orbit_l
 - hair: short_neat,spiky,side_part,curly_top,hooded_none,bald,bob
 - outfit: knit_sweater,hoodie,shirt_tie,hivis_vest,flannel,mystery_hood,tshirt
 - acc: headphones,hard_hat,beanie,glasses,megaphone,lanyard_badge,hood_shadow,smartphone
-- screen: counter_hero,progress_upgrade,task_manager,stadium_flipboard,live_feed_wall,price_sign,hang_tag,countdown_clock,desk_calendar,video_grid_vanish(2x3 DELETED),error_404_wall(404+bar),breaking_ticker(NEWS+stat),timeline_wipe(era wipe)
+- screen: counter_hero,progress_upgrade,task_manager,stadium_flipboard,live_feed_wall,price_sign,hang_tag,countdown_clock,desk_calendar,video_grid_vanish(`tiles[]`),error_404_wall,breaking_ticker,timeline_wipe
 - prop: object_pile(ram/coins/boxes/cash),giant_padlock,quantum_chandelier,truck_stage,freeze_console,pallet_stacks
-- fx: coin_river_rain,electric_arcs,shockwave_ring,freeze_beam
+- fx: coin_river_rain,money_burn_down,electric_arcs,shockwave_ring,freeze_beam
 - sfx: whoosh,pop,thud,boom,coin_cascade,zap,tick,riser,alarm,freeze,click,lever,cash_register,glimmer

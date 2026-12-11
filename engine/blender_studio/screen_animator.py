@@ -149,12 +149,21 @@ def _draw_fit_centered(
     _draw_centered(draw, cx, cy, text, fnt, fill=fill, stroke_width=stroke_width, stroke_fill=stroke_fill)
 
 
+_DAMAGE_WORDS = ("WIPED", "BROKEN", "ERASED", "LOST", "DELETED", "CRASH", "FAIL", "GONE", "BURN", "DROP", "REMOVED")
+
+
+def _is_damage_screen(title: str, subtitle: str) -> bool:
+    blob = f"{title} {subtitle}".upper()
+    return any(k in blob for k in _DAMAGE_WORDS)
+
+
 def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Image.Image:
     tpl = spec["template"]
     accent = _hex(spec.get("accent_color", "#FACC15"), (250, 204, 21))
     title = str(spec.get("title", "STATUS")).strip().upper()
     subtitle = str(spec.get("subtitle", "")).strip().upper()
     p_eased = _ease_out(min(1.0, prog / 0.65))
+    is_dmg = _is_damage_screen(title, subtitle)
 
     bg_dark = (11, 16, 32)  # #0B1020
     col_white = (255, 255, 255)
@@ -228,20 +237,23 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
     if tpl == "progress_upgrade":
         img = Image.new("RGB", (w, h), bg_dark)
         d = ImageDraw.Draw(img)
-        d.rectangle([12, 12, w - 12, h - 12], outline=accent, width=8)
+        border_c = col_red if is_dmg else accent
+        d.rectangle([12, 12, w - 12, h - 12], outline=border_c, width=8)
         _draw_fit_centered(d, w // 2, 78, _short_words(title, 3), w - 64, 78, 58, "bold", col_white)
         sv = float(spec.get("start_val", 0))
         ev = float(spec.get("end_val", 100))
         val = sv + (ev - sv) * p_eased
+        val_col = col_red if is_dmg else col_yellow
         _draw_fit_centered(
             d, w // 2, 222,
             _fmt_num(val, {**spec, "suffix": spec.get("suffix", "%")}),
-            w - 64, 190, 168, "impact", col_yellow,
+            w - 64, 190, 168, "impact", val_col,
         )
         bar_x0, bar_y0, bar_x1, bar_y1 = 60, 340, w - 60, 422
         d.rounded_rectangle([bar_x0, bar_y0, bar_x1, bar_y1], radius=22, fill=(24, 34, 58), outline=col_white, width=4)
         fill_w = max(24, int((bar_x1 - bar_x0 - 12) * max(0.0, min(1.0, val / 100.0))))
-        d.rounded_rectangle([bar_x0 + 6, bar_y0 + 6, bar_x0 + 6 + fill_w, bar_y1 - 6], radius=16, fill=col_red if ev > sv and val > 75 else accent)
+        bar_col = col_red if is_dmg else ((34, 197, 94) if ev > sv else accent)
+        d.rounded_rectangle([bar_x0 + 6, bar_y0 + 6, bar_x0 + 6 + fill_w, bar_y1 - 6], radius=16, fill=bar_col)
         if subtitle:
             _draw_fit_centered(d, w // 2, 476, _short_words(subtitle, 3), w - 72, 56, 42, "bold", col_white)
         return img
@@ -361,13 +373,14 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
         d.rounded_rectangle([610, 24, w - 28, 96], radius=12, fill=(38, 14, 24), outline=col_red, width=4)
         _draw_fit_centered(d, (610 + w - 28) // 2, 60, count_txt, w - 658, 58, 50, "impact", col_yellow)
 
-        card_labels = spec.get("rows") or ["2007 VLOG", "2009 HIT", "2012 GUIDE", "2015 GAME", "2018 MEME", "2020 LIVE"]
+        card_labels = spec.get("tiles") or spec.get("rows") or ["CLIP #1", "CLIP #2", "CLIP #3", "CLIP #4", "CLIP #5", "CLIP #6"]
         thumb_cols = [(56, 189, 248), (250, 204, 21), (34, 197, 94), (217, 70, 239), (249, 115, 22), (99, 102, 241)]
         del_count = min(6, int(prog * 6.5))
         cols, rows_n = 3, 2
-        pad_x, pad_y = 28, 20
+        pad_x, pad_y = 26, 20
         cw = (w - 56 - (cols - 1) * pad_x) // cols
         ch = (h - 134 - pad_y) // rows_n
+        inner_pad_w = int(cw * 0.78)  # >= 11% margin per side
         for idx in range(6):
             r, c = divmod(idx, cols)
             x0 = 28 + c * (cw + pad_x)
@@ -376,17 +389,17 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
             is_del = idx < del_count
             card_bg = (30, 34, 48) if is_del else thumb_cols[idx % len(thumb_cols)]
             d.rounded_rectangle([x0, y0, x1, y1], radius=14, fill=card_bg, outline=col_red if is_del else col_white, width=5 if is_del else 3)
-            lbl = _short_words(str(card_labels[idx % len(card_labels)]), 2).upper()
+            raw_lbl = str(card_labels[idx % len(card_labels)]).strip().upper()[:12]
             if is_del:
-                d.line([x0 + 14, y0 + 14, x1 - 14, y1 - 14], fill=(127, 29, 29), width=6)
-                d.line([x1 - 14, y0 + 14, x0 + 14, y1 - 14], fill=(127, 29, 29), width=6)
-                d.rounded_rectangle([x0 + 16, y0 + ch // 2 - 34, x1 - 16, y0 + ch // 2 + 34], radius=8, fill=col_red, outline=col_white, width=3)
-                _draw_fit_centered(d, x0 + cw // 2, y0 + ch // 2, "DELETED", cw - 44, 52, 42, "impact", col_white)
+                d.line([x0 + 16, y0 + 16, x1 - 16, y1 - 16], fill=(127, 29, 29), width=5)
+                d.line([x1 - 16, y0 + 16, x0 + 16, y1 - 16], fill=(127, 29, 29), width=5)
+                d.rounded_rectangle([x0 + 18, y0 + ch // 2 - 32, x1 - 18, y0 + ch // 2 + 32], radius=8, fill=col_red, outline=col_white, width=3)
+                _draw_fit_centered(d, x0 + cw // 2, y0 + ch // 2, "DELETED", int(cw * 0.74), 48, 40, "impact", col_white, min_size=16)
             else:
                 d.ellipse([x0 + cw // 2 - 26, y0 + 22, x0 + cw // 2 + 26, y0 + 74], fill=(11, 16, 32))
                 d.polygon([(x0 + cw // 2 - 8, y0 + 34), (x0 + cw // 2 - 8, y0 + 62), (x0 + cw // 2 + 16, y0 + 48)], fill=col_white)
                 d.rectangle([x0 + 8, y1 - 54, x1 - 8, y1 - 8], fill=(11, 16, 32))
-                _draw_fit_centered(d, x0 + cw // 2, y1 - 31, lbl, cw - 24, 38, 32, "bold", col_white)
+                _draw_fit_centered(d, x0 + cw // 2, y1 - 31, raw_lbl, inner_pad_w, 36, 30, "bold", col_white, min_size=16)
         return img
 
     if tpl == "error_404_wall":
@@ -424,13 +437,13 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
         val = sv + (ev - sv) * p_eased
         falling = ev < sv
         arrow = "▼ " if falling else "▲ "
-        stat_col = col_red if falling else col_yellow
+        stat_col = col_red if (falling or is_dmg) else col_yellow
         d.rounded_rectangle([54, 290, w - 54, 494], radius=20, fill=(20, 26, 46), outline=stat_col, width=5)
         _draw_fit_centered(d, w // 2, 392, arrow + _fmt_num(val, spec), w - 140, 175, 162, "impact", stat_col)
         return img
 
     if tpl == "timeline_wipe":
-        img = Image.new("RGB", (w, h), bg_dark)
+        img = Image.new("RGBA", (w, h), (*bg_dark, 255))
         d = ImageDraw.Draw(img)
         d.rectangle([12, 12, w - 12, h - 12], outline=col_yellow, width=8)
         _draw_fit_centered(d, w // 2, 72, _short_words(title, 3), w - 64, 74, 58, "impact", col_white)
@@ -443,23 +456,31 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
         split_x = bx0 + int((bx1 - bx0) * 0.68)
         wipe_x = bx0 + int((split_x - bx0) * min(1.0, prog / 0.72))
 
-        # Left wiped era (2005 -> 2021)
-        d.rounded_rectangle([bx0, by0, split_x - 8, by1], radius=16, fill=(36, 20, 30), outline=col_red, width=5)
+        # Left wiped era base + soft alpha hatch overlay underneath crisp stroked year text
+        d.rounded_rectangle([bx0, by0, split_x - 8, by1], radius=16, fill=(44, 18, 28, 255), outline=col_red, width=5)
+        hatch = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        hd = ImageDraw.Draw(hatch)
         if wipe_x > bx0 + 12:
-            d.rounded_rectangle([bx0 + 4, by0 + 4, wipe_x, by1 - 4], radius=12, fill=(185, 28, 28))
+            hd.rounded_rectangle([bx0 + 4, by0 + 4, wipe_x, by1 - 4], radius=12, fill=(185, 28, 28, 150))
             for sx in range(bx0 + 24, wipe_x - 10, 44):
-                d.line([sx, by0 + 14, sx - 26, by1 - 14], fill=(252, 165, 165), width=6)
-        _draw_fit_centered(d, (bx0 + split_x) // 2, (by0 + by1) // 2, f"{y0_lbl} — {ym_lbl}", split_x - bx0 - 40, 82, 64, "impact", col_white)
+                hd.line([sx, by0 + 12, sx - 26, by1 - 12], fill=(252, 165, 165, 90), width=6)
+        img = Image.alpha_composite(img, hatch)
+        d = ImageDraw.Draw(img)
+        _draw_fit_centered(
+            d, (bx0 + split_x) // 2, (by0 + by1) // 2,
+            f"{y0_lbl} — {ym_lbl}", split_x - bx0 - 40, 82, 64, "impact",
+            col_white, stroke_width=5, stroke_fill=(0, 0, 0),
+        )
 
         # Right surviving era (2021 -> 2026)
-        d.rounded_rectangle([split_x + 8, by0, bx1, by1], radius=16, fill=(14, 54, 38), outline=(34, 197, 94), width=5)
+        d.rounded_rectangle([split_x + 8, by0, bx1, by1], radius=16, fill=(14, 54, 38, 255), outline=(34, 197, 94), width=5)
         _draw_fit_centered(d, (split_x + bx1) // 2, (by0 + by1) // 2, f"{ym_lbl}—{y1_lbl}", bx1 - split_x - 28, 70, 52, "impact", col_yellow)
 
         # Bottom verdict pill
         pill = _short_words(subtitle or f"ONLY {ym_lbl}-{y1_lbl} LEFT", 3)
         d.rounded_rectangle([96, 368, w - 96, 476], radius=18, fill=col_red, outline=col_white, width=4)
         _draw_fit_centered(d, w // 2, 422, pill, w - 230, 74, 58, "impact", col_white)
-        return img
+        return img.convert("RGB")
 
     # desk_calendar
     img = Image.new("RGB", (w, h), (245, 243, 238))

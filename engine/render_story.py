@@ -451,11 +451,11 @@ def _build_story_audio(
         mix_labels.append(f"[sfx{nxt}]")
         nxt += 1
 
-    out_st = max(0.0, exact_dur_s - 0.006)
+    out_st = max(0.0, exact_dur_s - 0.08)
     fg.append(
         f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,"
         f"alimiter=limit=0.82:level=disabled,apad,atrim=0:{exact_dur_s:.6f},"
-        f"afade=t=out:st={out_st:.6f}:d=0.006[aout]"
+        f"afade=t=out:st={out_st:.6f}:d=0.080[aout]"
     )
     _run_cmd([
         "ffmpeg", "-y", "-loglevel", "error",
@@ -479,6 +479,8 @@ def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: f
     fps = int(meta.get("fps", 30))
     accent = meta.get("caption_accent_color", "#FACC15")
     cues = compile_captions(words_tsv, story, accent_color=accent, script_path=script_path)
+    if cues:
+        cues[-1]["end_s"] = round(max(cues[-1]["end_s"], min(exact_dur_s - 0.04, cues[-1]["start_s"] + 1.98)), 3)
     total_frames = max(1, int(round(exact_dur_s * fps)))
 
     comic_cards = []
@@ -581,6 +583,19 @@ def render_story(
     env_json = story_dir / "speech_envelope.json"
     envelope_frames = json.loads(env_json.read_text(encoding="utf-8")).get("frames", []) if env_json.exists() else []
     words_tsv = story_dir / "words.tsv"
+
+    # Guarantee 0.40s clean tail after last spoken word so final syllable is never cut off
+    if words_tsv.exists() and story.get("shots"):
+        w_lines = [ln for ln in words_tsv.read_text(encoding="utf-8-sig").splitlines()[1:] if ln.strip()]
+        if w_lines:
+            try:
+                last_word_end = float(w_lines[-1].split("\t")[1])
+                min_tail_end = round(last_word_end + 0.40, 2)
+                last_sh = story["shots"][-1]
+                if float(last_sh["end_s"]) < min_tail_end and (min_tail_end - float(last_sh["start_s"])) <= 3.0:
+                    last_sh["end_s"] = min_tail_end
+            except Exception:
+                pass
 
     blender_info = probe_blender_version()
     blender_exe = Path(blender_info["path"])
