@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-0-Token Caption Compiler for VideoCraft-Vault v5.1 (Real Studio Rescue).
+0-Token Caption Compiler for VideoCraft-Vault v6.0 (True Cinema & Numeric Precision).
 Compiles ALL Remotion `viral-3d-pop` caption cues from `words.tsv` + `script.md` + `storyboard.json`:
-- Forced alignment via `difflib.SequenceMatcher` against `script.md` guarantees 0-error exact wording
-  (`AI`, `RAM`, `1-bit`, `Task Manager`, `64GB`, `99%`, zero Whisper misspellings!)
-- Chunks 2-4 words cleanly at natural punctuation, pauses > 0.25s, and shot boundaries
+- Forced alignment via `difflib.SequenceMatcher` against `script.md`
+- Strict numeric preservation & word-to-digit normalization:
+  `ten` -> `10`, `three-dollar` -> `$3`, `thirty` -> `30`, `thirty-one` -> `31`,
+  `twenty-four` -> `24`, `five g` -> `5G`, `ninety-nine percent` -> `99%`
+- Chunks 2-4 words cleanly at punctuation, pauses > 0.25s, and shot boundaries
 - ALL CAPS, <= 2 lines, active per-word highlight timing, max cue <= 2.0s, strictly 0 overlap!
 """
 import argparse
@@ -13,17 +15,33 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 
+_ONES = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9,
+}
+_TEENS = {
+    "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+    "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+}
+_TENS = {
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+    "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+}
 _NUM_WORDS = {
-    "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
-    "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
-    "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14", "fifteen": "15",
-    "sixteen": "16", "seventeen": "17", "eighteen": "18", "nineteen": "19",
-    "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50",
-    "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90",
+    **{k: str(v) for k, v in _ONES.items()},
+    **{k: str(v) for k, v in _TEENS.items()},
+    **{k: str(v) for k, v in _TENS.items()},
     "hundred": "100",
+}
+
+# Words to convert to digits even standalone (keep "one" standalone as prose word unless paired)
+_STANDALONE_NUM_MAP = {
+    **{k: str(v) for k, v in _ONES.items() if k not in ("one",)},
+    **{k: str(v) for k, v in _TEENS.items()},
+    **{k: str(v) for k, v in _TENS.items()},
 }
 
 _NORM_ALIASES = {
@@ -31,6 +49,9 @@ _NORM_ALIASES = {
     "sixtyfour": "64",
     "twohundred": "200",
     "ninetynine": "99",
+    "thirtyone": "31",
+    "twentyfour": "24",
+    "fiveg": "5g",
     "percent": "%",
     "bucks": "bucks",
     "dollars": "bucks",
@@ -39,45 +60,164 @@ _NORM_ALIASES = {
 }
 
 
+def _split_punct(tok: str) -> Tuple[str, str, str]:
+    m = re.match(r"^([^A-Za-z0-9$%]*)(.*?)([.,!?;:]*)$", tok.strip())
+    if not m:
+        return ("", tok.strip(), "")
+    return (m.group(1), m.group(2), m.group(3))
+
+
+def _parse_compound_num_word(core: str) -> Optional[int]:
+    lc = core.lower().strip()
+    if lc in _TENS:
+        return _TENS[lc]
+    if lc in _TEENS:
+        return _TEENS[lc]
+    if lc in _ONES:
+        return _ONES[lc]
+    if "-" in lc:
+        parts = lc.split("-")
+        if len(parts) == 2 and parts[0] in _TENS and parts[1] in _ONES and _ONES[parts[1]] > 0:
+            return _TENS[parts[0]] + _ONES[parts[1]]
+    return None
+
+
 def _norm_key(token: str) -> str:
-    s = re.sub(r"[^a-z0-9%]", "", token.lower())
-    return _NORM_ALIASES.get(s, s)
+    s = token.strip().lower()
+    m_cur = re.match(r"^\$?([a-z]+)-dollars?$", s)
+    if m_cur:
+        nv = _parse_compound_num_word(m_cur.group(1))
+        if nv is not None:
+            return f"{nv}"
+    s_clean = re.sub(r"[^a-z0-9%]", "", s)
+    if s_clean in _NORM_ALIASES:
+        return _NORM_ALIASES[s_clean]
+    if "-" in s:
+        nv = _parse_compound_num_word(re.sub(r"[^a-z-]", "", s))
+        if nv is not None:
+            return str(nv)
+    return s_clean
 
 
 def _normalize_display_tokens(tokens: List[str]) -> List[str]:
-    """Collapse spoken `<number> percent` / `<number> %` -> `<N>%` and `$ <num>` -> `$<num>`."""
+    """Normalize compound/currency/tech numbers to crisp digits: ten->10, three-dollar->$3, thirty-one->31, five g->5G."""
     out: List[str] = []
     i = 0
     while i < len(tokens):
         cur = tokens[i]
+        lead, core, trail = _split_punct(cur)
+        core_l = core.lower()
+
+        # Currency adjective like "three-dollar" / "$3-dollar" -> "$3"
+        m_cd = re.match(r"^([a-z0-9-]+)-dollars?$", core_l)
+        if m_cd:
+            val_s = m_cd.group(1)
+            if val_s.isdigit():
+                out.append(f"${val_s}{trail}")
+                i += 1
+                continue
+            nv = _parse_compound_num_word(val_s)
+            if nv is not None:
+                out.append(f"${nv}{trail}")
+                i += 1
+                continue
+
+        # Lookahead 2-token combos
         if i + 1 < len(tokens):
             nxt = tokens[i + 1]
-            c_clean = re.sub(r"[^a-z0-9]", "", cur.lower())
-            n_m = re.match(r"^(percent|%)([.,!?;:]*)$", nxt.lower())
-            if n_m and (c_clean.isdigit() or c_clean in _NUM_WORDS):
-                num_str = c_clean if c_clean.isdigit() else _NUM_WORDS[c_clean]
-                out.append(f"{num_str}%{n_m.group(2)}")
+            _, n_core, n_trail = _split_punct(nxt)
+            n_l = n_core.lower()
+
+            # "five g" / "5 g" -> "5G"
+            if core_l in ("five", "5") and n_l == "g":
+                out.append(f"5G{n_trail}")
                 i += 2
                 continue
+
+            # "<tens> <ones>" -> "31", "24", etc.
+            if core_l in _TENS and n_l in _ONES and _ONES[n_l] > 0:
+                val = _TENS[core_l] + _ONES[n_l]
+                # Check if followed by "percent" / "%"
+                if i + 2 < len(tokens):
+                    _, nn_core, nn_trail = _split_punct(tokens[i + 2])
+                    if nn_core.lower() in ("percent", "%"):
+                        out.append(f"{val}%{nn_trail}")
+                        i += 3
+                        continue
+                out.append(f"{val}{n_trail}")
+                i += 2
+                continue
+
+            # "<num> percent" / "<num> %" -> "<N>%"
+            nv_cur = int(core_l) if core_l.isdigit() else _parse_compound_num_word(core_l)
+            if nv_cur is not None and n_l in ("percent", "%"):
+                out.append(f"{nv_cur}%{n_trail}")
+                i += 2
+                continue
+
+            # "<num> dollar(s)" -> "$<N>"
+            if nv_cur is not None and n_l in ("dollar", "dollars"):
+                out.append(f"${nv_cur}{n_trail}")
+                i += 2
+                continue
+
+            # "$" "3" -> "$3"
             if cur == "$" and re.match(r"^\d+", nxt):
                 out.append(f"${nxt}")
                 i += 2
                 continue
+
+        # Hyphenated compound number word like "thirty-one", "twenty-four" -> "31", "24"
+        if "-" in core_l:
+            nv = _parse_compound_num_word(core_l)
+            if nv is not None:
+                out.append(f"{lead}{nv}{trail}")
+                i += 1
+                continue
+
+        # Standalone number words ("ten" -> "10", "thirty" -> "30", "twenty" -> "20", etc.)
+        if core_l in _STANDALONE_NUM_MAP and not lead:
+            out.append(f"{_STANDALONE_NUM_MAP[core_l]}{trail}")
+            i += 1
+            continue
+
         out.append(cur)
         i += 1
     return out
 
 
 def _merge_whisper_symbols(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Merge split Whisper tokens like ('80', '%') -> '80%' and ('$', '5') -> '$5'."""
+    """Merge split Whisper tokens like ('80','%')->'80%', ('$','3')->'$3', ('thirty','one')->'31', ('five','g')->'5G'."""
     out: List[Dict[str, Any]] = []
     i = 0
     while i < len(rows):
         cur = dict(rows[i])
+        cw = cur["word"].strip()
+        _, c_core, c_trail = _split_punct(cw)
+        c_l = c_core.lower()
+
+        # Single-token currency adjective or hyphenated compound in Whisper
+        m_cd = re.match(r"^([a-z0-9-]+)-dollars?$", c_l)
+        if m_cd:
+            nv = int(m_cd.group(1)) if m_cd.group(1).isdigit() else _parse_compound_num_word(m_cd.group(1))
+            if nv is not None:
+                cur["word"] = f"${nv}{c_trail}"
+                out.append(cur)
+                i += 1
+                continue
+        if "-" in c_l:
+            nv = _parse_compound_num_word(c_l)
+            if nv is not None:
+                cur["word"] = f"{nv}{c_trail}"
+                out.append(cur)
+                i += 1
+                continue
+
         if i + 1 < len(rows):
             nxt = rows[i + 1]
-            cw = cur["word"].strip()
             nw = nxt["word"].strip()
+            _, n_core, n_trail = _split_punct(nw)
+            n_l = n_core.lower()
             if (re.match(r"^\d+(?:\.\d+)?$", cw) and nw.startswith("%")) or (cw == "$" and re.match(r"^\d+", nw)):
                 cur["word"] = f"{cw}{nw}"
                 cur["end_s"] = float(nxt["end_s"])
@@ -85,6 +225,32 @@ def _merge_whisper_symbols(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 out.append(cur)
                 i += 2
                 continue
+            if c_l in ("five", "5") and n_l == "g":
+                cur["word"] = f"5G{n_trail}"
+                cur["end_s"] = float(nxt["end_s"])
+                cur["emph"] = max(float(cur["emph"]), float(nxt["emph"]))
+                out.append(cur)
+                i += 2
+                continue
+            if c_l in _TENS and n_l in _ONES and _ONES[n_l] > 0:
+                cur["word"] = f"{_TENS[c_l] + _ONES[n_l]}{n_trail}"
+                cur["end_s"] = float(nxt["end_s"])
+                cur["emph"] = max(float(cur["emph"]), float(nxt["emph"]))
+                out.append(cur)
+                i += 2
+                continue
+            nv_cur = int(c_l) if c_l.isdigit() else _parse_compound_num_word(c_l)
+            if nv_cur is not None and n_l in ("dollar", "dollars"):
+                cur["word"] = f"${nv_cur}{n_trail}"
+                cur["end_s"] = float(nxt["end_s"])
+                cur["emph"] = max(float(cur["emph"]), float(nxt["emph"]))
+                out.append(cur)
+                i += 2
+                continue
+
+        if c_l in _STANDALONE_NUM_MAP:
+            cur["word"] = f"{_STANDALONE_NUM_MAP[c_l]}{c_trail}"
+
         out.append(cur)
         i += 1
     return out
@@ -161,7 +327,6 @@ def _force_align_words(whisper_words: List[Dict[str, Any]], script_words: List[s
                     "word": tok,
                 })
                 cur_t += max(0.05, step)
-        # tag == "delete": drop stray Whisper extra tokens not present in script.md
 
     return aligned or whisper_words
 
@@ -211,7 +376,7 @@ def _finalize_cue_fields(cue: Dict[str, Any], accent: str) -> None:
     tokens_upper = [x["word"].upper() for x in cue["words"]]
     cue["lines"] = _split_lines(tokens_upper)
     best_w = max(cue["words"], key=lambda x: (x["emph"], len(re.sub(r"[^A-Z0-9]", "", x["word"].upper()))))
-    emph_clean = re.sub(r"[^A-Z0-9'%]", "", best_w["word"].upper())
+    emph_clean = re.sub(r"[^A-Z0-9'$%]", "", best_w["word"].upper())
     has_num = any(ch_c.isdigit() for ch_c in best_w["word"])
     cue["emphasis_word"] = emph_clean or None
     cue["emphasis_accent"] = bool(best_w["emph"] >= 1.10 or has_num or len(cue["words"]) <= 2)
@@ -322,7 +487,7 @@ def compile_captions(
         lines = _split_lines(tokens_upper)
 
         best_w = max(ch, key=lambda x: (x["emph"], len(re.sub(r"[^A-Z0-9]", "", x["word"].upper()))))
-        emph_clean = re.sub(r"[^A-Z0-9']", "", best_w["word"].upper())
+        emph_clean = re.sub(r"[^A-Z0-9'$%]", "", best_w["word"].upper())
         has_num = any(ch_c.isdigit() for ch_c in best_w["word"])
         emph_accent = bool(best_w["emph"] >= 1.10 or has_num or len(ch) <= 2)
 
@@ -402,7 +567,7 @@ def main() -> int:
         sb,
         script_path=sc_path if sc_path.exists() else None,
     )
-    exp = _extract_script_words(sc_path) if sc_path.exists() else [r["word"] for r in load_words_tsv(Path(args.words))]
+    exp = _extract_script_words(sc_path) if sc_path.exists() else _normalize_display_tokens([r["word"] for r in load_words_tsv(Path(args.words))])
     stats = verify_caption_integrity(cues, exp)
 
     if args.out:

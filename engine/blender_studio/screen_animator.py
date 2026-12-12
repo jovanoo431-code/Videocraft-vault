@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 Host-Python Pillow Generator for Animated Diegetic 3D Screens (zero bpy dependency).
-v5.3 Mobile-First Legibility:
-- High-contrast #0B1020 UI surfaces, #FFFFFF / #FACC15 / #EF4444 typography, crisp borders.
-- Auto-fit font sizing with overflow guard (zero clipped edges on any title/stat/label).
-- 13 animated templates including 4 new tech/internet templates:
-  `video_grid_vanish`, `error_404_wall`, `breaking_ticker`, `timeline_wipe`.
+v6.0 True Cinema & Semantic UI:
+- Zero hardcoded YouTube Play logos or fake `5.2B` / `WIPED` text on non-YouTube themes.
+- Automatic red/amber danger styling on negative titles (`STALLED`, `FROZEN`, `LOST`, `OFFLINE`, etc.).
+- 17 animated templates including 4 new v6.0 templates:
+  `status_alert`, `stock_crash_chart`, `phone_screen_ui` (640x1200 vertical), `system_grid_offline`.
 """
 import math
 import os
@@ -26,9 +26,13 @@ SCREEN_TEMPLATES = (
     "countdown_clock",
     "desk_calendar",
     "video_grid_vanish",
+    "system_grid_offline",
     "error_404_wall",
     "breaking_ticker",
     "timeline_wipe",
+    "status_alert",
+    "stock_crash_chart",
+    "phone_screen_ui",
 )
 
 _FONT_CACHE: Dict[Tuple[str, int], ImageFont.FreeTypeFont] = {}
@@ -149,12 +153,70 @@ def _draw_fit_centered(
     _draw_centered(draw, cx, cy, text, fnt, fill=fill, stroke_width=stroke_width, stroke_fill=stroke_fill)
 
 
-_DAMAGE_WORDS = ("WIPED", "BROKEN", "ERASED", "LOST", "DELETED", "CRASH", "FAIL", "GONE", "BURN", "DROP", "REMOVED")
+_DAMAGE_WORDS = (
+    "WIPED", "BROKEN", "ERASED", "LOST", "DELETED", "CRASH", "FAIL", "FAILED",
+    "GONE", "BURN", "DROP", "DROPPED", "REMOVED", "STALLED", "FROZEN", "DOWN",
+    "OFFLINE", "BLACKOUT", "DEAD", "DECLINED", "HALTED", "LOCKED", "NO CASH",
+    "NO SIGNAL", "NO CARRIER", "OUT OF SERVICE", "FAILURE",
+)
 
 
 def _is_damage_screen(title: str, subtitle: str) -> bool:
     blob = f"{title} {subtitle}".upper()
     return any(k in blob for k in _DAMAGE_WORDS)
+
+
+def _draw_vector_icon(
+    d: ImageDraw.ImageDraw,
+    kind: str,
+    cx: int,
+    cy: int,
+    size: int,
+    color: Tuple[int, int, int],
+) -> None:
+    r = size // 2
+    lw = max(5, size // 11)
+    if kind == "lock":
+        d.arc([cx - int(r * 0.52), cy - r, cx + int(r * 0.52), cy + int(r * 0.1)], 180, 360, fill=color, width=lw)
+        d.rounded_rectangle([cx - int(r * 0.72), cy - int(r * 0.25), cx + int(r * 0.72), cy + int(r * 0.85)], radius=14, fill=color)
+        d.ellipse([cx - lw, cy + int(r * 0.12), cx + lw, cy + int(r * 0.12) + lw * 2], fill=(11, 16, 32))
+    elif kind == "no_signal":
+        for i in range(4):
+            bw = max(8, size // 7)
+            bx0 = cx - r + i * int(size * 0.26)
+            bh = int(size * (0.28 + i * 0.18))
+            d.rounded_rectangle([bx0, cy + r - bh, bx0 + bw, cy + r], radius=4, fill=(71, 85, 105))
+        d.line([cx - r, cy + r - 6, cx + r, cy - r + 6], fill=color, width=lw + 2)
+    elif kind == "no_cash":
+        d.rounded_rectangle([cx - r, cy - int(r * 0.62), cx + r, cy + int(r * 0.62)], radius=12, outline=color, width=lw)
+        _draw_fit_centered(d, cx, cy, "$0", int(size * 0.8), int(size * 0.65), int(size * 0.55), "impact", color, min_size=16)
+        d.line([cx - r + 8, cy + int(r * 0.55), cx + r - 8, cy - int(r * 0.55)], fill=color, width=lw)
+    elif kind == "alert":
+        d.polygon([(cx, cy - r), (cx - r, cy + int(r * 0.8)), (cx + r, cy + int(r * 0.8))], outline=color, width=lw)
+        d.line([cx, cy - int(r * 0.35), cx, cy + int(r * 0.28)], fill=color, width=lw)
+        d.ellipse([cx - lw // 2, cy + int(r * 0.45), cx + lw // 2, cy + int(r * 0.45) + lw], fill=color)
+    else:
+        # Crisp crimson X-mark inside circle
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=color, width=lw)
+        off = int(r * 0.48)
+        d.line([cx - off, cy - off, cx + off, cy + off], fill=color, width=lw + 2)
+        d.line([cx + off, cy - off, cx - off, cy + off], fill=color, width=lw + 2)
+
+
+def _infer_alert_icon(spec: Dict[str, Any], title: str, subtitle: str) -> str:
+    explicit = str(spec.get("icon") or "").strip().lower()
+    if explicit in ("x_mark", "lock", "no_signal", "no_cash", "alert"):
+        return explicit
+    blob = f"{title} {subtitle}".upper()
+    if any(k in blob for k in ("FROZEN", "LOCKED", "BANK")):
+        return "lock"
+    if any(k in blob for k in ("GPS", "SIGNAL", "5G", "NETWORK", "CARRIER")):
+        return "no_signal"
+    if any(k in blob for k in ("CASH", "ATM", "MONEY")):
+        return "no_cash"
+    if "DECLINED" in blob or "DEAD" in blob or "OFFLINE" in blob:
+        return "x_mark"
+    return "alert"
 
 
 def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Image.Image:
@@ -166,14 +228,113 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
     is_dmg = _is_damage_screen(title, subtitle)
 
     bg_dark = (11, 16, 32)  # #0B1020
+    bg_obs = (7, 11, 20)    # #070B14
     col_white = (255, 255, 255)
     col_yellow = (250, 204, 21)
     col_red = (239, 68, 68)
+    col_amber = (245, 158, 11)
+    col_cyan = (56, 189, 248)
+    col_green = (34, 197, 94)
 
-    if tpl in ("hang_tag", "price_sign"):
+    if tpl == "phone_screen_ui":
+        w, h = 640, 1200
+    elif tpl in ("hang_tag", "price_sign"):
         w, h = 600, 800
     else:
         w, h = 960, 540
+
+    if tpl == "phone_screen_ui":
+        img = Image.new("RGB", (w, h), bg_obs)
+        d = ImageDraw.Draw(img)
+        # Subtle grid + modern smartphone top status bar
+        for gy in range(80, h, 80):
+            d.line([0, gy, w, gy], fill=(16, 24, 44), width=1)
+        d.rectangle([0, 0, w, 92], fill=(12, 18, 34))
+        _draw_fit_centered(d, 130, 52, "NO SERVICE", 210, 36, 26, "bold", col_red, min_size=16)
+        _draw_fit_centered(d, w - 95, 52, "12:04", 120, 36, 26, "mono", col_white, min_size=16)
+
+        icon_kind = _infer_alert_icon(spec, title, subtitle)
+        card_border = col_red if is_dmg else col_cyan
+        d.rounded_rectangle([38, 146, w - 38, 760], radius=34, fill=(15, 23, 42), outline=card_border, width=6)
+        d.rounded_rectangle([38, 146, w - 38, 224], radius=24, fill=(127, 29, 29) if is_dmg else (14, 116, 144))
+        _draw_fit_centered(d, w // 2, 185, "ALERT" if is_dmg else "LIVE STATUS", w - 120, 44, 34, "impact", col_white)
+
+        _draw_vector_icon(d, icon_kind, w // 2, 340, 148, col_red if is_dmg else col_cyan)
+        _draw_fit_centered(d, w // 2, 515, _short_words(title, 3), w - 110, 110, 74, "impact", col_white, stroke_width=3)
+        if subtitle:
+            pulse = (frame_idx // 5) % 2 == 0
+            pill_bg = col_red if (is_dmg and pulse) else (30, 41, 59)
+            pill_fg = col_white if (is_dmg and pulse) else col_yellow
+            d.rounded_rectangle([72, 616, w - 72, 718], radius=22, fill=pill_bg, outline=col_red if is_dmg else col_yellow, width=4)
+            _draw_fit_centered(d, w // 2, 667, _short_words(subtitle, 3), w - 170, 62, 46, "impact", pill_fg)
+
+        rows = spec.get("rows") or (["GPS TIMING: LOST", "AUTH SERVER: OFFLINE"] if is_dmg else ["STATUS: ACTIVE", "NETWORK: OK"])
+        for ri, rtxt in enumerate(rows[:2]):
+            ry0 = 812 + ri * 136
+            d.rounded_rectangle([42, ry0, w - 42, ry0 + 106], radius=20, fill=(17, 24, 39), outline=(51, 65, 85), width=3)
+            d.ellipse([68, ry0 + 38, 98, ry0 + 68], fill=col_red if is_dmg else col_green)
+            _draw_fit_centered(d, w // 2 + 20, ry0 + 53, _short_words(str(rtxt).upper(), 4), w - 160, 52, 34, "mono", col_white)
+        return img
+
+    if tpl == "status_alert":
+        img = Image.new("RGB", (w, h), bg_obs)
+        d = ImageDraw.Draw(img)
+        for gx in range(0, w, 64):
+            d.line([gx, 0, gx, h], fill=(15, 22, 40), width=1)
+        for gy in range(0, h, 64):
+            d.line([0, gy, w, gy], fill=(15, 22, 40), width=1)
+        pulse = (frame_idx // 4) % 2 == 0
+        border_c = col_red if (is_dmg or "DECLINED" in title) else accent
+        d.rectangle([12, 12, w - 12, h - 12], outline=border_c, width=10)
+        icon_kind = _infer_alert_icon(spec, title, subtitle)
+        _draw_vector_icon(d, icon_kind, w // 2, 118, 124, border_c)
+        _draw_fit_centered(d, w // 2, 278, _short_words(title, 3), w - 80, 145, 118, "impact", col_white, stroke_width=4, stroke_fill=(0, 0, 0))
+        sub_txt = _short_words(subtitle or "SYSTEM OFFLINE", 3)
+        d.rounded_rectangle([120, 392, w - 120, 488], radius=18, fill=border_c if pulse else (26, 20, 32), outline=border_c, width=5)
+        _draw_fit_centered(d, w // 2, 440, sub_txt, w - 280, 68, 52, "impact", bg_obs if pulse else col_white)
+        return img
+
+    if tpl == "stock_crash_chart":
+        img = Image.new("RGB", (w, h), bg_dark)
+        d = ImageDraw.Draw(img)
+        d.rectangle([10, 10, w - 10, h - 10], outline=col_red, width=8)
+        d.rectangle([14, 14, w - 14, 92], fill=(22, 26, 46))
+        _draw_fit_centered(d, w // 2, 53, _short_words(title, 3), w - 80, 62, 50, "impact", col_white)
+        gx0, gy0, gx1, gy1 = 52, 120, w - 52, h - 42
+        d.rectangle([gx0, gy0, gx1, gy1], fill=(10, 15, 28), outline=(51, 65, 85), width=3)
+        for x in range(gx0 + 95, gx1, 95):
+            d.line([x, gy0, x, gy1], fill=(24, 34, 58), width=1)
+        for y in range(gy0 + 68, gy1, 68):
+            d.line([gx0, y, gx1, y], fill=(24, 34, 58), width=1)
+
+        # Stepped downward crash trajectory from top-left to bottom-right
+        raw_fracs = [
+            (0.00, 0.14), (0.14, 0.12), (0.24, 0.24), (0.36, 0.21),
+            (0.48, 0.48), (0.58, 0.44), (0.72, 0.78), (0.85, 0.84), (1.00, 0.92),
+        ]
+        reveal_u = max(0.06, min(1.0, prog / 0.78))
+        pts: List[Tuple[int, int]] = []
+        for fx, fy in raw_fracs:
+            if fx <= reveal_u:
+                pts.append((gx0 + 24 + int((gx1 - gx0 - 48) * fx), gy0 + 24 + int((gy1 - gy0 - 48) * fy)))
+            else:
+                if pts:
+                    prev_fx, prev_fy = raw_fracs[len(pts) - 1]
+                    seg_t = (reveal_u - prev_fx) / max(1e-4, fx - prev_fx)
+                    iy = prev_fy + (fy - prev_fy) * seg_t
+                    pts.append((gx0 + 24 + int((gx1 - gx0 - 48) * reveal_u), gy0 + 24 + int((gy1 - gy0 - 48) * iy)))
+                break
+        if len(pts) >= 2:
+            d.line(pts, fill=col_red, width=10)
+            lx, ly = pts[-1]
+            d.ellipse([lx - 13, ly - 13, lx + 13, ly + 13], fill=col_yellow, outline=col_red, width=4)
+
+        if prog >= 0.45:
+            pulse = (frame_idx // 4) % 2 == 0
+            stamp = _short_words(subtitle or "TRADING HALTED", 3)
+            d.rounded_rectangle([240, 185, w - 240, 295], radius=16, fill=(127, 29, 29) if pulse else (30, 18, 28), outline=col_yellow if pulse else col_red, width=6)
+            _draw_fit_centered(d, w // 2, 240, stamp, w - 520, 74, 58, "impact", col_white)
+        return img
 
     if tpl == "hang_tag":
         img = Image.new("RGB", (w, h), (244, 232, 198))
@@ -222,15 +383,16 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
             d.line([gx, 0, gx, h], fill=(18, 26, 48), width=1)
         for gy in range(0, h, 64):
             d.line([0, gy, w, gy], fill=(18, 26, 48), width=1)
-        d.rectangle([12, 12, w - 12, h - 12], outline=accent, width=8)
+        border_c = col_red if is_dmg else accent
+        d.rectangle([12, 12, w - 12, h - 12], outline=border_c, width=8)
         _draw_fit_centered(d, w // 2, 82, _short_words(title, 3), w - 64, 78, 60, "bold", col_white)
         sv = float(spec.get("start_val", 812))
         ev = float(spec.get("end_val", 0))
         val = sv + (ev - sv) * p_eased
-        num_col = col_red if (ev < sv and val <= max(1.0, sv * 0.25)) else col_yellow
+        num_col = col_red if (is_dmg or (ev < sv and val <= max(1.0, sv * 0.25))) else col_yellow
         _draw_fit_centered(d, w // 2, 268, _fmt_num(val, spec), w - 56, 245, 224, "impact", num_col, stroke_width=4, stroke_fill=(0, 0, 0))
         if subtitle:
-            d.rounded_rectangle([90, 412, w - 90, 494], radius=18, fill=(22, 34, 62), outline=accent, width=4)
+            d.rounded_rectangle([90, 412, w - 90, 494], radius=18, fill=(22, 34, 62), outline=border_c, width=4)
             _draw_fit_centered(d, w // 2, 453, _short_words(subtitle, 3), w - 210, 62, 46, "bold", col_white)
         return img
 
@@ -252,7 +414,8 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
         bar_x0, bar_y0, bar_x1, bar_y1 = 60, 340, w - 60, 422
         d.rounded_rectangle([bar_x0, bar_y0, bar_x1, bar_y1], radius=22, fill=(24, 34, 58), outline=col_white, width=4)
         fill_w = max(24, int((bar_x1 - bar_x0 - 12) * max(0.0, min(1.0, val / 100.0))))
-        bar_col = col_red if is_dmg else ((34, 197, 94) if ev > sv else accent)
+        # NEVER green on negative/stalled/failed titles!
+        bar_col = col_red if is_dmg else (col_green if ev > sv else col_amber)
         d.rounded_rectangle([bar_x0 + 6, bar_y0 + 6, bar_x0 + 6 + fill_w, bar_y1 - 6], radius=16, fill=bar_col)
         if subtitle:
             _draw_fit_centered(d, w // 2, 476, _short_words(subtitle, 3), w - 72, 56, 42, "bold", col_white)
@@ -316,13 +479,13 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
         d = ImageDraw.Draw(img)
         d.rectangle([10, 10, w - 10, h - 10], outline=accent, width=6)
         d.rectangle([14, 14, w - 14, 96], fill=(22, 34, 58))
-        d.ellipse([32, 36, 68, 72], fill=col_red if (frame_idx // 5) % 2 == 0 else (34, 197, 94))
+        d.ellipse([32, 36, 68, 72], fill=col_red if (frame_idx // 5) % 2 == 0 else col_green)
         _draw_fit_centered(d, w // 2 + 18, 55, _short_words(title, 3), w - 130, 62, 52, "bold", col_white)
         rows = spec.get("rows") or [
-            "SERVER 01  WIPED",
-            "ARCHIVE    404",
-            "BACKUP     OFFLINE",
-            "STREAM     DROPPED",
+            "NODE 01    OFFLINE",
+            "LINK       DROPPED",
+            "BACKUP     STALLED",
+            "SYNC       FAILED",
         ]
         shift = int(prog * 2)
         for r_i in range(4):
@@ -356,48 +519,70 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
         d.rectangle([62, 424, 62 + max(16, int((w - 124) * (1.0 - frac))), 468], fill=col_red)
         return img
 
-    if tpl == "video_grid_vanish":
+    if tpl in ("video_grid_vanish", "system_grid_offline"):
+        theme = str(spec.get("theme") or ("youtube" if "YOUTUBE" in title else "generic")).strip().lower()
+        is_yt = (tpl == "video_grid_vanish" and theme == "youtube")
         img = Image.new("RGB", (w, h), bg_dark)
         d = ImageDraw.Draw(img)
         d.rectangle([10, 10, w - 10, h - 10], outline=col_red, width=8)
         d.rectangle([14, 14, w - 14, 108], fill=(22, 28, 48))
-        # Red YouTube-style play badge on left
-        d.rounded_rectangle([32, 32, 102, 86], radius=14, fill=col_red)
-        d.polygon([(58, 44), (58, 74), (82, 59)], fill=col_white)
 
-        sv = float(spec.get("start_val", 14.8))
-        ev = float(spec.get("end_val", 2.1))
-        val = sv + (ev - sv) * p_eased
-        count_txt = _fmt_num(val, {**spec, "suffix": spec.get("suffix", "B")})
-        _draw_fit_centered(d, 355, 61, _short_words(title, 2), 450, 62, 48, "impact", col_white)
-        d.rounded_rectangle([610, 24, w - 28, 96], radius=12, fill=(38, 14, 24), outline=col_red, width=4)
-        _draw_fit_centered(d, (610 + w - 28) // 2, 60, count_txt, w - 658, 58, 50, "impact", col_yellow)
+        if is_yt:
+            d.rounded_rectangle([32, 32, 102, 86], radius=14, fill=col_red)
+            d.polygon([(58, 44), (58, 74), (82, 59)], fill=col_white)
+        else:
+            # Clean non-YouTube technical status badge (signal/node grid icon)
+            d.rounded_rectangle([32, 32, 98, 88], radius=12, fill=(30, 41, 59), outline=col_red, width=4)
+            d.ellipse([50, 46, 80, 76], fill=col_red)
 
-        card_labels = spec.get("tiles") or spec.get("rows") or ["CLIP #1", "CLIP #2", "CLIP #3", "CLIP #4", "CLIP #5", "CLIP #6"]
-        thumb_cols = [(56, 189, 248), (250, 204, 21), (34, 197, 94), (217, 70, 239), (249, 115, 22), (99, 102, 241)]
         del_count = min(6, int(prog * 6.5))
+        if spec.get("counter_label"):
+            count_txt = str(spec["counter_label"]).strip().upper()
+        elif not is_yt:
+            count_txt = f"{del_count} / 6 DOWN"
+        else:
+            sv = float(spec.get("start_val", 14.8))
+            ev = float(spec.get("end_val", 2.1))
+            val = sv + (ev - sv) * p_eased
+            count_txt = _fmt_num(val, {**spec, "suffix": spec.get("suffix", "B")})
+
+        _draw_fit_centered(d, 355, 61, _short_words(title, 3), 450, 62, 48, "impact", col_white)
+        d.rounded_rectangle([600, 24, w - 28, 96], radius=12, fill=(38, 14, 24), outline=col_red, width=4)
+        _draw_fit_centered(d, (600 + w - 28) // 2, 60, count_txt, w - 648, 56, 46, "impact", col_yellow)
+
+        card_labels = spec.get("tiles") or spec.get("rows") or (
+            ["CLIP #1", "CLIP #2", "CLIP #3", "CLIP #4", "CLIP #5", "CLIP #6"]
+            if is_yt
+            else ["NODE 1", "NODE 2", "NODE 3", "NODE 4", "NODE 5", "NODE 6"]
+        )
+        stamp_txt = str(spec.get("stamp_text") or ("DELETED" if is_yt else "OFFLINE")).strip().upper()
         cols, rows_n = 3, 2
         pad_x, pad_y = 26, 20
         cw = (w - 56 - (cols - 1) * pad_x) // cols
         ch = (h - 134 - pad_y) // rows_n
-        inner_pad_w = int(cw * 0.78)  # >= 11% margin per side
+        inner_pad_w = int(cw * 0.78)
         for idx in range(6):
             r, c = divmod(idx, cols)
             x0 = 28 + c * (cw + pad_x)
             y0 = 124 + r * (ch + pad_y)
             x1, y1 = x0 + cw, y0 + ch
             is_del = idx < del_count
-            card_bg = (30, 34, 48) if is_del else thumb_cols[idx % len(thumb_cols)]
-            d.rounded_rectangle([x0, y0, x1, y1], radius=14, fill=card_bg, outline=col_red if is_del else col_white, width=5 if is_del else 3)
+            card_bg = (30, 34, 48) if is_del else (18, 36, 56)
+            d.rounded_rectangle([x0, y0, x1, y1], radius=14, fill=card_bg, outline=col_red if is_del else col_green, width=5 if is_del else 3)
             raw_lbl = str(card_labels[idx % len(card_labels)]).strip().upper()[:12]
             if is_del:
                 d.line([x0 + 16, y0 + 16, x1 - 16, y1 - 16], fill=(127, 29, 29), width=5)
                 d.line([x1 - 16, y0 + 16, x0 + 16, y1 - 16], fill=(127, 29, 29), width=5)
                 d.rounded_rectangle([x0 + 18, y0 + ch // 2 - 32, x1 - 18, y0 + ch // 2 + 32], radius=8, fill=col_red, outline=col_white, width=3)
-                _draw_fit_centered(d, x0 + cw // 2, y0 + ch // 2, "DELETED", int(cw * 0.74), 48, 40, "impact", col_white, min_size=16)
+                _draw_fit_centered(d, x0 + cw // 2, y0 + ch // 2, stamp_txt, int(cw * 0.74), 48, 38, "impact", col_white, min_size=16)
             else:
-                d.ellipse([x0 + cw // 2 - 26, y0 + 22, x0 + cw // 2 + 26, y0 + 74], fill=(11, 16, 32))
-                d.polygon([(x0 + cw // 2 - 8, y0 + 34), (x0 + cw // 2 - 8, y0 + 62), (x0 + cw // 2 + 16, y0 + 48)], fill=col_white)
+                if is_yt:
+                    d.ellipse([x0 + cw // 2 - 26, y0 + 22, x0 + cw // 2 + 26, y0 + 74], fill=(11, 16, 32))
+                    d.polygon([(x0 + cw // 2 - 8, y0 + 34), (x0 + cw // 2 - 8, y0 + 62), (x0 + cw // 2 + 16, y0 + 48)], fill=col_white)
+                else:
+                    # Clean green ONLINE status indicator dot + label (zero Play buttons!)
+                    d.ellipse([x0 + cw // 2 - 18, y0 + 24, x0 + cw // 2 + 18, y0 + 60], fill=col_green)
+                    _draw_fit_centered(d, x0 + cw // 2, y0 + 82, "ONLINE", int(cw * 0.65), 26, 22, "mono", col_green, min_size=14)
                 d.rectangle([x0 + 8, y1 - 54, x1 - 8, y1 - 8], fill=(11, 16, 32))
                 _draw_fit_centered(d, x0 + cw // 2, y1 - 31, raw_lbl, inner_pad_w, 36, 30, "bold", col_white, min_size=16)
         return img
@@ -409,15 +594,17 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
         border_col = col_red if pulse else col_yellow
         d.rectangle([12, 12, w - 12, h - 12], outline=border_col, width=10)
         d.rectangle([16, 16, w - 16, 108], fill=(153, 27, 27))
-        _draw_fit_centered(d, w // 2, 62, "404  CRITICAL ERROR", w - 64, 68, 56, "impact", col_white)
+        badge_hdr = str(spec.get("badge_text") or ("404  CRITICAL ERROR" if "404" in title else "SYSTEM ERROR")).strip().upper()
+        _draw_fit_centered(d, w // 2, 62, badge_hdr, w - 64, 68, 56, "impact", col_white)
         _draw_fit_centered(d, w // 2, 224, _short_words(title, 3), w - 64, 138, 124, "impact", col_red, stroke_width=4, stroke_fill=(0, 0, 0))
         pct = min(100, max(0, int(round(prog * 100))))
         bx0, by0, bx1, by1 = 68, 326, w - 68, 398
         d.rounded_rectangle([bx0, by0, bx1, by1], radius=16, fill=(30, 18, 24), outline=col_white, width=4)
         fw = max(24, int((bx1 - bx0 - 10) * max(0.05, prog)))
         d.rounded_rectangle([bx0 + 5, by0 + 5, bx0 + 5 + fw, by1 - 5], radius=12, fill=col_red)
-        _draw_fit_centered(d, w // 2, 362, f"{pct}% WIPED", bx1 - bx0 - 40, 52, 42, "impact", col_white)
-        pill_txt = _short_words(subtitle or "ARCHIVE WIPED", 3)
+        bar_lbl = str(spec.get("bar_label") or ("WIPED" if "WIPED" in title else "OFFLINE")).strip().upper()
+        _draw_fit_centered(d, w // 2, 362, f"{pct}% {bar_lbl}", bx1 - bx0 - 40, 52, 42, "impact", col_white)
+        pill_txt = _short_words(subtitle or "SYSTEM OFFLINE", 3)
         d.rounded_rectangle([120, 426, w - 120, 500], radius=16, fill=col_yellow if pulse else (38, 24, 34), outline=col_yellow, width=4)
         _draw_fit_centered(d, w // 2, 463, pill_txt, w - 270, 56, 46, "impact", bg_dark if pulse else col_yellow)
         return img
@@ -456,7 +643,6 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
         split_x = bx0 + int((bx1 - bx0) * 0.68)
         wipe_x = bx0 + int((split_x - bx0) * min(1.0, prog / 0.72))
 
-        # Left wiped era base + soft alpha hatch overlay underneath crisp stroked year text
         d.rounded_rectangle([bx0, by0, split_x - 8, by1], radius=16, fill=(44, 18, 28, 255), outline=col_red, width=5)
         hatch = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         hd = ImageDraw.Draw(hatch)
@@ -472,11 +658,9 @@ def _render_frame_pil(spec: Dict[str, Any], prog: float, frame_idx: int) -> Imag
             col_white, stroke_width=5, stroke_fill=(0, 0, 0),
         )
 
-        # Right surviving era (2021 -> 2026)
-        d.rounded_rectangle([split_x + 8, by0, bx1, by1], radius=16, fill=(14, 54, 38, 255), outline=(34, 197, 94), width=5)
+        d.rounded_rectangle([split_x + 8, by0, bx1, by1], radius=16, fill=(14, 54, 38, 255), outline=col_green, width=5)
         _draw_fit_centered(d, (split_x + bx1) // 2, (by0 + by1) // 2, f"{ym_lbl}—{y1_lbl}", bx1 - split_x - 28, 70, 52, "impact", col_yellow)
 
-        # Bottom verdict pill
         pill = _short_words(subtitle or f"ONLY {ym_lbl}-{y1_lbl} LEFT", 3)
         d.rounded_rectangle([96, 368, w - 96, 476], radius=18, fill=col_red, outline=col_white, width=4)
         _draw_fit_centered(d, w // 2, 422, pill, w - 230, 74, 58, "impact", col_white)
@@ -509,7 +693,12 @@ def generate_screen_sequence(
     """Generate PNG sequence (15fps stepped -> 30fps sequence) or single mid-frame for precheck."""
     out_dir.mkdir(parents=True, exist_ok=True)
     tpl = screen_spec["template"]
-    aspect = 600.0 / 800.0 if tpl in ("hang_tag", "price_sign") else 960.0 / 540.0
+    if tpl == "phone_screen_ui":
+        aspect = 640.0 / 1200.0
+    elif tpl in ("hang_tag", "price_sign"):
+        aspect = 600.0 / 800.0
+    else:
+        aspect = 960.0 / 540.0
 
     if precheck_only:
         p = out_dir / "frame_0001.png"
@@ -523,7 +712,7 @@ def generate_screen_sequence(
             "slot": screen_spec.get("slot", "bg_screen"),
         }
 
-    step = 2  # Render unique frames at 15fps and copy pairs for 30fps sequence
+    step = 2
     last_written: Optional[Path] = None
     for f in range(1, num_frames + 1):
         out_p = out_dir / f"frame_{f:04d}.png"

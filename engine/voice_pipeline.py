@@ -14,6 +14,7 @@ import math
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -34,15 +35,16 @@ def _parse_script_segments(
     script_path: Path,
     voice_a: str = DEFAULT_VOICE_A,
     voice_b: str = DEFAULT_VOICE_B,
-) -> List[Tuple[str, str, float]]:
-    """Parse script.md into ordered (voice_id, spoken_text, pause_before_s) chunks preserving dialogue & re-hook beat."""
+    base_rate: str = "+12%",
+) -> List[Tuple[str, str, float, str, str]]:
+    """Parse script.md into ordered (voice_id, spoken_text, pause_before_s, rate, pitch) chunks."""
     txt = script_path.read_text(encoding="utf-8-sig")
     if txt.lstrip().startswith("---"):
         parts = txt.split("---", 2)
         if len(parts) >= 3:
             txt = parts[2]
 
-    segments: List[Tuple[str, str, float]] = []
+    segments: List[Tuple[str, str, float, str, str]] = []
     quote_turn = 0
     for ln in txt.splitlines():
         s = ln.strip()
@@ -91,29 +93,31 @@ def _parse_script_segments(
             continue
 
         pause_before = 0.28 if is_rehook else 0.08
-        if segments and segments[-1][0] == use_voice and not is_rehook:
-            prev_v, prev_txt, prev_pause = segments[-1]
-            segments[-1] = (prev_v, f"{prev_txt} {clean}", prev_pause)
+        seg_rate = "+4%" if is_rehook else base_rate
+        seg_pitch = "-3Hz" if is_rehook else "+0Hz"
+        if segments and segments[-1][0] == use_voice and not is_rehook and segments[-1][3] == seg_rate:
+            prev_v, prev_txt, prev_pause, prev_rate, prev_pitch = segments[-1]
+            segments[-1] = (prev_v, f"{prev_txt} {clean}", prev_pause, prev_rate, prev_pitch)
         else:
-            segments.append((use_voice, clean, pause_before))
+            segments.append((use_voice, clean, pause_before, seg_rate, seg_pitch))
 
     return segments
 
 
-async def _edge_tts_to_file(text: str, voice: str, out_mp3: Path, rate: str = "+10%") -> None:
+async def _edge_tts_to_file(text: str, voice: str, out_mp3: Path, rate: str = "+12%", pitch: str = "+0Hz") -> None:
     import edge_tts  # type: ignore
 
-    comm = edge_tts.Communicate(text, voice, rate=rate)
+    comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
     await comm.save(str(out_mp3))
 
 
 def _synth_edge_tts_segments(
-    segments: List[Tuple[str, str, float]],
+    segments: List[Tuple[str, str, float, str, str]],
     work_dir: Path,
     dst_raw_wav: Path,
-    rate: str = "+10%",
+    rate: str = "+12%",
 ) -> Path:
-    """Synthesize all dialogue/narration chunks via US English neural edge-tts with tightened pacing."""
+    """Synthesize all dialogue/narration chunks via US English neural edge-tts with automatic retry."""
     try:
         import edge_tts  # type: ignore  # noqa: F401
     except ImportError as exc:
@@ -127,17 +131,25 @@ def _synth_edge_tts_segments(
 
     silence_af = "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:stop_periods=-1:stop_duration=0.12:stop_threshold=-40dB"
     seg_wavs: List[Tuple[Path, float]] = []
-    for idx, (voice_id, chunk_txt, pause_before_s) in enumerate(segments):
+    for idx, (voice_id, chunk_txt, pause_before_s, seg_rate, seg_pitch) in enumerate(segments):
         seg_mp3 = work_dir / f"_tts_seg_{idx:02d}.mp3"
         seg_wav = work_dir / f"_tts_seg_{idx:02d}.wav"
-        try:
-            asyncio.run(_edge_tts_to_file(chunk_txt, voice_id, seg_mp3, rate=rate))
-        except Exception as exc:
+        last_exc: Optional[Exception] = None
+        for attempt in range(3):
+            try:
+                asyncio.run(_edge_tts_to_file(chunk_txt, voice_id, seg_mp3, rate=seg_rate or rate, pitch=seg_pitch))
+                last_exc = None
+                break
+            except Exception as exc:
+                last_exc = exc
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+        if last_exc is not None:
             raise RuntimeError(
-                f"edge-tts synthesis failed on segment {idx} ({voice_id}): {exc}. "
+                f"edge-tts synthesis failed on segment {idx} ({voice_id}): {last_exc}. "
                 "Upgrade edge-tts (`pip install --upgrade edge-tts`) and check network access. "
                 "Local SAPI fallback is intentionally disabled."
-            ) from exc
+            ) from last_exc
 
         if not seg_mp3.exists() or seg_mp3.stat().st_size < 800:
             raise RuntimeError(f"edge-tts produced empty audio for segment {idx} ({voice_id})")
@@ -252,7 +264,7 @@ def run_voice_pipeline(
     fps: int = 30,
     voice_a: str = DEFAULT_VOICE_A,
     voice_b: str = DEFAULT_VOICE_B,
-    rate: str = "+10%",
+    rate: str = "+12%",
 ) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     raw_tmp: Optional[Path] = None
@@ -262,8 +274,8 @@ def run_voice_pipeline(
     if draft_tts:
         if not script_path or not script_path.exists():
             raise FileNotFoundError(f"Script file required for --draft-tts: {script_path}")
-        segments = _parse_script_segments(script_path, voice_a=voice_a, voice_b=voice_b)
-        voices_used = sorted({v for v, _, _ in segments})
+        segments = _parse_script_segments(script_path, voice_a=voice_a, voice_b=voice_b, base_rate=rate)
+        voices_used = sorted({seg[0] for seg in segments})
         raw_tmp = out_dir / "_voice_edge_raw.wav"
         _synth_edge_tts_segments(segments, out_dir, raw_tmp, rate=rate)
         raw_src = raw_tmp
@@ -314,7 +326,7 @@ def main() -> int:
     parser.add_argument("--draft-tts", action="store_true", help="Synthesize English neural draft VO via edge-tts")
     parser.add_argument("--voice-a", default=DEFAULT_VOICE_A, help=f"Primary narrator voice (default {DEFAULT_VOICE_A})")
     parser.add_argument("--voice-b", default=DEFAULT_VOICE_B, help=f"Dialogue partner voice (default {DEFAULT_VOICE_B})")
-    parser.add_argument("--rate", default="+10%", help="Edge-TTS speaking rate (default +10%%)")
+    parser.add_argument("--rate", default="+12%", help="Edge-TTS base speaking rate (default +12%%)")
     parser.add_argument("--model", default="small", help="faster-whisper model (default small)")
     parser.add_argument("--language", default="en", help="Language code")
     parser.add_argument("--fps", type=int, default=30, help="Envelope frame rate")

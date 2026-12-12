@@ -25,3 +25,4 @@ Riferimenti: [[INDEX]] · `campaigns/` · `engine/CHEATSHEET.md`.
 | `patricia_doctors_make_own_drugs` | `patricia` | `READY` | `100` | `34.90` | `-14.3` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |
 | `2026-12-06_ai-stops-needing-ram` | `yt_shorts_3d` | `READY` | `100` | `61.67` | `-13.9` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |
 | `2026-12-10_youtube-deletes-old-videos` | `yt_shorts_3d` | `READY` | `100` | `46.43` | `-13.9` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |
+| `2026-12-11_gps-shuts-off-24-hours` | `yt_shorts_3d` | `READY` | `100` | `45.57` | `-13.9` | `—` | `—` | `—` | `—` | Auto-promoted via qc_gate.py |

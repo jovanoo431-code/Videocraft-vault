@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "VideoCraft-Vault v5.0 3D Viral Short Storyboard",
+  "title": "VideoCraft-Vault v6.0 3D Viral Short Storyboard",
   "type": "object",
   "required": ["meta", "cast", "shots"],
   "properties": {
@@ -80,12 +80,35 @@
               "suburban_street",
               "retail_store",
               "city_skyline",
-              "factory_exterior"
+              "factory_exterior",
+              "space_orbit",
+              "street_traffic",
+              "macro_device"
             ]
+          },
+          "env_fx": {
+            "type": ["string", "null"],
+            "enum": ["satellites_fail", "blackout_wave", null]
+          },
+          "device_type": {
+            "type": ["string", "null"],
+            "enum": ["phone", "pos_terminal", "atm", null]
           },
           "cam_view": {
             "type": "string",
-            "enum": ["hero_med", "closeup_reaction", "two_shot", "wide_establish", "over_shoulder", "screen_closeup", "low_dramatic", "drone_high"]
+            "enum": [
+              "hero_med",
+              "closeup_reaction",
+              "two_shot",
+              "wide_establish",
+              "over_shoulder",
+              "screen_closeup",
+              "low_dramatic",
+              "drone_high",
+              "orbit_wide",
+              "orbit_closeup",
+              "macro_hero"
+            ]
           },
           "cam_move": {
             "type": "string",
@@ -140,7 +163,10 @@
                     "worried",
                     "deadpan",
                     "manic_grin",
-                    "sad_curb"
+                    "sad_curb",
+                    "confused",
+                    "intense",
+                    "tired"
                   ]
                 },
                 "look_at": { "type": "string" },
@@ -175,13 +201,23 @@
                     "countdown_clock",
                     "desk_calendar",
                     "video_grid_vanish",
+                    "system_grid_offline",
                     "error_404_wall",
                     "breaking_ticker",
-                    "timeline_wipe"
+                    "timeline_wipe",
+                    "status_alert",
+                    "stock_crash_chart",
+                    "phone_screen_ui"
                   ]
                 },
                 "title": { "type": "string" },
                 "subtitle": { "type": "string" },
+                "theme": { "type": "string", "enum": ["generic", "youtube"] },
+                "badge_text": { "type": "string" },
+                "bar_label": { "type": "string" },
+                "counter_label": { "type": "string" },
+                "stamp_text": { "type": "string" },
+                "icon": { "type": "string", "enum": ["x_mark", "lock", "no_signal", "no_cash", "alert"] },
                 "start_val": { "type": "number" },
                 "end_val": { "type": "number" },
                 "prefix": { "type": "string" },

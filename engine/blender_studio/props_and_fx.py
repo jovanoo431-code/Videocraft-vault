@@ -387,12 +387,12 @@ def build_props_and_fx(
                 set_keyframe_interpolation(cobj, "BEZIER", "AUTO_CLAMPED")
 
         elif ftype == "money_burn_down":
-            # Downward crimson crash shards + embers flanking/behind actor (NEVER falling onto actor head!)
-            down_m = make_material(f"FX_{idx}_burn_red", col_hex if col_hex != "#38BDF8" else "#EF4444", render_style, "neon_emission", emission_strength=2.2 * inten)
-            ember_m = make_material(f"FX_{idx}_ember", "#F97316", render_style, "neon_emission", emission_strength=2.6 * inten)
+            # Thin 3D crimson downward chevron arrows + subtle red/amber micro-sparks flanking actor (zero pink Post-it boxes!)
+            down_m = make_material(f"{idx}_burn_red", col_hex if col_hex != "#38BDF8" else "#EF4444", render_style, "neon_emission", emission_strength=2.4 * inten)
+            ember_m = make_material(f"{idx}_ember", "#F97316", render_style, "neon_emission", emission_strength=2.8 * inten)
             pt_mb = bpy.data.lights.new(f"FX_{idx}_mb_light", type="POINT")
             pt_mb.energy = 70.0 * inten
-            pt_mb.color = (1.0, 0.24, 0.18)
+            pt_mb.color = (1.0, 0.22, 0.16)
             if hasattr(pt_mb, "use_shadow"):
                 pt_mb.use_shadow = False
             pt_mb_ob = bpy.data.objects.new(f"FX_{idx}_mb_light", pt_mb)
@@ -400,24 +400,42 @@ def build_props_and_fx(
             col.objects.link(pt_mb_ob)
 
             rng = random.Random(404 + idx)
-            for bi in range(22):
-                side_x = rng.choice((-1.0, 1.0)) * rng.uniform(0.65, 1.45)
-                ry = loc[1] + rng.uniform(0.35, 1.05)
-                z0 = rng.uniform(1.8, 3.2)
-                z1 = max(0.15, z0 - rng.uniform(1.2, 2.2))
-                sh = _add_mesh_box(
+            for bi in range(12):
+                side_x = rng.choice((-1.0, 1.0)) * rng.uniform(0.75, 1.45)
+                ry = loc[1] + rng.uniform(0.45, 1.15)
+                z0 = rng.uniform(2.1, 3.2)
+                z1 = max(0.25, z0 - rng.uniform(1.1, 2.0))
+                # Downward chevron arrow (two angled legs meeting at bottom tip)
+                ar_piv = bpy.data.objects.new(f"FX_{idx}_arr_{bi}", None)
+                ar_piv.location = (loc[0] + side_x, ry, z0)
+                col.objects.link(ar_piv)
+                mat_use = down_m if bi % 3 != 0 else ember_m
+                _add_mesh_box(col, f"FX_{idx}_arl_{bi}", (-0.055, 0.0, 0.045), (0.022, 0.022, 0.15), mat_use, (0, 38, 0), parent=ar_piv, outline=False)
+                _add_mesh_box(col, f"FX_{idx}_arr_{bi}", (0.055, 0.0, 0.045), (0.022, 0.022, 0.15), mat_use, (0, -38, 0), parent=ar_piv, outline=False)
+                _add_mesh_box(col, f"FX_{idx}_ars_{bi}", (0.0, 0.0, 0.14), (0.022, 0.022, 0.18), mat_use, (0, 0, 0), parent=ar_piv, outline=False)
+                ar_piv.keyframe_insert("location", frame=1)
+                ar_piv.location = (loc[0] + side_x, ry, z1)
+                ar_piv.keyframe_insert("location", frame=num_frames)
+                set_keyframe_interpolation(ar_piv, "BEZIER", "AUTO_CLAMPED")
+
+            for si in range(14):
+                side_x = rng.choice((-1.0, 1.0)) * rng.uniform(0.65, 1.55)
+                ry = loc[1] + rng.uniform(0.35, 1.15)
+                z0 = rng.uniform(1.7, 3.1)
+                z1 = max(0.18, z0 - rng.uniform(1.0, 1.8))
+                sp = _add_mesh_box(
                     col,
-                    f"FX_{idx}_mb_{bi}",
+                    f"FX_{idx}_mb_sp_{si}",
                     (loc[0] + side_x, ry, z0),
-                    (0.055, 0.025, rng.uniform(0.16, 0.34)),
-                    down_m if bi % 3 != 0 else ember_m,
-                    (rng.uniform(-14, 14), rng.uniform(-14, 14), rng.uniform(0, 45)),
+                    (0.022, 0.022, 0.022),
+                    ember_m,
+                    (rng.uniform(0, 60), rng.uniform(0, 60), 0),
                     outline=False,
                 )
-                sh.keyframe_insert("location", frame=1)
-                sh.location = (loc[0] + side_x, ry, z1)
-                sh.keyframe_insert("location", frame=num_frames)
-                set_keyframe_interpolation(sh, "BEZIER", "AUTO_CLAMPED")
+                sp.keyframe_insert("location", frame=1)
+                sp.location = (loc[0] + side_x, ry, z1)
+                sp.keyframe_insert("location", frame=num_frames)
+                set_keyframe_interpolation(sp, "BEZIER", "AUTO_CLAMPED")
 
         elif ftype == "electric_arcs":
             # Subtle micro-sparks + soft point light anchored strictly on prop/hardware (never in front of actor faces!)
@@ -474,44 +492,39 @@ def build_props_and_fx(
             col.objects.link(pt_sw_ob)
 
         elif ftype == "freeze_beam":
-            # Environmental Frost Aura on hero_prop (crystalline ice base + rising frost motes + cold cyan glow; never shot at actors!)
-            ice_m = make_material(f"FX_{idx}_ice", "#BAE6FD", render_style, "glass_pc")
-            mote_m = make_material(f"FX_{idx}_frost_mote", col_hex or "#7DD3FC", render_style, "neon_emission", emission_strength=2.6 * inten)
+            # Environmental Frost Aura on hero_prop (zero white floor cones! Rising frost motes + cold cyan glow + thin ice ground ring)
+            mote_m = make_material(f"FX_{idx}_frost_mote", col_hex or "#7DD3FC", render_style, "neon_emission", emission_strength=2.8 * inten)
             pt_fr = bpy.data.lights.new(f"FX_{idx}_fr_light", type="POINT")
-            pt_fr.energy = 90.0 * inten
+            pt_fr.energy = 95.0 * inten
+            pt_fr.color = (0.45, 0.85, 1.0)
             if hasattr(pt_fr, "use_shadow"):
                 pt_fr.use_shadow = False
             pt_fr_ob = bpy.data.objects.new(f"FX_{idx}_fr_light", pt_fr)
             pt_fr_ob.location = (loc[0], loc[1] - 0.20, loc[2] + 0.70)
             col.objects.link(pt_fr_ob)
 
-            rng = random.Random(202 + idx)
-            for ci in range(6):
-                ang = ci * (math.tau / 6.0)
-                px = loc[0] + 0.28 * math.cos(ang)
-                py = loc[1] + 0.28 * math.sin(ang)
-                mesh = bpy.data.meshes.new(f"FX_{idx}_shard_{ci}")
-                bm = bmesh.new()
-                bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.075, radius2=0.01, depth=0.38)
-                bm.to_mesh(mesh)
-                bm.free()
-                cr = bpy.data.objects.new(f"FX_{idx}_shard_{ci}", mesh)
-                cr.data.materials.append(ice_m)
-                cr.location = (px, py, loc[2] + 0.19)
-                cr.rotation_euler = (rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), ang)
-                col.objects.link(cr)
+            ring_mesh = bpy.data.meshes.new(f"FX_{idx}_fr_ring_m")
+            bm = bmesh.new()
+            bmesh.ops.create_cone(bm, cap_ends=False, segments=36, radius1=0.72, radius2=0.74, depth=0.012)
+            bm.to_mesh(ring_mesh)
+            bm.free()
+            fr_ring = bpy.data.objects.new(f"FX_{idx}_fr_ring", ring_mesh)
+            fr_ring.data.materials.append(mote_m)
+            fr_ring.location = (loc[0], loc[1], 0.02)
+            col.objects.link(fr_ring)
 
-            for si in range(14):
+            rng = random.Random(202 + idx)
+            for si in range(18):
                 mt = _add_mesh_box(
                     col,
                     f"FX_{idx}_mote_{si}",
-                    (loc[0] + rng.uniform(-0.50, 0.50), loc[1] + rng.uniform(-0.40, 0.40), loc[2] + rng.uniform(0.15, 0.95)),
+                    (loc[0] + rng.uniform(-0.60, 0.60), loc[1] + rng.uniform(-0.45, 0.45), loc[2] + rng.uniform(0.15, 1.25)),
                     (0.022, 0.022, 0.022),
                     mote_m,
                     (rng.uniform(0, 60), rng.uniform(0, 60), rng.uniform(0, 60)),
                     outline=False,
                 )
                 mt.keyframe_insert("location", frame=1)
-                mt.location = (mt.location[0], mt.location[1], mt.location[2] + rng.uniform(0.25, 0.55))
+                mt.location = (mt.location[0], mt.location[1], mt.location[2] + rng.uniform(0.30, 0.65))
                 mt.keyframe_insert("location", frame=num_frames)
                 set_keyframe_interpolation(mt, "BEZIER", "AUTO_CLAMPED")

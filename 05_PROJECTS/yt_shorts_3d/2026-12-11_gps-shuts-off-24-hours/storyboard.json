@@ -1,0 +1,408 @@
+{
+  "meta": {
+    "slug": "2026-12-11_gps-shuts-off-24-hours",
+    "title": "What if GPS shut off for just 24 hours?",
+    "world_render_style": "hybrid_textured",
+    "caption_accent_color": "#FACC15",
+    "voice_file": "voice_48k.wav",
+    "music_track": "auto",
+    "rehook_drop_s": 22.04,
+    "fps": 30
+  },
+  "cast": {
+    "alex": {
+      "skin": "#F4C8A8",
+      "hair_style": "curly_top",
+      "hair_color": "#3B2820",
+      "outfit_style": "hoodie",
+      "outfit_color": "#2563EB",
+      "accent_color": "#FACC15",
+      "accessories": ["headphones"]
+    },
+    "brian": {
+      "skin": "#EAB896",
+      "hair_style": "short_neat",
+      "hair_color": "#111827",
+      "outfit_style": "flannel",
+      "outfit_color": "#EA580C",
+      "accent_color": "#38BDF8",
+      "accessories": ["beanie"]
+    },
+    "analyst": {
+      "skin": "#F4C8A8",
+      "hair_style": "side_part",
+      "hair_color": "#1E293B",
+      "outfit_style": "shirt_tie",
+      "outfit_color": "#1E3A5F",
+      "accent_color": "#EF4444",
+      "accessories": ["glasses", "lanyard_badge"]
+    }
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "start_s": 0.0,
+      "end_s": 1.64,
+      "kind": "3d",
+      "env": "space_orbit",
+      "env_fx": "satellites_fail",
+      "cam_view": "orbit_wide",
+      "cam_move": "push_in",
+      "lighting_mood": "dramatic_lab",
+      "sfx": ["boom"]
+    },
+    {
+      "id": "S02",
+      "start_s": 1.64,
+      "end_s": 2.7,
+      "kind": "3d",
+      "env": "bedroom_desk",
+      "cam_view": "closeup_reaction",
+      "cam_move": "dutch_punch",
+      "lighting_mood": "neon_hype",
+      "actors": [
+        { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "shocked", "speaking": true }
+      ],
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S03",
+      "start_s": 2.7,
+      "end_s": 4.95,
+      "kind": "3d",
+      "env": "macro_device",
+      "device_type": "phone",
+      "cam_view": "macro_hero",
+      "cam_move": "push_in",
+      "lighting_mood": "dramatic_lab",
+      "screens": [
+        { "template": "phone_screen_ui", "title": "BANK FROZEN", "subtitle": "IN 10 MIN" }
+      ],
+      "sfx": ["boom"]
+    },
+    {
+      "id": "S04",
+      "start_s": 4.95,
+      "end_s": 6.2,
+      "kind": "3d",
+      "env": "bedroom_desk",
+      "cam_view": "hero_med",
+      "cam_move": "push_in",
+      "lighting_mood": "bright_day",
+      "actors": [
+        { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "smug", "speaking": true }
+      ],
+      "sfx": ["pop"]
+    },
+    {
+      "id": "S05",
+      "start_s": 6.2,
+      "end_s": 7.82,
+      "kind": "3d",
+      "env": "street_traffic",
+      "cam_view": "wide_establish",
+      "cam_move": "orbit_left",
+      "lighting_mood": "moody_overcast",
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S06",
+      "start_s": 7.82,
+      "end_s": 9.35,
+      "kind": "3d",
+      "env": "street_traffic",
+      "cam_view": "low_dramatic",
+      "cam_move": "push_in",
+      "lighting_mood": "moody_overcast",
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S07",
+      "start_s": 9.35,
+      "end_s": 11.4,
+      "kind": "3d",
+      "env": "city_skyline",
+      "cam_view": "drone_high",
+      "cam_move": "drone_flyover",
+      "lighting_mood": "moody_overcast",
+      "screens": [
+        { "template": "live_feed_wall", "title": "FLIGHTS GROUNDED", "rows": ["ALL RUNWAYS HOLD", "GPS NAV LOST", "DEPARTURES HALT", "AIRSPACE LOCKED"] }
+      ],
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S08",
+      "start_s": 11.4,
+      "end_s": 12.96,
+      "kind": "3d",
+      "env": "retail_store",
+      "cam_view": "two_shot",
+      "cam_move": "push_in",
+      "lighting_mood": "bright_day",
+      "actors": [
+        { "id": "brian", "slot": "left_actor", "pose": "talk_gesturing", "expr": "shocked", "look_at": "alex", "speaking": true },
+        { "id": "alex", "slot": "right_actor", "pose": "stand_idle", "expr": "confused", "look_at": "brian", "speaking": false }
+      ],
+      "sfx": ["click"]
+    },
+    {
+      "id": "S09",
+      "start_s": 12.96,
+      "end_s": 14.42,
+      "kind": "3d",
+      "env": "macro_device",
+      "device_type": "pos_terminal",
+      "cam_view": "macro_hero",
+      "cam_move": "push_in",
+      "lighting_mood": "dramatic_lab",
+      "screens": [
+        { "template": "status_alert", "title": "CARD DECLINED", "subtitle": "$3 ICED COFFEE" }
+      ],
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S10",
+      "start_s": 14.42,
+      "end_s": 15.35,
+      "kind": "3d",
+      "env": "retail_store",
+      "cam_view": "closeup_reaction",
+      "cam_move": "pull_back",
+      "lighting_mood": "bright_day",
+      "actors": [
+        { "id": "alex", "slot": "center_hero", "pose": "talk_gesturing", "expr": "confused", "speaking": true }
+      ],
+      "sfx": ["pop"]
+    },
+    {
+      "id": "S11",
+      "start_s": 15.35,
+      "end_s": 17.4,
+      "kind": "3d",
+      "env": "retail_store",
+      "cam_view": "over_shoulder",
+      "cam_move": "orbit_right",
+      "lighting_mood": "bright_day",
+      "actors": [
+        { "id": "alex", "slot": "left_actor", "pose": "point_up", "expr": "shocked", "look_at": "brian", "speaking": true },
+        { "id": "brian", "slot": "right_actor", "pose": "hands_on_head_panic", "expr": "worried", "look_at": "alex", "speaking": false }
+      ],
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S12",
+      "start_s": 17.4,
+      "end_s": 19.48,
+      "kind": "3d",
+      "env": "suburban_street",
+      "cam_view": "wide_establish",
+      "cam_move": "push_in",
+      "lighting_mood": "moody_overcast",
+      "actors": [
+        { "id": "brian", "slot": "left_actor", "pose": "talk_gesturing", "expr": "worried", "speaking": true }
+      ],
+      "screens": [
+        { "template": "countdown_clock", "title": "30 MIN MARK", "subtitle": "GAS PUMPS DEAD", "start_val": 0, "end_val": 30, "suffix": "M" }
+      ],
+      "sfx": ["riser"]
+    },
+    {
+      "id": "S13",
+      "start_s": 19.48,
+      "end_s": 22.04,
+      "kind": "3d",
+      "env": "macro_device",
+      "device_type": "atm",
+      "cam_view": "macro_hero",
+      "cam_move": "impact_shake",
+      "lighting_mood": "cold_freeze",
+      "screens": [
+        { "template": "status_alert", "title": "OUT OF SERVICE", "subtitle": "ATM NETWORK DEAD" }
+      ],
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S14",
+      "start_s": 22.04,
+      "end_s": 24.62,
+      "kind": "3d",
+      "env": "bedroom_desk",
+      "cam_view": "closeup_reaction",
+      "cam_move": "push_in",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "intense", "sweat_drop": true, "speaking": true }
+      ],
+      "sfx": ["boom"]
+    },
+    {
+      "id": "S15",
+      "start_s": 24.62,
+      "end_s": 26.6,
+      "kind": "3d",
+      "env": "tech_lab_vault",
+      "cam_view": "hero_med",
+      "cam_move": "orbit_left",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "analyst", "slot": "center_hero", "pose": "point_up", "expr": "intense", "speaking": true }
+      ],
+      "sfx": ["whoosh"]
+    },
+    {
+      "id": "S16",
+      "start_s": 26.6,
+      "end_s": 28.45,
+      "kind": "3d",
+      "env": "space_orbit",
+      "cam_view": "orbit_wide",
+      "cam_move": "push_in",
+      "lighting_mood": "dramatic_lab",
+      "sfx": ["click"]
+    },
+    {
+      "id": "S17",
+      "start_s": 28.45,
+      "end_s": 30.35,
+      "kind": "3d",
+      "env": "tech_lab_vault",
+      "cam_view": "screen_closeup",
+      "cam_move": "push_in",
+      "lighting_mood": "dramatic_lab",
+      "screens": [
+        { "template": "system_grid_offline", "theme": "generic", "title": "CRITICAL SYNC", "tiles": ["MAPS", "ATMS", "BANKS", "STOCKS", "5G NET", "POWER"] }
+      ],
+      "sfx": ["click"]
+    },
+    {
+      "id": "S18",
+      "start_s": 30.35,
+      "end_s": 32.15,
+      "kind": "3d",
+      "env": "city_skyline",
+      "cam_view": "low_dramatic",
+      "cam_move": "crane_up",
+      "lighting_mood": "dramatic_lab",
+      "fx": [
+        { "type": "electric_arcs", "color": "#38BDF8", "intensity": 0.9 }
+      ],
+      "sfx": ["riser"]
+    },
+    {
+      "id": "S19",
+      "start_s": 32.15,
+      "end_s": 33.1,
+      "kind": "comic_2d",
+      "comic_card": {
+        "headline": "NANOSECOND",
+        "subline": "ATOMIC CLOCK SYNC",
+        "bg_primary": "#0F172A",
+        "bg_secondary": "#1E293B",
+        "accent_color": "#EF4444",
+        "icon": "bolt"
+      },
+      "sfx": ["pop"]
+    },
+    {
+      "id": "S20",
+      "start_s": 33.1,
+      "end_s": 34.78,
+      "kind": "3d",
+      "env": "tech_lab_vault",
+      "cam_view": "wide_establish",
+      "cam_move": "dutch_punch",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "analyst", "slot": "left_actor", "pose": "hands_on_head_panic", "expr": "shocked", "speaking": true }
+      ],
+      "screens": [
+        { "template": "stock_crash_chart", "title": "MARKETS HALTED", "subtitle": "SIGNAL DEAD" }
+      ],
+      "fx": [
+        { "type": "money_burn_down", "intensity": 1.0 }
+      ],
+      "sfx": ["boom"]
+    },
+    {
+      "id": "S21",
+      "start_s": 34.78,
+      "end_s": 36.15,
+      "kind": "3d",
+      "env": "macro_device",
+      "device_type": "phone",
+      "cam_view": "macro_hero",
+      "cam_move": "impact_shake",
+      "lighting_mood": "cold_freeze",
+      "screens": [
+        { "template": "phone_screen_ui", "title": "5G OFFLINE", "subtitle": "NO CARRIER" }
+      ],
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S22",
+      "start_s": 36.15,
+      "end_s": 37.64,
+      "kind": "3d",
+      "env": "city_skyline",
+      "env_fx": "blackout_wave",
+      "cam_view": "wide_establish",
+      "cam_move": "impact_shake",
+      "lighting_mood": "cold_freeze",
+      "fx": [
+        { "type": "electric_arcs", "color": "#FACC15", "intensity": 1.1 }
+      ],
+      "sfx": ["boom"]
+    },
+    {
+      "id": "S23",
+      "start_s": 37.64,
+      "end_s": 39.15,
+      "kind": "3d",
+      "env": "suburban_street",
+      "cam_view": "drone_high",
+      "cam_move": "pull_back",
+      "lighting_mood": "bright_day",
+      "sfx": ["riser"]
+    },
+    {
+      "id": "S24",
+      "start_s": 39.15,
+      "end_s": 40.95,
+      "kind": "3d",
+      "env": "space_orbit",
+      "env_fx": "satellites_fail",
+      "cam_view": "orbit_wide",
+      "cam_move": "pull_back",
+      "lighting_mood": "dramatic_lab",
+      "sfx": ["boom"]
+    },
+    {
+      "id": "S25",
+      "start_s": 40.95,
+      "end_s": 43.28,
+      "kind": "3d",
+      "env": "suburban_street",
+      "cam_view": "hero_med",
+      "cam_move": "orbit_left",
+      "lighting_mood": "moody_overcast",
+      "actors": [
+        { "id": "brian", "slot": "curb_seat", "pose": "sit_curb_sad", "expr": "worried", "speaking": true }
+      ],
+      "sfx": ["thud"]
+    },
+    {
+      "id": "S26",
+      "start_s": 43.28,
+      "end_s": 45.54,
+      "kind": "3d",
+      "env": "bedroom_desk",
+      "cam_view": "closeup_reaction",
+      "cam_move": "push_in",
+      "lighting_mood": "dramatic_lab",
+      "actors": [
+        { "id": "alex", "slot": "desk_chair", "pose": "sit_desk_lean", "expr": "worried", "speaking": true }
+      ],
+      "sfx": ["pop"]
+    }
+  ]
+}

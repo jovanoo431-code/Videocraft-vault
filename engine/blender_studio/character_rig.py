@@ -54,6 +54,9 @@ EXPRESSIONS = (
     "deadpan",
     "manic_grin",
     "sad_curb",
+    "confused",
+    "intense",
+    "tired",
 )
 
 HAIR_STYLES = (
@@ -131,8 +134,8 @@ def render_face_sprite(
 
     # Well-spaced expressive eyes (centered symmetrically at x=664, x=1384, y=820)
     lx, rx, ey = 664, 1384, 820
-    eye_rx = 148
-    eye_ry = 168 if expr in ("shocked", "worried") else (126 if expr == "smug" else 148)
+    eye_rx = 152
+    eye_ry = 176 if expr in ("shocked", "worried", "intense", "confused") else (136 if expr == "smug" else 154)
 
     for cx in (lx, rx):
         if blink or expr == "happy":
@@ -145,26 +148,32 @@ def render_face_sprite(
             d.arc([cx - 124, ey - 26, cx + 124, ey + 92], start=15, end=165, fill=ink, width=42)
         else:
             d.ellipse([cx - eye_rx, ey - eye_ry, cx + eye_rx, ey + eye_ry], fill=white, outline=ink, width=32)
-            if expr in ("smug", "deadpan"):
+            # Half-lidded sleepy eyes ONLY for explicit deadpan/tired (never on shocked/worried/confused/intense!)
+            if expr in ("deadpan", "tired"):
                 d.rectangle([cx - eye_rx - 12, ey - eye_ry - 16, cx + eye_rx + 12, ey - 24], fill=(0, 0, 0, 0))
                 d.line([cx - eye_rx - 4, ey - 24, cx + eye_rx + 4, ey - 24], fill=ink, width=38)
-            p_r = 46 if expr == "shocked" else 68
-            d.ellipse([cx + gx - p_r, ey + gy - p_r + 12, cx + gx + p_r, ey + gy + p_r + 12], fill=ink)
-            d.ellipse([cx + gx - 24, ey + gy - 28, cx + gx + 22, ey + gy + 18], fill=white)
+            p_r = 46 if expr == "shocked" else (58 if expr == "intense" else 68)
+            d.ellipse([cx + gx - p_r, ey + gy - p_r + 10, cx + gx + p_r, ey + gy + p_r + 10], fill=ink)
+            # Crisp catchlights so eyes always read alive on mobile
+            d.ellipse([cx + gx - 26, ey + gy - 30, cx + gx + 22, ey + gy + 18], fill=white)
+            d.ellipse([cx + gx + 18, ey + gy + 22, cx + gx + 38, ey + gy + 42], fill=white)
 
     # Thick expressive eyebrows (readable even in 2-shot on phone)
-    if expr == "angry":
-        d.line([lx - 156, ey - 256, lx + 136, ey - 160], fill=ink, width=60)
-        d.line([rx - 136, ey - 160, rx + 156, ey - 256], fill=ink, width=60)
+    if expr in ("angry", "intense"):
+        d.line([lx - 156, ey - 262, lx + 136, ey - 166], fill=ink, width=62)
+        d.line([rx - 136, ey - 166, rx + 156, ey - 262], fill=ink, width=62)
     elif expr in ("worried", "sad_curb"):
-        d.line([lx - 152, ey - 158, lx + 134, ey - 256], fill=ink, width=56)
-        d.line([rx - 134, ey - 256, rx + 152, ey - 158], fill=ink, width=56)
+        d.line([lx - 154, ey - 162, lx + 136, ey - 266], fill=ink, width=58)
+        d.line([rx - 136, ey - 266, rx + 154, ey - 162], fill=ink, width=58)
+    elif expr == "confused":
+        d.arc([lx - 150, ey - 320, lx + 140, ey - 170], start=195, end=345, fill=ink, width=58)
+        d.line([rx - 136, ey - 196, rx + 148, ey - 172], fill=ink, width=58)
     elif expr == "smug":
         d.arc([lx - 144, ey - 292, lx + 136, ey - 144], start=195, end=340, fill=ink, width=56)
         d.line([rx - 132, ey - 196, rx + 144, ey - 210], fill=ink, width=56)
     elif expr == "shocked":
-        d.arc([lx - 152, ey - 344, lx + 152, ey - 172], start=190, end=350, fill=ink, width=58)
-        d.arc([rx - 152, ey - 344, rx + 152, ey - 172], start=190, end=350, fill=ink, width=58)
+        d.arc([lx - 156, ey - 356, lx + 156, ey - 180], start=190, end=350, fill=ink, width=60)
+        d.arc([rx - 156, ey - 356, rx + 156, ey - 180], start=190, end=350, fill=ink, width=60)
     elif expr != "happy":
         d.line([lx - 138, ey - 224, lx + 132, ey - 224], fill=ink, width=52)
         d.line([rx - 132, ey - 224, rx + 138, ey - 224], fill=ink, width=52)
@@ -172,11 +181,11 @@ def render_face_sprite(
     # Bold cartoon mouth centered at x=1024, y=1360
     mx, my = 1024, 1360
     if mouth_state == "open":
-        mw = 248 if expr in ("shocked", "angry", "manic_grin") else 196
-        mh = 182 if expr == "shocked" else 138
+        mw = 248 if expr in ("shocked", "angry", "manic_grin", "intense") else 196
+        mh = 186 if expr == "shocked" else 138
         d.rounded_rectangle([mx - mw, my - mh // 2, mx + mw, my + mh], radius=74, fill=mouth_fill, outline=ink, width=36)
         d.pieslice([mx - mw // 2, my + 16, mx + mw // 2, my + mh], start=180, end=360, fill=tongue)
-        if expr in ("happy", "manic_grin", "angry"):
+        if expr in ("happy", "manic_grin", "angry", "intense"):
             d.rectangle([mx - mw + 38, my - mh // 2 + 24, mx + mw - 38, my - mh // 2 + 68], fill=white)
     elif mouth_state == "half":
         mw, mh = 178, 86
@@ -191,8 +200,11 @@ def render_face_sprite(
                 d.arc([mx - 172, my - 68, mx + 196, my + 68], start=10, end=155, fill=ink, width=48)
             else:
                 d.arc([mx - 204, my - 92, mx + 204, my + 92], start=12, end=168, fill=ink, width=48)
-        elif expr in ("worried", "sad_curb", "angry"):
+        elif expr in ("worried", "sad_curb", "angry", "intense"):
             d.arc([mx - 192, my - 24, mx + 192, my + 156], start=195, end=345, fill=ink, width=48)
+        elif expr == "confused":
+            d.arc([mx - 140, my - 20, mx + 60, my + 56], start=10, end=170, fill=ink, width=44)
+            d.arc([mx + 20, my - 12, mx + 160, my + 64], start=190, end=350, fill=ink, width=44)
         elif expr == "shocked":
             d.ellipse([mx - 96, my - 84, mx + 96, my + 104], fill=mouth_fill, outline=ink, width=40)
         else:
@@ -637,20 +649,33 @@ def _add_accessories(
 
     for acc in accessories:
         if acc == "headphones":
-            cup_l = _make_capsule_mesh(f"{root.name}_hp_L", 0.072, 0.14, acc_m, outline_thickness=0.006)
-            cup_l.scale = (0.55, 1.0, 1.0)
-            cup_l.location = (-0.272, 0.0, 0.0)
-            _link_obj(col, cup_l, head)
-            cup_r = _make_capsule_mesh(f"{root.name}_hp_R", 0.072, 0.14, acc_m, outline_thickness=0.006)
-            cup_r.scale = (0.55, 1.0, 1.0)
-            cup_r.location = (0.272, 0.0, 0.0)
-            _link_obj(col, cup_r, head)
+            # Sleek matte graphite/black studio headphones (NO yellow cheek balls!)
+            cup_dark = make_material(f"{root.name}_hp_shell", "#111827", render_style, "brushed_metal", 0.28, 0.55)
+            pad_dark = make_material(f"{root.name}_hp_pad", "#090D16", render_style, "matte", 0.85)
+            ring_acc = make_material(f"{root.name}_hp_ring", accent_hex or "#38BDF8", render_style, "neon_emission", emission_strength=1.4)
+            for side_lbl, sx_sign in (("L", -1.0), ("R", 1.0)):
+                # Outer matte black ear cup flattened neatly against ear
+                cup = _make_capsule_mesh(f"{root.name}_hp_{side_lbl}", 0.068, 0.136, cup_dark, outline_thickness=0.005)
+                cup.scale = (0.36, 0.86, 0.96)
+                cup.location = (sx_sign * 0.258, 0.0, 0.005)
+                _link_obj(col, cup, head)
+                # Inner soft dark ear cushion
+                pad = _make_capsule_mesh(f"{root.name}_hpp_{side_lbl}", 0.064, 0.128, pad_dark, outline=False)
+                pad.scale = (0.28, 0.82, 0.92)
+                pad.location = (sx_sign * 0.246, 0.0, 0.005)
+                _link_obj(col, pad, head)
+                # Thin outer LED accent ring
+                ring = _make_capsule_mesh(f"{root.name}_hpr_{side_lbl}", 0.046, 0.092, ring_acc, outline=False)
+                ring.scale = (0.18, 0.72, 0.80)
+                ring.location = (sx_sign * 0.278, 0.0, 0.005)
+                _link_obj(col, ring, head)
+            # Slim graphite headband arching cleanly OVER hair crown (z=0.365)
             arc = _make_continuous_limb(
                 f"{root.name}_hp_arc",
-                [(-0.27, 0.0, 0.04), (0.0, 0.0, 0.31), (0.27, 0.0, 0.04)],
-                0.022,
-                dark_m,
-                outline_thickness=0.005,
+                [(-0.260, 0.0, 0.05), (-0.19, 0.0, 0.30), (0.0, 0.0, 0.375), (0.19, 0.0, 0.30), (0.260, 0.0, 0.05)],
+                0.018,
+                cup_dark,
+                outline_thickness=0.004,
             )
             _link_obj(col, arc, head)
 
@@ -765,9 +790,9 @@ def _build_desk_chair(col: Any, root: Any, render_style: str, accent_hex: str) -
 
     # Seat cushion (centered under actor hips at Z=0.45)
     _add_chair_box(col, chair, f"{root.name}_cseat", (0.0, -0.04, 0.44), (0.50, 0.50, 0.09), chr_m)
-    # Contoured gaming backrest (+Y behind sitting actor)
-    _add_chair_box(col, chair, f"{root.name}_cback", (0.0, 0.22, 0.86), (0.46, 0.09, 0.72), chr_m, rot_deg=(-8, 0, 0))
-    _add_chair_box(col, chair, f"{root.name}_cstripe", (0.0, 0.18, 0.90), (0.18, 0.04, 0.52), acc_m, rot_deg=(-8, 0, 0), outline=False)
+    # Sleek low-profile backrest (+Y behind sitting actor — never sticks up like a paddle in closeup_reaction!)
+    _add_chair_box(col, chair, f"{root.name}_cback", (0.0, 0.22, 0.72), (0.44, 0.08, 0.48), chr_m, rot_deg=(-8, 0, 0))
+    _add_chair_box(col, chair, f"{root.name}_cstripe", (0.0, 0.18, 0.74), (0.16, 0.04, 0.34), acc_m, rot_deg=(-8, 0, 0), outline=False)
     # Armrests
     for side, ax in (("L", -0.27), ("R", 0.27)):
         _add_chair_box(col, chair, f"{root.name}_carm_v_{side}", (ax, 0.02, 0.54), (0.04, 0.06, 0.18), metal_m, outline=False)
@@ -821,10 +846,10 @@ POSE_KINEMATICS: Dict[str, Dict[str, Any]] = {
         "arm_R": [(0.0, 0.0, 0.0), (0.08, -0.16, -0.18), (0.02, -0.26, -0.32)],
     },
     "hands_on_head_panic": {
-        "torso_deg": (-4, 0, 0),
-        "head_deg": (-6, 0, 0),
-        "arm_L": [(0.0, 0.0, 0.0), (-0.28, -0.14, 0.16), (-0.22, -0.16, 0.34)],
-        "arm_R": [(0.0, 0.0, 0.0), (0.28, -0.14, 0.16), (0.22, -0.16, 0.34)],
+        "torso_deg": (-6, 0, 0),
+        "head_deg": (-10, 0, 0),
+        "arm_L": [(0.0, 0.0, 0.0), (-0.27, -0.10, 0.18), (-0.095, -0.04, 0.36)],
+        "arm_R": [(0.0, 0.0, 0.0), (0.27, -0.10, 0.18), (0.095, -0.04, 0.36)],
     },
     "window_peek": {
         "torso_deg": (6, 0, -8),
@@ -1082,6 +1107,10 @@ def build_character(
             gest = math.sin(t * 8.5 + seed_off) * (0.11 + 0.22 * env_v)
             arm_pivs["R"].rotation_euler = (-gest, 0.0, 0.03 * math.sin(t * 4.5 + seed_off))
             arm_pivs["L"].rotation_euler = (gest * 0.72, 0.0, -0.03 * math.sin(t * 4.5 + seed_off))
+        elif pose_name == "hands_on_head_panic":
+            tremor = math.radians(1.2) * math.sin(t * 14.0 + seed_off)
+            arm_pivs["R"].rotation_euler = (tremor, 0.0, 0.0)
+            arm_pivs["L"].rotation_euler = (-tremor, 0.0, 0.0)
         else:
             sway = math.radians(2.2) * math.sin(t * 2.2 + seed_off)
             arm_pivs["R"].rotation_euler = (sway, 0.0, 0.0)

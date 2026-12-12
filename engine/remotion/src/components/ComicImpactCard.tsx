@@ -2,16 +2,17 @@ import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ComicCardSpec } from '../types';
 
-const renderIconSvg = (icon: ComicCardSpec['icon'], accent: string) => {
+const renderTechIconSvg = (icon: ComicCardSpec['icon'], accent: string) => {
   if (icon === 'none') return null;
   if (icon === 'bolt') {
     return (
-      <svg width={260} height={260} viewBox="0 0 120 120">
+      <svg width={210} height={210} viewBox="0 0 120 120">
+        <circle cx={60} cy={60} r={52} fill="#0B1222" stroke="#EF4444" strokeWidth={4} />
         <polygon
-          points="68,6 22,66 56,66 44,114 98,50 64,50"
+          points="66,18 32,64 58,64 48,104 88,54 62,54"
           fill={accent}
-          stroke="#000000"
-          strokeWidth={7}
+          stroke="#FFFFFF"
+          strokeWidth={2.5}
           strokeLinejoin="round"
         />
       </svg>
@@ -19,16 +20,16 @@ const renderIconSvg = (icon: ComicCardSpec['icon'], accent: string) => {
   }
   if (icon === 'money') {
     return (
-      <svg width={260} height={260} viewBox="0 0 120 120">
-        <circle cx={60} cy={60} r={48} fill={accent} stroke="#000000" strokeWidth={7} />
+      <svg width={210} height={210} viewBox="0 0 120 120">
+        <circle cx={60} cy={60} r={52} fill="#0B1222" stroke="#EF4444" strokeWidth={4} />
         <text
           x={60}
-          y={78}
+          y={79}
           textAnchor="middle"
           fontFamily="Arial Black, Impact, sans-serif"
           fontWeight={900}
           fontSize={58}
-          fill="#000000"
+          fill={accent}
         >
           $
         </text>
@@ -37,47 +38,52 @@ const renderIconSvg = (icon: ComicCardSpec['icon'], accent: string) => {
   }
   if (icon === 'lock') {
     return (
-      <svg width={250} height={250} viewBox="0 0 120 120">
+      <svg width={210} height={210} viewBox="0 0 120 120">
+        <circle cx={60} cy={60} r={52} fill="#0B1222" stroke="#EF4444" strokeWidth={4} />
         <path
-          d="M36 52 V36 C36 20 84 20 84 36 V52"
+          d="M42 54 V42 C42 29 78 29 78 42 V54"
           fill="none"
-          stroke="#000000"
-          strokeWidth={11}
+          stroke="#FFFFFF"
+          strokeWidth={7}
           strokeLinecap="round"
         />
-        <rect x={24} y={50} width={72} height={54} rx={12} fill={accent} stroke="#000000" strokeWidth={7} />
-        <circle cx={60} cy={75} r={8} fill="#000000" />
+        <rect x={32} y={52} width={56} height={40} rx={8} fill={accent} />
+        <circle cx={60} cy={72} r={6} fill="#070B14" />
       </svg>
     );
   }
   if (icon === 'chart') {
     return (
-      <svg width={260} height={260} viewBox="0 0 120 120">
-        <rect x={14} y={14} width={92} height={92} rx={16} fill="#111827" stroke="#000000" strokeWidth={7} />
+      <svg width={210} height={210} viewBox="0 0 120 120">
+        <rect x={12} y={12} width={96} height={96} rx={18} fill="#0B1222" stroke="#EF4444" strokeWidth={4} />
         <polyline
-          points="26,86 48,62 68,72 94,32"
+          points="24,36 48,54 66,46 94,86"
           fill="none"
-          stroke={accent}
-          strokeWidth={9}
+          stroke="#EF4444"
+          strokeWidth={8}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+        <circle cx={94} cy={86} r={6} fill={accent} />
       </svg>
     );
   }
-  // Default: dramatic hooded mystery silhouette
+  if (icon === 'skull') {
+    return (
+      <svg width={210} height={210} viewBox="0 0 120 120">
+        <circle cx={60} cy={60} r={52} fill="#0B1222" stroke="#EF4444" strokeWidth={4} />
+        <polygon points="60,22 96,86 24,86" fill="none" stroke={accent} strokeWidth={6} strokeLinejoin="round" />
+        <line x1={60} y1={44} x2={60} y2={66} stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" />
+        <circle cx={60} cy={76} r={4} fill="#FFFFFF" />
+      </svg>
+    );
+  }
   return (
-    <svg width={280} height={280} viewBox="0 0 140 140">
-      <path
-        d="M70 12 C42 12 28 38 24 72 L16 126 L124 126 L116 72 C112 38 98 12 70 12 Z"
-        fill="#111827"
-        stroke="#000000"
-        strokeWidth={7}
-        strokeLinejoin="round"
-      />
-      <ellipse cx={70} cy={62} rx={24} ry={28} fill="#05070B" stroke="#000000" strokeWidth={4} />
-      <ellipse cx={60} cy={60} rx={5} ry={3.5} fill={accent} />
-      <ellipse cx={80} cy={60} rx={5} ry={3.5} fill={accent} />
+    <svg width={210} height={210} viewBox="0 0 120 120">
+      <circle cx={60} cy={60} r={52} fill="#0B1222" stroke="#EF4444" strokeWidth={4} />
+      <circle cx={60} cy={60} r={34} fill="none" stroke="#38BDF8" strokeWidth={3} strokeDasharray="8 6" />
+      <polygon points="60,26 92,84 28,84" fill="none" stroke={accent} strokeWidth={5} strokeLinejoin="round" />
+      <circle cx={60} cy={64} r={5} fill="#EF4444" />
     </svg>
   );
 };
@@ -92,34 +98,25 @@ export const ComicImpactCard: React.FC<{ cards?: ComicCardSpec[] }> = ({ cards =
   if (!active) return null;
 
   const stF = Math.round(active.start_s * fps);
-  const enF = Math.max(stF + 2, Math.round(active.end_s * fps));
   const relF = Math.max(0, frame - stF);
 
   const punch = spring({
     frame: relF,
     fps,
-    config: { damping: 14, stiffness: 320, mass: 0.7 },
+    config: { damping: 14, stiffness: 340, mass: 0.65 },
   });
-  const cardScale = interpolate(punch, [0, 1], [0.88, 1.0]);
-  const rayDeg = interpolate(frame, [stF, enF], [0, 18]);
-
-  const bg1 = active.bg_primary || '#F97316';
-  const bg2 = active.bg_secondary || '#FACC15';
-  const accent = active.accent_color || '#FEF08A';
-
-  // Build 14 alternating comic sunburst wedges around (540, 820)
-  const cx = 540;
-  const cy = 820;
-  const rad = 1600;
-  const wedges = Array.from({ length: 14 }, (_, idx) => {
-    const a0 = (idx * 2 * Math.PI) / 14;
-    const a1 = ((idx * 2 + 1) * Math.PI) / 14;
-    const x1 = cx + rad * Math.cos(a0);
-    const y1 = cy + rad * Math.sin(a0);
-    const x2 = cx + rad * Math.cos(a1);
-    const y2 = cy + rad * Math.sin(a1);
-    return `${cx},${cy} ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+  const cardScale = interpolate(punch, [0, 1], [0.90, 1.0]);
+  const flashOpacity = interpolate(relF, [0, 3], [0.42, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
   });
+  const burstScale = interpolate(punch, [0, 1], [0.75, 1.05]);
+
+  const goldAccent = '#FACC15';
+  const crimson = '#EF4444';
+
+  const gridLinesX = [180, 360, 540, 720, 900];
+  const gridLinesY = [240, 480, 720, 960, 1200, 1440, 1680];
 
   return (
     <div
@@ -128,7 +125,7 @@ export const ComicImpactCard: React.FC<{ cards?: ComicCardSpec[] }> = ({ cards =
         inset: 0,
         width: 1080,
         height: 1920,
-        backgroundColor: bg1,
+        backgroundColor: '#070B14',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -136,6 +133,7 @@ export const ComicImpactCard: React.FC<{ cards?: ComicCardSpec[] }> = ({ cards =
         justifyContent: 'center',
       }}
     >
+      {/* Subtle precision tech grid + controlled radial burst (FailState Dark Tech aesthetic) */}
       <svg
         width={1080}
         height={1920}
@@ -143,22 +141,35 @@ export const ComicImpactCard: React.FC<{ cards?: ComicCardSpec[] }> = ({ cards =
         style={{
           position: 'absolute',
           inset: 0,
-          transform: `rotate(${rayDeg.toFixed(2)}deg)`,
-          transformOrigin: '540px 820px',
+          transform: `scale(${burstScale.toFixed(4)})`,
+          transformOrigin: '540px 840px',
         }}
       >
-        {wedges.map((pts, i) => (
-          <polygon key={`ray-${i}`} points={pts} fill={bg2} opacity={0.92} />
+        <defs>
+          <radialGradient id="fsCrimsonGlow" cx="50%" cy="44%" r="54%">
+            <stop offset="0%" stopColor="#EF4444" stopOpacity={0.34} />
+            <stop offset="48%" stopColor="#0F2A4A" stopOpacity={0.22} />
+            <stop offset="100%" stopColor="#070B14" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <rect x={0} y={0} width={1080} height={1920} fill="url(#fsCrimsonGlow)" />
+        {gridLinesX.map((gx) => (
+          <line key={`gx-${gx}`} x1={gx} y1={0} x2={gx} y2={1920} stroke="#38BDF8" strokeOpacity={0.09} strokeWidth={1.5} />
         ))}
+        {gridLinesY.map((gy) => (
+          <line key={`gy-${gy}`} x1={0} y1={gy} x2={1080} y2={gy} stroke="#38BDF8" strokeOpacity={0.09} strokeWidth={1.5} />
+        ))}
+        <circle cx={540} cy={840} r={340} fill="none" stroke="#EF4444" strokeOpacity={0.26} strokeWidth={2.5} />
+        <circle cx={540} cy={840} r={470} fill="none" stroke="#38BDF8" strokeOpacity={0.14} strokeWidth={2} strokeDasharray="14 10" />
       </svg>
 
-      {/* Dark ink comic border frame */}
+      {/* Sleek obsidian tech frame + gold corner brackets */}
       <div
         style={{
           position: 'absolute',
-          inset: 28,
-          border: '14px solid #000000',
-          borderRadius: 28,
+          inset: 34,
+          border: '4px solid rgba(239, 68, 68, 0.72)',
+          borderRadius: 24,
           pointerEvents: 'none',
         }}
       />
@@ -170,57 +181,81 @@ export const ComicImpactCard: React.FC<{ cards?: ComicCardSpec[] }> = ({ cards =
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          paddingLeft: 80,
-          paddingRight: 80,
-          marginTop: -120,
+          paddingLeft: 84,
+          paddingRight: 84,
+          marginTop: -110,
           transform: `scale(${cardScale.toFixed(4)})`,
           textAlign: 'center',
         }}
       >
         <div
           style={{
-            marginBottom: 24,
-            filter: 'drop-shadow(0px 10px 0px #000000)',
+            marginBottom: 34,
+            filter: 'drop-shadow(0px 12px 18px rgba(0, 0, 0, 0.75))',
           }}
         >
-          {renderIconSvg(active.icon || 'hooded', accent)}
+          {renderTechIconSvg(active.icon || 'bolt', goldAccent)}
         </div>
 
         <div
           style={{
             fontFamily: '"Arial Black", "Impact", "Inter", sans-serif',
-            fontSize: 104,
+            fontSize: 98,
             fontWeight: 900,
             lineHeight: 0.98,
             letterSpacing: '-0.02em',
             color: '#FFFFFF',
-            WebkitTextStroke: '18px #000000',
+            WebkitTextStroke: '10px #070B14',
             paintOrder: 'stroke fill',
-            textShadow: '0 8px 0 #000000',
+            textShadow: '0 8px 24px rgba(0, 0, 0, 0.85)',
           }}
         >
           {active.headline.toUpperCase()}
         </div>
 
+        <div
+          style={{
+            width: 240,
+            height: 6,
+            borderRadius: 3,
+            backgroundColor: crimson,
+            marginTop: 26,
+            marginBottom: 24,
+          }}
+        />
+
         {active.subline ? (
           <div
             style={{
-              marginTop: 26,
-              backgroundColor: '#000000',
-              color: bg2,
-              padding: '12px 32px',
-              borderRadius: 16,
+              backgroundColor: '#0F172A',
+              border: '3px solid #FACC15',
+              color: goldAccent,
+              padding: '14px 36px',
+              borderRadius: 12,
               fontFamily: '"Arial Black", "Impact", "Inter", sans-serif',
-              fontSize: 42,
+              fontSize: 40,
               fontWeight: 900,
-              letterSpacing: '0.02em',
-              boxShadow: '0 8px 0 rgba(0, 0, 0, 0.45)',
+              letterSpacing: '0.04em',
+              boxShadow: '0 10px 24px rgba(0, 0, 0, 0.55)',
             }}
           >
             {active.subline.toUpperCase()}
           </div>
         ) : null}
       </div>
+
+      {/* 3-frame kinetic entry flash */}
+      {flashOpacity > 0 ? (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundColor: '#FFFFFF',
+            opacity: flashOpacity,
+            pointerEvents: 'none',
+          }}
+        />
+      ) : null}
     </div>
   );
 };

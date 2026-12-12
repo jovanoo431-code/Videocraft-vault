@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """
-Blocking Pre-Render Sanitizer for VideoCraft-Vault v5.3 3D Storyboards.
+Blocking Pre-Render Sanitizer for VideoCraft-Vault v6.0 (True Cinema & Viral Retention Engine).
 Validates storyboard.json against storyboard.schema.json + live Python stage catalogs,
-timeline contiguity, v5.3 Hyper-Retention pacing (S01<=1.8s, dynamic hook cam, 0-15s<=2.5s,
-rest<=3.0s, rehook 42-62%), mobile screen readability >=32%, and SFX coverage.
+timeline contiguity, v6.0 Hyper-Retention pacing, AND 5 new anti-monotony / cinema guardrails:
+- BILLBOARD_MONOTONY (max 2 consecutive actor+screen shots; max 45% of total shots)
+- HOOK_MUST_BE_CINEMATIC (S01 must use cinema set / macro_device / blackout_wave / comic_2d / pure action)
+- BINARY_EVENT_PERCENT_BUG (binary events require status_alert / phone_screen_ui / system_grid_offline)
+- WRONG_ENV_FOR_TOPIC (blocks factory_exterior on flights/banks, warehouse_giant on markets/cards)
+- MAX_SCREEN_TEMPLATE_REUSE (max 2x per screen template across a Short)
 """
 import argparse
 import json
@@ -35,13 +39,20 @@ HOOK_DYNAMIC_CAM_MOVES = (
     "impact_shake",
 )
 
+_CINEMATIC_HOOK_ENVS = ("space_orbit", "macro_device", "street_traffic")
+
 _NEG_MOOD_WORDS = {
     "break", "breaks", "broken", "wiped", "wipe", "erased", "erase", "erasing",
     "lose", "loses", "lost", "crash", "crashed", "slop", "deleted", "delete",
     "gone", "vanish", "vanished", "worst", "dead", "bankrupt", "destroyed",
     "collapse", "fail", "failed", "panic", "disaster",
 }
+_SHOCK_WORDS = {"terrifying", "secret", "halted", "crash", "failure", "blackout", "shocked", "tripping"}
 _DMG_SCREEN_WORDS = ("WIPED", "BROKEN", "ERASED", "LOST", "DELETED", "CRASH", "BURNED")
+_BINARY_EVENT_WORDS = (
+    "DECLINED", "OFFLINE", "LOCKED", "DEAD", "NO CASH", "NO SIGNAL",
+    "OUT OF SERVICE", "FROZEN", "DISCONNECTED", "NO CARRIER",
+)
 _NUM_WORD_MAP = {
     "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
     "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
@@ -116,17 +127,26 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
 
     first_hook_ok = any(
         float(s["start_s"]) < 3.0
-        and (s.get("kind") == "comic_2d" or bool(s.get("actors")) or bool(s.get("screens")) or bool(s.get("props")))
+        and (
+            s.get("kind") == "comic_2d"
+            or s.get("env") in _CINEMATIC_HOOK_ENVS
+            or bool(s.get("actors"))
+            or bool(s.get("screens"))
+            or bool(s.get("props"))
+        )
         for s in shots
     )
     if not first_hook_ok:
-        errors.append("MISSING_OPENING_HOOK: first 3.0s must contain an actor, screen, prop, or comic_2d card")
+        errors.append("MISSING_OPENING_HOOK: first 3.0s must contain a cinema set, actor, screen, prop, or comic_2d card")
 
     comic_count = sum(1 for s in shots if s.get("kind") == "comic_2d")
     if comic_count > 1:
         errors.append(f"MAX_ONE_COMIC_CUTAWAY: found {comic_count} comic_2d cutaways (max 1 per Short)")
 
     env_counts: Dict[str, int] = {}
+    tpl_counts: Dict[str, int] = {}
+    billboard_shots = 0
+    consec_billboards = 0
     consec_env = 0
     consec_env_cam = 0
     prev_env_key = None
@@ -177,6 +197,23 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                 errors.append(
                     f"HOOK_STATIC_CAMERA: {sid} uses cam_move='{cm}'; S01 must use dynamic {HOOK_DYNAMIC_CAM_MOVES}"
                 )
+            # v6.0 Guardrail: HOOK_MUST_BE_CINEMATIC
+            h_env = s.get("env")
+            h_fx = s.get("env_fx")
+            has_pct_billboard = any(
+                sc.get("template") in ("breaking_ticker", "progress_upgrade", "counter_hero", "error_404_wall")
+                for sc in (s.get("screens") or [])
+            )
+            is_cinema_hook = (
+                h_env in _CINEMATIC_HOOK_ENVS
+                or (h_env == "city_skyline" and h_fx == "blackout_wave")
+                or (bool(s.get("actors")) and not has_pct_billboard)
+            )
+            if not is_cinema_hook:
+                errors.append(
+                    f"HOOK_MUST_BE_CINEMATIC: {sid} uses static room+billboard ({h_env}); "
+                    "use space_orbit, macro_device, street_traffic, city_skyline+blackout_wave, comic_2d, or pure high-impact action"
+                )
 
         if prev_end is not None:
             gap = st - prev_end
@@ -197,6 +234,12 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
             if env not in ENV_CATALOG:
                 errors.append(f"UNKNOWN_ENV: {sid}.{env}")
                 continue
+            env_fx = s.get("env_fx")
+            if env_fx == "satellites_fail" and env != "space_orbit":
+                errors.append(f"INVALID_ENV_FX: {sid} env_fx='satellites_fail' requires env='space_orbit'")
+            if env_fx == "blackout_wave" and env != "city_skyline":
+                errors.append(f"INVALID_ENV_FX: {sid} env_fx='blackout_wave' requires env='city_skyline'")
+
             env_counts[env] = env_counts.get(env, 0) + 1
             consec_env = consec_env + 1 if env == prev_env_key else 1
             prev_env_key = env
@@ -207,6 +250,20 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                 errors.append(f"ENV_STAGNATION: {sid} exceeds 3 consecutive shots in '{env}'")
             elif consec_env_cam > 2:
                 errors.append(f"ENV_STAGNATION: {sid} repeats ({env}, {s.get('cam_view')}) > 2 consecutive shots")
+
+            # v6.0 Guardrail: BILLBOARD_MONOTONY
+            is_billboard = bool(s.get("screens")) and bool(s.get("actors")) and env != "macro_device"
+            if is_billboard:
+                billboard_shots += 1
+                consec_billboards += 1
+                if consec_billboards > 2:
+                    errors.append(
+                        f"BILLBOARD_MONOTONY: {sid} exceeds 2 consecutive actor+floating-screen shots; "
+                        "alternate with space_orbit, street_traffic, macro_device, or pure reaction shots"
+                    )
+            else:
+                consec_billboards = 0
+
             env_cfg = ENV_CATALOG[env]
             if s.get("cam_view") not in env_cfg["cam_views"]:
                 errors.append(f"UNKNOWN_CAM_VIEW: {sid}.{s.get('cam_view')} in {env}")
@@ -233,11 +290,13 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
 
             cur_screens = set()
             for sc in s.get("screens") or []:
-                sig = (sc["template"], str(sc["title"]).strip().upper(), sc.get("start_val"), sc.get("end_val"))
+                tpl = sc["template"]
+                tpl_counts[tpl] = tpl_counts.get(tpl, 0) + 1
+                sig = (tpl, str(sc["title"]).strip().upper(), sc.get("start_val"), sc.get("end_val"))
                 cur_screens.add(sig)
-                if sc["template"] not in SCREEN_TEMPLATES:
-                    errors.append(f"UNKNOWN_SCREEN_TPL: {sid}.{sc['template']}")
-                if sc["template"] == "price_sign" and sc.get("start_val") == sc.get("end_val"):
+                if tpl not in SCREEN_TEMPLATES:
+                    errors.append(f"UNKNOWN_SCREEN_TPL: {sid}.{tpl}")
+                if tpl == "price_sign" and sc.get("start_val") == sc.get("end_val"):
                     errors.append(f"PRICE_SIGN_NO_CHANGE: {sid} price_sign has start_val == end_val ({sc.get('start_val')})")
                 scr_blob = f"{sc.get('title', '')} {sc.get('subtitle', '')}".upper()
                 if any(dw in scr_blob for dw in _DMG_SCREEN_WORDS):
@@ -247,6 +306,15 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                                 f"SCREEN_DIRECTION_BUG: {sid} '{sc['title']}' implies damage/loss "
                                 f"but animates downward ({sc['start_val']} -> {sc['end_val']}); animate upward (e.g. 0 -> 80) or rename to remaining count"
                             )
+                # v6.0 Guardrail: BINARY_EVENT_PERCENT_BUG
+                is_pct_tpl = tpl in ("progress_upgrade", "error_404_wall") or (
+                    tpl in ("breaking_ticker", "counter_hero") and str(sc.get("suffix", "")).strip() == "%"
+                )
+                if is_pct_tpl and any(bw in scr_blob for bw in _BINARY_EVENT_WORDS):
+                    errors.append(
+                        f"BINARY_EVENT_PERCENT_BUG: {sid} uses percentage template '{tpl}' for binary event '{sc['title']}'; "
+                        "use 'status_alert', 'phone_screen_ui', or 'system_grid_offline'"
+                    )
                 sl = sc.get("slot", "bg_screen")
                 if sl not in env_cfg["slots"]:
                     errors.append(f"UNKNOWN_SCREEN_SLOT: {sid}.{sl} not in {env}")
@@ -255,7 +323,7 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                 errors.append(f"DUPLICATE_CONSECUTIVE_SCREEN: {sid} repeats identical consecutive screen {sorted(dups)[0]}")
             prev_screens = cur_screens
 
-            if s.get("screens") and s.get("cam_view") in ("hero_med", "screen_closeup"):
+            if s.get("screens") and s.get("cam_view") in ("hero_med", "screen_closeup") and env != "macro_device":
                 for a in s.get("actors") or []:
                     off = a.get("offset") or [0.0, 0.0, 0.0]
                     if a.get("slot") == "center_hero" and abs(float(off[0])) < 0.2:
@@ -263,7 +331,10 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
 
             if s.get("screens"):
                 bounds_l = [
-                    estimate_screen_bounds(env, str(s.get("cam_view")), sc.get("slot", "bg_screen"), sc["template"])
+                    estimate_screen_bounds(
+                        env, str(s.get("cam_view")), sc.get("slot", "bg_screen"), sc["template"],
+                        device_type=s.get("device_type"),
+                    )
                     for sc in s.get("screens") or []
                 ]
                 max_ratio = max((b["width_ratio"] for b in bounds_l), default=1.0)
@@ -277,8 +348,18 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                         f"SCREEN_EDGE_CLIP: {sid} screen bezel exceeds [4%..96%]; render_shot will auto-pullback"
                     )
 
+            # v6.0 Guardrail: WRONG_ENV_FOR_TOPIC (check narration + screen titles in shot)
+            win_raw_words = _words_in_window(story_words, st, en, pad=0.15) if story_words else []
+            topic_blob = " ".join(
+                win_raw_words + [f"{sc.get('title', '')} {sc.get('subtitle', '')}" for sc in (s.get("screens") or [])]
+            ).lower()
+            if env == "factory_exterior" and any(k in topic_blob for k in ("flight", "flights", "plane", "planes", "runway", "bank", "banks", "atm", "stock")):
+                errors.append(f"WRONG_ENV_FOR_TOPIC: {sid} uses 'factory_exterior' for aviation/banking topic")
+            if env == "warehouse_giant" and any(k in topic_blob for k in ("stock", "stocks", "market", "markets", "exchange", "exchanges", "card", "coffee")):
+                errors.append(f"WRONG_ENV_FOR_TOPIC: {sid} uses 'warehouse_giant' for financial markets/retail card topic")
+
             if story_words:
-                win_toks = {re.sub(r"[^a-z]", "", w.lower()) for w in _words_in_window(story_words, st, en, pad=0.15)}
+                win_toks = {re.sub(r"[^a-z]", "", w.lower()) for w in win_raw_words}
                 neg_hits = sorted(win_toks & _NEG_MOOD_WORDS)
                 if neg_hits:
                     for a in s.get("actors") or []:
@@ -286,6 +367,15 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                             errors.append(
                                 f"MOOD_MISMATCH: {sid} actor '{a['id']}' uses positive pose/expr ({a.get('pose')}/{a.get('expr')}) "
                                 f"on negative narration ({', '.join(neg_hits)})"
+                            )
+                shock_hits = sorted(win_toks & _SHOCK_WORDS)
+                is_final_question = (idx == len(shots) - 1) and any("?" in w for w in win_raw_words)
+                if shock_hits or is_final_question:
+                    for a in s.get("actors") or []:
+                        if a.get("expr") == "deadpan":
+                            errors.append(
+                                f"MOOD_MISMATCH: {sid} actor '{a['id']}' uses sleepy 'deadpan' on shock/question narration; "
+                                "use 'shocked', 'worried', 'confused', or 'intense'"
                             )
 
             for p in s.get("props") or []:
@@ -303,6 +393,7 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
                     errors.append(f"UNKNOWN_FX_SLOT: {sid}.{sl} not in {env}")
 
         else:
+            consec_billboards = 0
             if kind == "comic_2d" and story_words:
                 headline = str((s.get("comic_card") or {}).get("headline", ""))
                 win_raw = _words_in_window(story_words, st, en, pad=0.35)
@@ -345,6 +436,19 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
             if cnt > 4:
                 errors.append(f"ENV_OVERUSE: '{env_k}' used {cnt}x (max 4x per Short)")
 
+    # v6.0 Guardrail: BILLBOARD_MONOTONY total ratio <= 45%
+    if len(shots) >= 6:
+        bb_ratio = billboard_shots / float(len(shots))
+        if bb_ratio > 0.45:
+            errors.append(
+                f"BILLBOARD_MONOTONY: {billboard_shots}/{len(shots)} ({bb_ratio * 100:.0f}%) shots are actor+floating-screen (max 45%)"
+            )
+
+    # v6.0 Guardrail: MAX_SCREEN_TEMPLATE_REUSE (max 2x per Short)
+    for tpl_k, t_cnt in tpl_counts.items():
+        if t_cnt > 2:
+            errors.append(f"MAX_SCREEN_TEMPLATE_REUSE: template '{tpl_k}' used {t_cnt}x (max 2x per Short)")
+
     return {
         "status": "pass" if not errors else "fail",
         "slug": sb["meta"]["slug"],
@@ -356,7 +460,7 @@ def sanitize_storyboard(story_target: Path) -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Pre-Render Storyboard Gate v5.0")
+    parser = argparse.ArgumentParser(description="Pre-Render Storyboard Gate v6.0")
     parser.add_argument("target", help="Story directory or storyboard.json")
     args = parser.parse_args()
 

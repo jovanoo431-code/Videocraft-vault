@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """
-Headless Blender Shot Renderer for VideoCraft-Vault v5.0.
+Headless Blender Shot Renderer for VideoCraft-Vault v6.0.
 Runs inside Blender (`blender --background --python engine/blender_studio/render_shot.py -- ...`)
 and renders one or more 3D shots in a single Blender launch using clean factory resets.
+Includes v6.0 geometric pre-render guards:
+- Actor Frame-Margin Check (x in [8%..92%], zero half-cropped actors)
+- Head-vs-Screen Occlusion Check (raises screen Z or shifts actor to eliminate head/text overlap)
 """
 import argparse
 import json
+import math
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 import bpy  # type: ignore
 
@@ -21,8 +25,60 @@ if str(ENGINE_DIR) not in sys.path:
 from blender_studio.blender_env import configure_eevee, enable_compositor_denoise  # noqa: E402
 from blender_studio.camera_director import setup_camera  # noqa: E402
 from blender_studio.character_rig import build_character  # noqa: E402
-from blender_studio.environments import ENV_CATALOG, build_environment, estimate_screen_bounds  # noqa: E402
+from blender_studio.environments import ENV_CATALOG, build_environment, estimate_screen_bounds, get_effective_screen_slot  # noqa: E402
 from blender_studio.props_and_fx import build_props_and_fx  # noqa: E402
+
+
+def _cam_basis(view_spec: Dict[str, Any]) -> Tuple[List[float], List[float], List[float], List[float], float, float]:
+    cam_loc = [float(x) for x in view_spec["loc"]]
+    tgt = [float(x) for x in view_spec["target"]]
+    lens = float(view_spec.get("lens", 36.0))
+    fwd = [tgt[i] - cam_loc[i] for i in range(3)]
+    flen = math.sqrt(sum(c * c for c in fwd)) or 1.0
+    fwd = [c / flen for c in fwd]
+    world_up = (0.0, 0.0, 1.0)
+    right = [
+        fwd[1] * world_up[2] - fwd[2] * world_up[1],
+        fwd[2] * world_up[0] - fwd[0] * world_up[2],
+        fwd[0] * world_up[1] - fwd[1] * world_up[0],
+    ]
+    rlen = math.sqrt(sum(c * c for c in right)) or 1.0
+    right = [c / rlen for c in right]
+    cam_up = [
+        right[1] * fwd[2] - right[2] * fwd[1],
+        right[2] * fwd[0] - right[0] * fwd[2],
+        right[0] * fwd[1] - right[1] * fwd[0],
+    ]
+    half_tan_x = 10.125 / max(10.0, lens)
+    half_tan_y = 18.0 / max(10.0, lens)
+    return cam_loc, fwd, right, cam_up, half_tan_x, half_tan_y
+
+
+def _project_uv(pt: Tuple[float, float, float], view_spec: Dict[str, Any]) -> Tuple[float, float, float]:
+    cam_loc, fwd, right, cam_up, half_tan_x, half_tan_y = _cam_basis(view_spec)
+    d = [pt[i] - cam_loc[i] for i in range(3)]
+    z_cam = sum(d[i] * fwd[i] for i in range(3))
+    if z_cam <= 0.15:
+        return (0.5, 0.5, z_cam)
+    x_cam = sum(d[i] * right[i] for i in range(3))
+    y_cam = sum(d[i] * cam_up[i] for i in range(3))
+    u = 0.5 * (x_cam / (z_cam * half_tan_x) + 1.0)
+    v = 0.5 * (1.0 - y_cam / (z_cam * half_tan_y))
+    return (u, v, z_cam)
+
+
+def _actor_head_uv_box(loc: Tuple[float, float, float], pose: str, view_spec: Dict[str, Any]) -> Tuple[float, float, float, float]:
+    hip_z = 0.50 if pose == "sit_desk_lean" else (0.32 if pose == "sit_curb_sad" else 0.70)
+    head_cz = loc[2] + hip_z + 0.84
+    r_x, r_z = 0.28, 0.28
+    pts = [
+        (loc[0] - r_x, loc[1], head_cz - r_z),
+        (loc[0] + r_x, loc[1], head_cz - r_z),
+        (loc[0] - r_x, loc[1], head_cz + r_z),
+        (loc[0] + r_x, loc[1], head_cz + r_z),
+    ]
+    uvs = [_project_uv(p, view_spec) for p in pts]
+    return (min(p[0] for p in uvs), max(p[0] for p in uvs), min(p[1] for p in uvs), max(p[1] for p in uvs))
 
 
 def render_single_shot(
@@ -52,6 +108,8 @@ def render_single_shot(
     lighting_mood = str(shot.get("lighting_mood", "bright_day"))
     cam_view = str(shot.get("cam_view", "hero_med"))
     cam_move = str(shot.get("cam_move", "static_breathe"))
+    env_fx = shot.get("env_fx")
+    device_type = shot.get("device_type")
 
     is_precheck = (mode == "precheck")
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -69,36 +127,18 @@ def render_single_shot(
     )
     enable_compositor_denoise(scene, enabled=not is_precheck, profile=profile)
 
-    screens_assets = list(shot_assets.get("screens") or [])
-    env_cfg = build_environment(env_name, render_style, lighting_mood, screens_assets, scene=scene)
-    build_props_and_fx(
-        env_cfg,
-        shot.get("props") or [],
-        shot.get("fx") or [],
-        render_style=render_style,
-        num_frames=num_frames,
-        scene=scene,
-    )
-
-    # Compute actor world positions first so `look_at` targets another actor accurately
-    actor_locs: Dict[str, Any] = {}
-    for a in shot.get("actors") or []:
-        sl = a.get("slot") or "center_hero"
-        base_loc = list(env_cfg["slots"].get(sl, env_cfg["slots"]["center_hero"])["loc"])
-        off = a.get("offset") or [0.0, 0.0, 0.0]
-        actor_locs[a["id"]] = (base_loc[0] + float(off[0]), base_loc[1] + float(off[1]), base_loc[2] + float(off[2]))
-
-    start_fr = max(0, int(round(float(shot["start_s"]) * fps)))
-    env_slice = envelope_frames[start_fr : start_fr + num_frames] if envelope_frames else [0.0] * num_frames
-    if len(env_slice) < num_frames:
-        env_slice = env_slice + [0.0] * (num_frames - len(env_slice))
-
-    view_spec = dict(env_cfg["cam_views"].get(cam_view, ENV_CATALOG[env_name]["cam_views"]["hero_med"]))
+    env_cfg = ENV_CATALOG[env_name]
+    view_spec = dict(env_cfg["cam_views"].get(cam_view, env_cfg["cam_views"].get("hero_med")))
     shot_screens = shot.get("screens") or []
-    if shot_screens:
+    screen_slot_overrides: Dict[int, Dict[str, Any]] = {}
+
+    if shot_screens and env_name != "macro_device":
         bounds_list = [
             (
-                estimate_screen_bounds(env_name, cam_view, sc.get("slot", "bg_screen"), sc["template"], view_override=view_spec),
+                estimate_screen_bounds(
+                    env_name, cam_view, sc.get("slot", "bg_screen"), sc["template"],
+                    view_override=view_spec, device_type=device_type,
+                ),
                 sc,
             )
             for sc in shot_screens
@@ -110,7 +150,7 @@ def render_single_shot(
             new_lens = min(56.0, round(old_lens * (0.38 / max(max_ratio, 0.12)), 1))
             view_spec["lens"] = new_lens
             sl_name = best_sc.get("slot", "bg_screen")
-            scr_loc = env_cfg["slots"].get(sl_name, env_cfg["slots"].get("bg_screen", {})).get("loc")
+            scr_loc = get_effective_screen_slot(env_name, sl_name, device_type=device_type).get("loc")
             if scr_loc:
                 tgt = list(view_spec["target"])
                 view_spec["target"] = [
@@ -119,14 +159,16 @@ def render_single_shot(
                     round(tgt[2] * 0.45 + float(scr_loc[2]) * 0.55, 3),
                 ]
             print(f"[AUTO_CAM_TIGHTEN] {shot['id']} screen_ratio={max_ratio*100:.1f}% < 32% -> lens {old_lens}->{new_lens}")
-            max_b = estimate_screen_bounds(env_name, cam_view, best_sc.get("slot", "bg_screen"), best_sc["template"], view_override=view_spec)
+            max_b = estimate_screen_bounds(
+                env_name, cam_view, best_sc.get("slot", "bg_screen"), best_sc["template"],
+                view_override=view_spec, device_type=device_type,
+            )
 
-        # Pull camera back if screen bezel overflows horizontal safe bounds [0.04..0.96]
         if max_b["left_u"] < 0.98 and max_b["right_u"] > 0.02 and (max_b["left_u"] < 0.04 or max_b["right_u"] > 0.96):
             orig_loc = [float(x) for x in view_spec["loc"]]
             tgt = [float(x) for x in view_spec["target"]]
             sl_name = best_sc.get("slot", "bg_screen")
-            scr_loc = env_cfg["slots"].get(sl_name, env_cfg["slots"].get("bg_screen", {})).get("loc")
+            scr_loc = get_effective_screen_slot(env_name, sl_name, device_type=device_type).get("loc")
             if scr_loc:
                 tgt[0] = round(tgt[0] * 0.4 + float(scr_loc[0]) * 0.6, 3)
             for mult in (1.12, 1.24, 1.38, 1.54, 1.72, 1.90):
@@ -135,14 +177,110 @@ def render_single_shot(
                     "target": tgt,
                     "lens": float(view_spec.get("lens", 34.0)),
                 }
-                cb = estimate_screen_bounds(env_name, cam_view, sl_name, best_sc["template"], view_override=cand_view)
+                cb = estimate_screen_bounds(
+                    env_name, cam_view, sl_name, best_sc["template"],
+                    view_override=cand_view, device_type=device_type,
+                )
                 view_spec = cand_view
                 if cb["left_u"] >= 0.05 and cb["right_u"] <= 0.95:
                     print(f"[AUTO_CAM_PULLBACK] {shot['id']} bezel clipped ({max_b['left_u']}..{max_b['right_u']}) -> pullback {mult:.2f}x ({cb['left_u']}..{cb['right_u']})")
                     break
 
+    # Compute initial actor world positions & enforce v6.0 Actor Frame-Margin Check [8%..92%]
+    actor_specs = [dict(a) for a in (shot.get("actors") or [])]
+    actor_locs: Dict[str, Tuple[float, float, float]] = {}
+    for a in actor_specs:
+        sl = a.get("slot") or "center_hero"
+        base_loc = list(env_cfg["slots"].get(sl, env_cfg["slots"]["center_hero"])["loc"])
+        off = list(a.get("offset") or [0.0, 0.0, 0.0])
+        loc = (base_loc[0] + float(off[0]), base_loc[1] + float(off[1]), base_loc[2] + float(off[2]))
+
+        if cam_view != "screen_closeup" and env_name != "macro_device":
+            u_l, u_r, _v_t, _v_b = _actor_head_uv_box(loc, str(a.get("pose", "stand_idle")), view_spec)
+            if u_l < 0.08 or u_r > 0.92:
+                # Nudge actor X gently toward center so head/torso remain fully inside [8%..92%]
+                for step_dx in (0.14, 0.28, 0.42, 0.56):
+                    sign = 1.0 if u_l < 0.08 else -1.0
+                    cand_off = [off[0] + sign * step_dx, off[1], off[2]]
+                    cand_loc = (base_loc[0] + cand_off[0], base_loc[1] + cand_off[1], base_loc[2] + cand_off[2])
+                    cu_l, cu_r, _, _ = _actor_head_uv_box(cand_loc, str(a.get("pose", "stand_idle")), view_spec)
+                    if cu_l >= 0.08 and cu_r <= 0.92:
+                        a["offset"] = cand_off
+                        loc = cand_loc
+                        print(f"[AUTO_ACTOR_MARGIN] {shot['id']} actor '{a['id']}' nudged dx={sign * step_dx:+.2f}m -> u=[{cu_l:.2f}..{cu_r:.2f}]")
+                        break
+                else:
+                    # Fallback: gentle 1.18x camera pullback keeping target centered
+                    orig_loc = [float(x) for x in view_spec["loc"]]
+                    tgt = [float(x) for x in view_spec["target"]]
+                    view_spec["loc"] = [round(tgt[i] + (orig_loc[i] - tgt[i]) * 1.18, 3) for i in range(3)]
+                    print(f"[AUTO_ACTOR_MARGIN] {shot['id']} actor '{a['id']}' near frame edge ({u_l:.2f}..{u_r:.2f}) -> camera pullback 1.18x")
+        actor_locs[a["id"]] = loc
+
+    # v6.0 Head-vs-Screen Occlusion Check: raise screen Z if actor head overlaps projected screen text box
+    if shot_screens and actor_specs and env_name != "macro_device":
+        for s_idx, sc in enumerate(shot_screens):
+            sl_name = sc.get("slot", "bg_screen")
+            base_slot = get_effective_screen_slot(env_name, sl_name, device_type=device_type)
+            sb = estimate_screen_bounds(
+                env_name, cam_view, sl_name, sc["template"],
+                view_override=view_spec, device_type=device_type,
+            )
+            overlaps = False
+            for a in actor_specs:
+                au_l, au_r, av_t, av_b = _actor_head_uv_box(actor_locs[a["id"]], str(a.get("pose", "stand_idle")), view_spec)
+                if (au_r > sb["left_u"] + 0.03 and au_l < sb["right_u"] - 0.03) and (av_b > sb["top_v"] + 0.02 and av_t < sb["bottom_v"] - 0.02):
+                    overlaps = True
+                    break
+            if overlaps:
+                for dz in (0.35, 0.55, 0.78):
+                    cand_slot = dict(base_slot)
+                    cand_loc = list(base_slot["loc"])
+                    cand_loc[2] = round(cand_loc[2] + dz, 3)
+                    cand_slot["loc"] = cand_loc
+                    csb = estimate_screen_bounds(
+                        env_name, cam_view, sl_name, sc["template"],
+                        view_override=view_spec, device_type=device_type, slot_override=cand_slot,
+                    )
+                    still_hit = False
+                    for a in actor_specs:
+                        au_l, au_r, av_t, av_b = _actor_head_uv_box(actor_locs[a["id"]], str(a.get("pose", "stand_idle")), view_spec)
+                        if (au_r > csb["left_u"] + 0.03 and au_l < csb["right_u"] - 0.03) and (av_b > csb["top_v"] + 0.02 and av_t < csb["bottom_v"] - 0.02):
+                            still_hit = True
+                            break
+                    if not still_hit and csb["top_v"] >= 0.04:
+                        screen_slot_overrides[s_idx] = cand_slot
+                        print(f"[AUTO_HEAD_SCREEN_CLEAR] {shot['id']} raised screen {s_idx} +{dz:.2f}m to clear actor head")
+                        break
+
+    screens_assets = list(shot_assets.get("screens") or [])
+    env_cfg = build_environment(
+        env_name,
+        render_style,
+        lighting_mood,
+        screens_assets,
+        scene=scene,
+        env_fx=env_fx,
+        device_type=device_type,
+        num_frames=num_frames,
+        screen_slot_overrides=screen_slot_overrides or None,
+    )
+    build_props_and_fx(
+        env_cfg,
+        shot.get("props") or [],
+        shot.get("fx") or [],
+        render_style=render_style,
+        num_frames=num_frames,
+        scene=scene,
+    )
+
+    start_fr = max(0, int(round(float(shot["start_s"]) * fps)))
+    env_slice = envelope_frames[start_fr : start_fr + num_frames] if envelope_frames else [0.0] * num_frames
+    if len(env_slice) < num_frames:
+        env_slice = env_slice + [0.0] * (num_frames - len(env_slice))
+
     actors_assets = shot_assets.get("actors") or {}
-    for a in shot.get("actors") or []:
+    for a in actor_specs:
         aid = str(a["id"])
         sl = a.get("slot") or "center_hero"
         slot_tf = env_cfg["slots"].get(sl, env_cfg["slots"]["center_hero"])
@@ -192,7 +330,7 @@ def render_single_shot(
 
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
-    parser = argparse.ArgumentParser(description="Blender Headless Shot Renderer v5.0")
+    parser = argparse.ArgumentParser(description="Blender Headless Shot Renderer v6.0")
     parser.add_argument("--manifest", required=True, help="JSON job manifest with story + resolved shot assets + targets")
     args = parser.parse_args(argv)
 

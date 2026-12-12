@@ -85,7 +85,7 @@ def _shot_hash(
     relevant_cast = {a["id"]: cast[a["id"]] for a in (shot.get("actors") or []) if a["id"] in cast}
     has_speaker = any(bool(a.get("speaking")) for a in (shot.get("actors") or []))
     payload = {
-        "v": "5.3.0",
+        "v": "6.0.0",
         "shot": shot,
         "world_render_style": meta["world_render_style"],
         "fps": meta.get("fps", 30),
@@ -159,37 +159,38 @@ def _render_comic_preview_tile(shot: Dict[str, Any], out_png: Path, size: Tuple[
     w, h = int(size[0]), int(size[1])
     sc = w / 270.0
     card = shot["comic_card"]
-    bg1 = card.get("bg_primary", "#F97316").lstrip("#")
-    bg2 = card.get("bg_secondary", "#FACC15").lstrip("#")
-    c1 = tuple(int(bg1[i : i + 2], 16) for i in (0, 2, 4)) if len(bg1) == 6 else (249, 115, 22)
-    c2 = tuple(int(bg2[i : i + 2], 16) for i in (0, 2, 4)) if len(bg2) == 6 else (250, 204, 21)
 
-    img = Image.new("RGB", (w, h), c1)
+    img = Image.new("RGB", (w, h), (7, 11, 20))
     d = ImageDraw.Draw(img)
     cx, cy = w // 2, int(h * 0.44)
-    ray_r = 420 * sc
-    for idx in range(14):
-        a0 = (idx * 2 * math.pi) / 14
-        a1 = ((idx * 2 + 1) * math.pi) / 14
-        pts = [(cx, cy), (cx + ray_r * math.cos(a0), cy + ray_r * math.sin(a0)), (cx + ray_r * math.cos(a1), cy + ray_r * math.sin(a1))]
-        d.polygon(pts, fill=c2)
-    # Draw crisp comic hooded silhouette above headline
-    d.polygon([(cx, int(95 * sc)), (cx - int(46 * sc), int(215 * sc)), (cx + int(46 * sc), int(215 * sc))], fill=(17, 24, 39), outline=(0, 0, 0))
-    d.ellipse([cx - int(20 * sc), int(125 * sc), cx + int(20 * sc), int(175 * sc)], fill=(5, 7, 11))
-    d.ellipse([cx - int(12 * sc), int(145 * sc), cx - int(4 * sc), int(152 * sc)], fill=(250, 204, 21))
-    d.ellipse([cx + int(4 * sc), int(145 * sc), cx + int(12 * sc), int(152 * sc)], fill=(250, 204, 21))
-    d.rectangle([int(8 * sc), int(8 * sc), w - int(8 * sc), h - int(8 * sc)], outline=(0, 0, 0), width=max(3, int(5 * sc)))
+    # Subtle FailState Dark Tech grid + crimson concentric rings
+    for gx in range(0, w, max(18, int(45 * sc))):
+        d.line([gx, 0, gx, h], fill=(14, 28, 48), width=1)
+    for gy in range(0, h, max(18, int(60 * sc))):
+        d.line([0, gy, w, gy], fill=(14, 28, 48), width=1)
+    r1 = int(85 * sc)
+    r2 = int(118 * sc)
+    d.ellipse([cx - r1, cy - r1, cx + r1, cy + r1], outline=(239, 68, 68), width=max(1, int(2 * sc)))
+    d.ellipse([cx - r2, cy - r2, cx + r2, cy + r2], outline=(28, 62, 92), width=max(1, int(2 * sc)))
+    # Minimalist crimson tech ring + gold bolt badge above headline
+    ir = int(28 * sc)
+    icy = int(145 * sc)
+    d.ellipse([cx - ir, icy - ir, cx + ir, icy + ir], fill=(11, 18, 34), outline=(239, 68, 68), width=max(2, int(3 * sc)))
+    d.polygon([(cx + int(4 * sc), icy - int(16 * sc)), (cx - int(12 * sc), icy + int(3 * sc)), (cx + int(2 * sc), icy + int(3 * sc)), (cx - int(4 * sc), icy + int(16 * sc)), (cx + int(12 * sc), icy - int(3 * sc)), (cx - int(2 * sc), icy - int(3 * sc))], fill=(250, 204, 21))
+    d.rectangle([int(9 * sc), int(9 * sc), w - int(9 * sc), h - int(9 * sc)], outline=(239, 68, 68), width=max(2, int(3 * sc)))
 
     try:
-        font = ImageFont.truetype(r"C:\Windows\Fonts\impact.ttf", int(34 * sc))
+        font = ImageFont.truetype(r"C:\Windows\Fonts\impact.ttf", int(30 * sc))
     except Exception:
         font = ImageFont.load_default()  # type: ignore
     head = str(card.get("headline", "BOOM!")).upper()
     bbox = d.textbbox((0, 0), head, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
     tx, ty = max(int(12 * sc), (w - tw) // 2), (h - th) // 2
-    d.text((tx + int(3 * sc), ty + int(3 * sc)), head, font=font, fill=(0, 0, 0))
+    d.text((tx + int(2 * sc), ty + int(2 * sc)), head, font=font, fill=(0, 0, 0))
     d.text((tx, ty), head, font=font, fill=(255, 255, 255))
+    bar_w = int(60 * sc)
+    d.rectangle([cx - bar_w // 2, ty + th + int(10 * sc), cx + bar_w // 2, ty + th + int(14 * sc)], fill=(239, 68, 68))
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png, format="PNG")
 
@@ -332,6 +333,54 @@ def _build_base_video(story: Dict[str, Any], shot_mp4s: Dict[str, Path], out_bas
     ])
 
 
+def _synthesize_tension_bed_wav(out_wav: Path, duration_s: float, rehook_drop_s: Optional[float] = None) -> Path:
+    """Synthesize clean dark sub-bass pulse + subtle 120 BPM clock-tick tension bed when music/ is empty."""
+    import wave
+    import numpy as np
+
+    sr = 48000
+    n_samples = max(1, int(round(duration_s * sr)))
+    t = np.arange(n_samples, dtype=np.float32) / float(sr)
+
+    # Dark sub-bass pulse (55 Hz root + subtle 82.5 Hz fifth) modulated gently at 120 BPM (2 Hz)
+    pulse_env = 0.58 + 0.42 * np.maximum(0.0, np.sin(2.0 * math.pi * 2.0 * t)) ** 2
+    sub_bass = (0.55 * np.sin(2.0 * math.pi * 55.0 * t) + 0.18 * np.sin(2.0 * math.pi * 82.5 * t)) * pulse_env
+
+    # Subtle crisp clock-tick on every 0.5s beat (120 BPM)
+    beat_phase = np.mod(t, 0.5)
+    tick_env = np.exp(-beat_phase * 140.0) * (beat_phase < 0.045)
+    tick_sig = 0.22 * np.sin(2.0 * math.pi * 1760.0 * beat_phase) * tick_env
+
+    bed = (sub_bass + tick_sig) * 0.42
+    if rehook_drop_s is not None:
+        ds = float(rehook_drop_s)
+        d0 = max(0.0, ds - 0.15)
+        d1 = ds + 0.95
+        d2 = d1 + 0.20
+        env = np.ones_like(t)
+        in_drop = (t >= d0) & (t < d1)
+        in_rise = (t >= d1) & (t < d2)
+        after_rise = t >= d2
+        env[in_drop] = 0.02
+        env[in_rise] = 0.02 + 1.31 * ((t[in_rise] - d1) / 0.20)
+        env[after_rise] = 1.33  # +2.5 dB climax lift on Beat 5
+        bed *= env
+
+    fade_n = min(n_samples, int(0.45 * sr))
+    if fade_n > 0:
+        bed[-fade_n:] *= np.linspace(1.0, 0.0, fade_n, dtype=np.float32)
+
+    pcm = np.clip(bed * 32767.0, -32767.0, 32767.0).astype(np.int16)
+    stereo = np.column_stack([pcm, pcm]).reshape(-1)
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(stereo.tobytes())
+    return out_wav
+
+
 def _build_story_audio(
     story: Dict[str, Any],
     story_dir: Path,
@@ -385,6 +434,8 @@ def _build_story_audio(
     sfx_events = _auto_spot_sfx(story, sfx_manifest["sfx"])
     music_raw = meta.get("music_track")
     music_path: Optional[Path] = None
+    synth_bed_tmp: Optional[Path] = None
+    using_synth_bed = False
     audio_warnings: List[str] = []
 
     if music_raw is None or str(music_raw).strip().lower() in ("", "auto"):
@@ -393,17 +444,25 @@ def _build_story_audio(
             music_path = Path(real_music[0])
             print(f"[AUTO_MUSIC] Selected curated track: {music_path.name}")
         else:
-            warn_msg = "[WARN] NO_REAL_MUSIC_FOUND: 03_CURATED_ASSETS/music/ is empty — add an .mp3/.wav track for auto-ducking & Beat-4 rehook drop."
+            warn_msg = "[WARN] NO_REAL_MUSIC_FOUND: 03_CURATED_ASSETS/music/ is empty — using synthesized sub-bass/clock tension bed (-22 dB + Beat-4 rehook drop)."
             print(warn_msg)
             audio_warnings.append(warn_msg)
+            synth_bed_tmp = REPO_ROOT / "tmp" / f"_synth_tension_bed_{meta['slug']}.wav"
+            _synthesize_tension_bed_wav(synth_bed_tmp, exact_dur_s, rehook_drop_s=meta.get("rehook_drop_s"))
+            music_path = synth_bed_tmp
+            using_synth_bed = True
     else:
         cand = _resolve_path(str(music_raw), story_dir)
         if cand.exists():
             music_path = cand
         else:
-            warn_msg = f"[WARN] MUSIC_NOT_FOUND: '{music_raw}' not found; rendering without background music."
+            warn_msg = f"[WARN] MUSIC_NOT_FOUND: '{music_raw}' not found; using synthesized tension bed fallback."
             print(warn_msg)
             audio_warnings.append(warn_msg)
+            synth_bed_tmp = REPO_ROOT / "tmp" / f"_synth_tension_bed_{meta['slug']}.wav"
+            _synthesize_tension_bed_wav(synth_bed_tmp, exact_dur_s, rehook_drop_s=meta.get("rehook_drop_s"))
+            music_path = synth_bed_tmp
+            using_synth_bed = True
 
     has_music = bool(music_path and music_path.exists())
 
@@ -414,18 +473,18 @@ def _build_story_audio(
 
     if has_music and music_path is not None:
         inputs.extend(["-stream_loop", "-1", "-i", str(music_path)])
-        m_gain = float(meta.get("music_gain_db", -20.0))
+        m_gain = float(meta.get("music_gain_db", -22.0 if using_synth_bed else -18.0))
         drop_s = meta.get("rehook_drop_s")
         drop_filter = ""
-        if drop_s is not None:
+        if drop_s is not None and not using_synth_bed:
             ds = float(drop_s)
-            d0 = max(0.0, ds - 0.60)
-            d1 = ds + 0.60
-            d2 = d1 + 0.25
-            # Crisp -18 dB drop for 1.2s centered on Beat-4 Re-Hook + clean 0.25s rise into climax
+            d0 = max(0.0, ds - 0.15)
+            d1 = ds + 0.95
+            d2 = d1 + 0.20
+            # Sharp -28 dB drop (gain=0.04) for 1.1s on Beat-4 Re-Hook + punchy 0.20s return
             drop_filter = (
-                f",volume='if(between(t,{d0:.3f},{d1:.3f}),0.125,"
-                f"if(between(t,{d1:.3f},{d2:.3f}),0.125+0.875*((t-{d1:.3f})/0.250),1.0))':eval=frame"
+                f",volume='if(between(t,{d0:.3f},{d1:.3f}),0.04,"
+                f"if(between(t,{d1:.3f},{d2:.3f}),0.04+0.96*((t-{d1:.3f})/0.200),1.0))':eval=frame"
             )
         fade_st = max(0.0, exact_dur_s - 0.6)
         fg.append(
@@ -433,7 +492,7 @@ def _build_story_audio(
             f"volume={m_gain:.1f}dB{drop_filter},afade=t=out:st={fade_st:.4f}:d=0.60,"
             f"aformat=sample_rates=48000:channel_layouts=stereo[mus_raw];"
             f"[voice]asplit=2[v_main][v_sc];"
-            f"[mus_raw][v_sc]sidechaincompress=threshold=0.02:ratio=6:attack=220:release=420[mus_duck]"
+            f"[mus_raw][v_sc]sidechaincompress=threshold=0.02:ratio=6:attack=180:release=380[mus_duck]"
         )
         mix_labels = ["[v_main]", "[mus_duck]"]
         nxt += 1
@@ -468,8 +527,10 @@ def _build_story_audio(
 
     vo_clean.unlink(missing_ok=True)
     vo_norm.unlink(missing_ok=True)
+    if synth_bed_tmp is not None:
+        synth_bed_tmp.unlink(missing_ok=True)
     return {
-        "music_used": str(music_path) if has_music and music_path else None,
+        "music_used": "synth_tension_bed" if using_synth_bed else (str(music_path) if has_music and music_path else None),
         "audio_warnings": audio_warnings,
     }
 
