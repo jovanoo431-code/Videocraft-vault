@@ -11,7 +11,8 @@ export type CaptionMode =
   | 'editorial-minimal'
   | 'dim-highlight'
   | 'pill-box'
-  | 'viral-3d-pop';
+  | 'viral-3d-pop'
+  | 'cartoon-clean-bottom';
 
 export interface CaptionCue {
   id: number;

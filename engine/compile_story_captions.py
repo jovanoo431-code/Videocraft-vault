@@ -99,14 +99,71 @@ def _norm_key(token: str) -> str:
     return s_clean
 
 
+def _parse_hundred_tokens(tokens: List[str], idx: int, is_whisper: bool = False) -> Optional[Tuple[int, int, str]]:
+    """Parse spoken 100-999 numbers starting at idx -> (value, consumed_count, trail_punct) or None."""
+    if idx + 1 >= len(tokens):
+        return None
+    _, c0, _ = _split_punct(tokens[idx])
+    _, c1, t1 = _split_punct(tokens[idx + 1])
+    l0, l1 = c0.lower(), c1.lower()
+    if l1 != "hundred" or l0 not in (*_ONES.keys(), "a"):
+        return None
+    hundreds = 1 if l0 == "a" else _ONES[l0]
+    if hundreds <= 0:
+        return None
+    base = hundreds * 100
+    consumed = 2
+    trail = t1
+    if idx + 2 < len(tokens):
+        _, c2, t2 = _split_punct(tokens[idx + 2])
+        l2 = c2.lower()
+        if l2 == "and" and idx + 3 < len(tokens):
+            _, c3, t3 = _split_punct(tokens[idx + 3])
+            l3 = c3.lower()
+            nv3 = _parse_compound_num_word(l3)
+            if nv3 is not None and 1 <= nv3 <= 99:
+                if l3 in _TENS and idx + 4 < len(tokens):
+                    _, c4, t4 = _split_punct(tokens[idx + 4])
+                    if c4.lower() in _ONES and _ONES[c4.lower()] > 0:
+                        return (base + nv3 + _ONES[c4.lower()], 5, t4)
+                return (base + nv3, 4, t3)
+        nv2 = _parse_compound_num_word(l2)
+        if nv2 is not None and 1 <= nv2 <= 99:
+            if l2 in _TENS and idx + 3 < len(tokens):
+                _, c3, t3 = _split_punct(tokens[idx + 3])
+                if c3.lower() in _ONES and _ONES[c3.lower()] > 0:
+                    return (base + nv2 + _ONES[c3.lower()], 4, t3)
+            return (base + nv2, 3, t2)
+    return (base, consumed, trail)
+
+
 def _normalize_display_tokens(tokens: List[str]) -> List[str]:
-    """Normalize compound/currency/tech numbers to crisp digits: ten->10, three-dollar->$3, thirty-one->31, five g->5G."""
+    """Normalize compound/currency/tech numbers to crisp digits: ten->10, three-dollar->$3, thirty-one->31, 183, $100, 5G."""
     out: List[str] = []
     i = 0
     while i < len(tokens):
         cur = tokens[i]
         lead, core, trail = _split_punct(cur)
         core_l = core.lower()
+
+        # Spoken 3-digit numbers ("one hundred eighty three" -> "183", "a hundred dollars" -> "$100")
+        h_res = _parse_hundred_tokens(tokens, i)
+        if h_res is not None:
+            h_val, used, h_trail = h_res
+            if i + used < len(tokens):
+                _, nn_core, nn_trail = _split_punct(tokens[i + used])
+                nn_l = nn_core.lower()
+                if nn_l in ("dollar", "dollars"):
+                    out.append(f"${h_val}{nn_trail}")
+                    i += used + 1
+                    continue
+                if nn_l in ("percent", "%"):
+                    out.append(f"{h_val}%{nn_trail}")
+                    i += used + 1
+                    continue
+            out.append(f"{h_val}{h_trail}")
+            i += used
+            continue
 
         # Currency adjective like "three-dollar" / "$3-dollar" -> "$3"
         m_cd = re.match(r"^([a-z0-9-]+)-dollars?$", core_l)
@@ -187,14 +244,38 @@ def _normalize_display_tokens(tokens: List[str]) -> List[str]:
 
 
 def _merge_whisper_symbols(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Merge split Whisper tokens like ('80','%')->'80%', ('$','3')->'$3', ('thirty','one')->'31', ('five','g')->'5G'."""
+    """Merge split Whisper tokens like ('80','%')->'80%', ('$','3')->'$3', ('thirty','one')->'31', ('one','hundred','eighty','three')->'183', ('five','g')->'5G'."""
     out: List[Dict[str, Any]] = []
     i = 0
+    word_list = [r["word"].strip() for r in rows]
     while i < len(rows):
         cur = dict(rows[i])
         cw = cur["word"].strip()
         _, c_core, c_trail = _split_punct(cw)
         c_l = c_core.lower()
+
+        h_res = _parse_hundred_tokens(word_list, i, is_whisper=True)
+        if h_res is not None:
+            h_val, used, h_trail = h_res
+            end_idx = i + used - 1
+            word_txt = f"{h_val}{h_trail}"
+            if i + used < len(rows):
+                _, nn_core, nn_trail = _split_punct(word_list[i + used])
+                nn_l = nn_core.lower()
+                if nn_l in ("dollar", "dollars"):
+                    word_txt = f"${h_val}{nn_trail}"
+                    end_idx = i + used
+                    used += 1
+                elif nn_l in ("percent", "%"):
+                    word_txt = f"{h_val}%{nn_trail}"
+                    end_idx = i + used
+                    used += 1
+            cur["word"] = word_txt
+            cur["end_s"] = float(rows[end_idx]["end_s"])
+            cur["emph"] = max(float(rows[k]["emph"]) for k in range(i, end_idx + 1))
+            out.append(cur)
+            i += used
+            continue
 
         # Single-token currency adjective or hyphenated compound in Whisper
         m_cd = re.match(r"^([a-z0-9-]+)-dollars?$", c_l)
@@ -372,9 +453,9 @@ def _split_lines(tokens: List[str], max_chars_per_line: int = 16) -> List[str]:
     return [" ".join(tokens[:best_idx]), " ".join(tokens[best_idx:])]
 
 
-def _finalize_cue_fields(cue: Dict[str, Any], accent: str) -> None:
+def _finalize_cue_fields(cue: Dict[str, Any], accent: str, max_chars_per_line: int = 16) -> None:
     tokens_upper = [x["word"].upper() for x in cue["words"]]
-    cue["lines"] = _split_lines(tokens_upper)
+    cue["lines"] = _split_lines(tokens_upper, max_chars_per_line=max_chars_per_line)
     best_w = max(cue["words"], key=lambda x: (x["emph"], len(re.sub(r"[^A-Z0-9]", "", x["word"].upper()))))
     emph_clean = re.sub(r"[^A-Z0-9'$%]", "", best_w["word"].upper())
     has_num = any(ch_c.isdigit() for ch_c in best_w["word"])
@@ -424,7 +505,12 @@ def compile_captions(
             words = _force_align_words(words, sc_words)
 
     shots = storyboard.get("shots") or []
-    accent = accent_color or storyboard.get("meta", {}).get("caption_accent_color", "#FACC15")
+    meta = storyboard.get("meta", {})
+    is_cartoon = (meta.get("world_render_style") == "cartoon_diorama")
+    cue_mode = "cartoon-clean-bottom" if is_cartoon else "viral-3d-pop"
+    max_line_chars = 22 if is_cartoon else 16
+    max_cue_chars = 22 if is_cartoon else 26
+    accent = accent_color or meta.get("caption_accent_color", "#FDE047" if is_cartoon else "#FACC15")
 
     visible_words: List[Dict[str, Any]] = []
     for w in words:
@@ -457,7 +543,7 @@ def compile_captions(
                 or pause > 0.25
                 or shot_changed
                 or chunk_dur > 1.85
-                or (len(cur) >= 2 and cur_chars > 26)
+                or (len(cur) >= (3 if is_cartoon else 2) and cur_chars > max_cue_chars)
             )
             if should_flush:
                 chunks.append(cur)
@@ -484,7 +570,7 @@ def compile_captions(
             en = round(st + 0.12, 3)
 
         tokens_upper = [x["word"].upper() for x in ch]
-        lines = _split_lines(tokens_upper)
+        lines = _split_lines(tokens_upper, max_chars_per_line=max_line_chars)
 
         best_w = max(ch, key=lambda x: (x["emph"], len(re.sub(r"[^A-Z0-9]", "", x["word"].upper()))))
         emph_clean = re.sub(r"[^A-Z0-9'$%]", "", best_w["word"].upper())
@@ -507,7 +593,7 @@ def compile_captions(
             "end_s": en,
             "speaker": "narrator",
             "color": "#FFFFFF",
-            "mode": "viral-3d-pop",
+            "mode": cue_mode,
             "lines": lines,
             "emphasis_word": emph_clean or None,
             "emphasis_accent": emph_accent,
@@ -535,13 +621,13 @@ def compile_captions(
             elif idx + 1 < len(cues) and (cues[idx + 1]["end_s"] - cues[idx]["start_s"]) <= 2.0:
                 cues[idx + 1]["start_s"] = cues[idx]["start_s"]
                 cues[idx + 1]["words"] = cues[idx]["words"] + cues[idx + 1]["words"]
-                _finalize_cue_fields(cues[idx + 1], accent)
+                _finalize_cue_fields(cues[idx + 1], accent, max_chars_per_line=max_line_chars)
                 cues.pop(idx)
                 continue
             elif idx > 0 and (cues[idx]["end_s"] - cues[idx - 1]["start_s"]) <= 2.0:
                 cues[idx - 1]["end_s"] = cues[idx]["end_s"]
                 cues[idx - 1]["words"] = cues[idx - 1]["words"] + cues[idx]["words"]
-                _finalize_cue_fields(cues[idx - 1], accent)
+                _finalize_cue_fields(cues[idx - 1], accent, max_chars_per_line=max_line_chars)
                 cues.pop(idx)
                 continue
         idx += 1

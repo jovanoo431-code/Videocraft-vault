@@ -33,6 +33,10 @@ SFX_KEYS = (
     "lever",
     "cash_register",
     "glimmer",
+    "punch",
+    "bell_ding",
+    "crowd_gasp",
+    "fire_crackle",
 )
 
 _SUBSTR_ALIASES = {
@@ -49,7 +53,11 @@ _SUBSTR_ALIASES = {
     "click": ("click", "ui_click", "button", "tap"),
     "lever": ("lever", "switch", "clunk", "latch"),
     "cash_register": ("cash_register", "cash", "kaching", "register"),
-    "glimmer": ("glimmer", "sparkle", "chime", "ding"),
+    "glimmer": ("glimmer", "sparkle", "chime"),
+    "punch": ("punch", "slap", "smack"),
+    "bell_ding": ("bell_ding", "bell", "ding"),
+    "crowd_gasp": ("crowd_gasp", "gasp", "crowd"),
+    "fire_crackle": ("fire_crackle", "fire", "crackle"),
 }
 
 
@@ -152,6 +160,32 @@ def _synth_sfx_wave(key: str, sr: int = 48000) -> np.ndarray:
         d2[m2] = (np.sin(2 * np.pi * 3100.0 * (t[m2] - 0.09)) + 0.4 * np.sin(2 * np.pi * 4650.0 * (t[m2] - 0.09))) * np.exp(-8.0 * (t[m2] - 0.09))
         return (d1 * 0.45 + d2 * 0.55)
 
+    if key == "punch":
+        t = np.linspace(0, 0.24, int(sr * 0.24), False)
+        freq = 95.0 + 380.0 * np.exp(-38.0 * t)
+        snap = rng.normal(0.0, 0.45, len(t)) * np.exp(-28.0 * t)
+        return np.tanh(1.5 * (np.sin(2.0 * np.pi * np.cumsum(freq) / sr) * np.exp(-16.0 * t) + snap)) * 0.85
+
+    if key == "bell_ding":
+        t = np.linspace(0, 0.75, int(sr * 0.75), False)
+        return (np.sin(2 * np.pi * 1568.0 * t) + 0.45 * np.sin(2 * np.pi * 3136.0 * t)) * np.exp(-5.5 * t) * 0.48
+
+    if key == "crowd_gasp":
+        t = np.linspace(0, 0.55, int(sr * 0.55), False)
+        env = np.sin(np.pi * np.minimum(1.0, t / 0.28)) ** 1.4 * np.exp(-3.2 * t)
+        airy = np.convolve(rng.normal(0.0, 1.0, len(t)), np.ones(18) / 18, mode="same")
+        tone = np.sin(2 * np.pi * (420.0 + 260.0 * t) * t) * 0.15
+        return (airy * 0.9 + tone) * env
+
+    if key == "fire_crackle":
+        t = np.linspace(0, 1.20, int(sr * 1.20), False)
+        base = np.convolve(rng.normal(0.0, 0.22, len(t)), np.ones(36) / 36, mode="same")
+        pops = np.zeros_like(t)
+        for p_idx in rng.integers(0, max(1, len(t) - 800), size=18):
+            dt = np.arange(800) / float(sr)
+            pops[p_idx : p_idx + 800] += np.sin(2 * np.pi * rng.uniform(1600, 3800) * dt) * np.exp(-55.0 * dt) * 0.35
+        return (base + pops) * 0.55
+
     # glimmer
     t = np.linspace(0, 0.70, int(sr * 0.70), False)
     sig = np.zeros_like(t)
@@ -210,10 +244,24 @@ def bootstrap_sfx_manifest(ensure_synth: bool = True) -> Dict[str, Any]:
                 _write_stereo_wav(synth_wav, _synth_sfx_wave(key))
             sfx_map[key] = {"path": str(synth_wav.resolve()), "source": "synth_fallback"}
 
+    act_patterns = {
+        "curious": "act1_curious",
+        "chaos": "act2_chaos",
+        "emotional": "act3_emotional",
+    }
+    music_acts_map: Dict[str, Optional[str]] = {}
+    for mood, stem_prefix in act_patterns.items():
+        matched = next(
+            (m for m in music_files if m.stem.lower() == stem_prefix or m.stem.lower().startswith(stem_prefix)),
+            None,
+        )
+        music_acts_map[mood] = str(matched.resolve()) if matched is not None else None
+
     manifest = {
         "sfx": sfx_map,
         "curated_sfx_files": [str(f.resolve()) for f in curated_files],
         "music": [str(m.resolve()) for m in music_files],
+        "music_acts": music_acts_map,
     }
     manifest_path = REPO_ROOT / "03_CURATED_ASSETS" / "sfx_story_manifest.json"
     manifest_path.parent.mkdir(parents=True, exist_ok=True)

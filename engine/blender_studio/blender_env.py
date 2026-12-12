@@ -97,12 +97,18 @@ def configure_color_management(scene: Any) -> None:
     """Use Standard view transform so cartoon/brand hex colors render without AgX washout."""
     scene.display_settings.display_device = "sRGB"
     vs = scene.view_settings
-    available = [e.identifier for e in vs.bl_rna.properties["view_transform"].enum_items]
-    if "Standard" in available:
+    try:
         vs.view_transform = "Standard"
-    look_items = [e.identifier for e in vs.bl_rna.properties["look"].enum_items]
-    if "None" in look_items:
+    except Exception:
+        available = [e.identifier for e in vs.bl_rna.properties["view_transform"].enum_items]
+        if "Standard" in available:
+            vs.view_transform = "Standard"
+    try:
         vs.look = "None"
+    except Exception:
+        look_items = [e.identifier for e in vs.bl_rna.properties["look"].enum_items]
+        if "None" in look_items:
+            vs.look = "None"
     vs.exposure = 0.0
     vs.gamma = 1.0
 
@@ -161,7 +167,12 @@ def set_keyframe_interpolation(id_block: Any, interp: str = "BEZIER", handle_typ
             kp.handle_right_type = handle_type
 
 
-def enable_compositor_denoise(scene: Any, enabled: bool = True, profile: str = "laptop_4gb") -> None:
+def enable_compositor_denoise(
+    scene: Any,
+    enabled: bool = True,
+    profile: str = "laptop_4gb",
+    render_style: str = "hybrid_textured",
+) -> None:
     """Enable Blender 4.x/5.3 GPU OpenImageDenoise Compositor pass (Albedo + Normal)."""
     vl = scene.view_layers[0]
     if hasattr(vl, "use_pass_normal"):
@@ -221,7 +232,8 @@ def enable_compositor_denoise(scene: Any, enabled: bool = True, profile: str = "
     if "Normal" in rl.outputs and "Normal" in dn.inputs:
         nt.links.new(rl.outputs["Normal"], dn.inputs["Normal"])
 
-    # Subtle cinematic Fog Glow bloom (threshold=1.25 preserves crisp screen text at 1.16 while blooming LEDs/lamps)
+    # Subtle cinematic Fog Glow bloom (in cartoon_diorama, keep threshold high & ultra-subtle so sky/white heads stay razor-clean)
+    is_cartoon = render_style == "cartoon_diorama"
     glare = nt.nodes.new("CompositorNodeGlare")
     if "Type" in glare.inputs:
         try:
@@ -229,11 +241,11 @@ def enable_compositor_denoise(scene: Any, enabled: bool = True, profile: str = "
             if "Quality" in glare.inputs:
                 glare.inputs["Quality"].default_value = "Medium" if profile == "laptop_4gb" else "High"
             if "Threshold" in glare.inputs:
-                glare.inputs["Threshold"].default_value = 1.25
+                glare.inputs["Threshold"].default_value = 2.8 if is_cartoon else 1.25
             if "Strength" in glare.inputs:
-                glare.inputs["Strength"].default_value = 0.28
+                glare.inputs["Strength"].default_value = 0.06 if is_cartoon else 0.28
             if "Size" in glare.inputs:
-                glare.inputs["Size"].default_value = 0.58
+                glare.inputs["Size"].default_value = 0.35 if is_cartoon else 0.58
         except Exception:
             pass
     else:
@@ -242,11 +254,11 @@ def enable_compositor_denoise(scene: Any, enabled: bool = True, profile: str = "
         if hasattr(glare, "quality"):
             glare.quality = "MEDIUM" if profile == "laptop_4gb" else "HIGH"
         if hasattr(glare, "threshold"):
-            glare.threshold = 1.25
+            glare.threshold = 2.8 if is_cartoon else 1.25
         if hasattr(glare, "mix"):
-            glare.mix = -0.65
+            glare.mix = -0.88 if is_cartoon else -0.65
         if hasattr(glare, "size"):
-            glare.size = 6
+            glare.size = 4 if is_cartoon else 6
 
     nt.links.new(dn.outputs["Image"], glare.inputs["Image"])
     nt.links.new(glare.outputs["Image"], out_sock)
@@ -263,6 +275,7 @@ def configure_eevee(
     profile: str = "laptop_4gb",
     precheck_width: int = 270,
     precheck_height: int = 480,
+    render_style: str = "hybrid_textured",
 ) -> None:
     """Configure fast, crisp deterministic EEVEE rendering across Blender 4.1-5.3+."""
     r = scene.render
@@ -297,7 +310,10 @@ def configure_eevee(
     if hasattr(ee, "shadow_step_count"):
         ee.shadow_step_count = 3 if profile == "laptop_4gb" else 6
     if hasattr(ee, "shadow_resolution_scale"):
-        ee.shadow_resolution_scale = 0.5 if is_precheck else (0.6 if profile == "laptop_4gb" else 1.0)
+        if render_style == "cartoon_diorama":
+            ee.shadow_resolution_scale = 0.55 if is_precheck else (0.75 if profile == "laptop_4gb" else 1.0)
+        else:
+            ee.shadow_resolution_scale = 0.5 if is_precheck else (0.6 if profile == "laptop_4gb" else 1.0)
     if hasattr(ee, "use_gtao"):
         ee.use_gtao = not is_precheck and profile != "laptop_4gb"
 

@@ -32,7 +32,19 @@ if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
 from blender_studio.blender_env import find_blender, probe_blender_version  # noqa: E402
+from blender_studio.cartoon_actor_rig import (  # noqa: E402
+    generate_cartoon_face_sequence,
+    generate_crowd_face_pngs,
+    generate_egg_outfit_texture,
+)
+from blender_studio.cartoon_gags import prepare_gag_assets  # noqa: E402
 from blender_studio.character_rig import generate_actor_face_sequence, generate_outfit_texture  # noqa: E402
+from blender_studio.diorama_world import (  # noqa: E402
+    DIORAMA_ENV_CATALOG,
+    generate_brand_sign_png,
+    generate_chalkboard_default_png,
+    generate_district_sign_png,
+)
 from blender_studio.screen_animator import generate_screen_sequence  # noqa: E402
 from compile_story_captions import compile_captions  # noqa: E402
 from qc_gate import run_qc  # noqa: E402
@@ -84,9 +96,11 @@ def _shot_hash(
 ) -> str:
     relevant_cast = {a["id"]: cast[a["id"]] for a in (shot.get("actors") or []) if a["id"] in cast}
     has_speaker = any(bool(a.get("speaking")) for a in (shot.get("actors") or []))
+    ver_tag = "7.0.0" if meta["world_render_style"] == "cartoon_diorama" else "6.0.0"
+    shot_for_hash = {k: v for k, v in shot.items() if k != "transition_in"}
     payload = {
-        "v": "6.0.0",
-        "shot": shot,
+        "v": ver_tag,
+        "shot": shot_for_hash,
         "world_render_style": meta["world_render_style"],
         "fps": meta.get("fps", 30),
         "samples": samples,
@@ -106,6 +120,7 @@ def _prepare_shot_assets(
     assets_root: Path,
     fps: int,
     precheck_only: bool,
+    render_style: str = "hybrid_textured",
 ) -> Dict[str, Any]:
     sid = shot["id"]
     dur_s = max(0.25, float(shot["end_s"]) - float(shot["start_s"]))
@@ -120,21 +135,43 @@ def _prepare_shot_assets(
     if len(env_slice) < num_frames:
         env_slice = env_slice + [0.0] * (num_frames - len(env_slice))
 
+    is_cartoon = (render_style == "cartoon_diorama")
+    dead_frames: Dict[str, int] = {}
+    if is_cartoon:
+        for g in shot.get("gags") or []:
+            if g.get("type") == "overhead_energy_bar" and float(g.get("end_pct", 100.0)) <= 0.0:
+                target_aid = str(g.get("actor_id") or "")
+                if target_aid:
+                    dead_frames[target_aid] = max(4, int(round(num_frames * 0.42)))
+
     actors_assets: Dict[str, Any] = {}
     for a in shot.get("actors") or []:
         aid = a["id"]
         cspec = cast[aid]
         seed = sum(ord(c) for c in (sid + aid))
-        face_info = generate_actor_face_sequence(
-            actor_spec=a,
-            cast_spec=cspec,
-            envelope_slice=env_slice,
-            num_frames=num_frames,
-            out_dir=s_dir / f"face_{aid}",
-            seed=seed,
-            precheck_only=precheck_only,
-        )
-        outfit_path = generate_outfit_texture(cspec, s_dir / f"outfit_{aid}.png")
+        if is_cartoon:
+            face_info = generate_cartoon_face_sequence(
+                actor_spec=a,
+                cast_spec=cspec,
+                envelope_slice=env_slice,
+                num_frames=num_frames,
+                out_dir=s_dir / f"face_{aid}",
+                seed=seed,
+                precheck_only=precheck_only,
+                dead_at_frame=dead_frames.get(aid),
+            )
+            outfit_path = generate_egg_outfit_texture(cspec, s_dir / f"outfit_{aid}.png")
+        else:
+            face_info = generate_actor_face_sequence(
+                actor_spec=a,
+                cast_spec=cspec,
+                envelope_slice=env_slice,
+                num_frames=num_frames,
+                out_dir=s_dir / f"face_{aid}",
+                seed=seed,
+                precheck_only=precheck_only,
+            )
+            outfit_path = generate_outfit_texture(cspec, s_dir / f"outfit_{aid}.png")
         actors_assets[aid] = {"face_seq": face_info, "outfit_tex": outfit_path}
 
     screens_assets: List[Dict[str, Any]] = []
@@ -148,10 +185,34 @@ def _prepare_shot_assets(
         )
         screens_assets.append(sc_info)
 
+    diorama_assets: Dict[str, Any] = {}
+    gags_assets: List[Dict[str, Any]] = []
+    env_name = str(shot.get("env", ""))
+    if is_cartoon or env_name in DIORAMA_ENV_CATALOG:
+        diorama_assets["brand_sign"] = generate_brand_sign_png(s_dir / "brand_sign.png")
+        if int(shot.get("crowd_count") or 0) > 0 or env_name == "multi_town_aerial":
+            diorama_assets["crowd_faces"] = generate_crowd_face_pngs(s_dir / "crowd_faces")
+        if env_name == "multi_town_aerial":
+            labels = shot.get("district_labels") or {}
+            d_colors = {"red": "#EF4444", "green": "#22C55E", "orange": "#F97316", "blue": "#3B82F6"}
+            d_defaults = {"red": "RED TOWN", "green": "GREEN TOWN", "orange": "ORANGE TOWN", "blue": "BLUE TOWN"}
+            diorama_assets["district_signs"] = {
+                qk: generate_district_sign_png(str(labels.get(qk, d_defaults[qk])), d_colors[qk], s_dir / f"dsign_{qk}.png")
+                for qk in ("red", "green", "orange", "blue")
+            }
+        if env_name == "lab_chalkboard":
+            has_board_gag = any(g.get("type") in ("brand_board_4", "scoreboard_ranking") for g in (shot.get("gags") or []))
+            if not has_board_gag:
+                diorama_assets["chalkboard_default"] = generate_chalkboard_default_png(s_dir / "chalk_default.png")
+        if shot.get("gags"):
+            gags_assets = prepare_gag_assets(shot, s_dir / "gags", num_frames=num_frames, fps=fps, precheck_only=precheck_only)
+
     return {
         "num_frames": num_frames,
         "actors": actors_assets,
         "screens": screens_assets,
+        "diorama": diorama_assets,
+        "gags": gags_assets,
     }
 
 
@@ -212,7 +273,7 @@ def _select_hd_precheck_shots(story: Dict[str, Any]) -> List[str]:
                 break
 
     for sh in shots:
-        if sh.get("screens"):
+        if sh.get("screens") or sh.get("gags"):
             selected.add(sh["id"])
 
     dialogue_added = any(
@@ -265,8 +326,10 @@ def _build_precheck_grid(
 def _auto_spot_sfx(story: Dict[str, Any], sfx_map: Dict[str, Dict[str, str]]) -> List[Dict[str, Any]]:
     """Collect explicit SFX plus deterministic coherent auto-SFX micro-hits."""
     events: List[Dict[str, Any]] = []
-    for sh in story["shots"]:
+    for idx, sh in enumerate(story["shots"]):
         st = float(sh["start_s"])
+        en = float(sh["end_s"])
+        dur = max(0.25, en - st)
         explicit_keys = set()
         for item in sh.get("sfx") or []:
             if isinstance(item, str):
@@ -277,49 +340,113 @@ def _auto_spot_sfx(story: Dict[str, Any], sfx_map: Dict[str, Dict[str, str]]) ->
                 gain = float(item.get("gain_db", -16.0))
             explicit_keys.add(key)
             if key in sfx_map:
-                events.append({"key": key, "path": sfx_map[key]["path"], "at_s": max(0.0, at_s), "gain_db": gain})
+                events.append({"key": key, "path": sfx_map[key]["path"], "source": sfx_map[key].get("source", "curated"), "at_s": max(0.0, at_s), "gain_db": gain})
 
         # Automatic coherent micro-SFX spotting when not already specified
+        if idx >= 1 and sh.get("transition_in") in ("whip_left", "whip_right", "zoom_punch") and "whoosh" not in explicit_keys and "whoosh" in sfx_map:
+            events.append({"key": "whoosh", "path": sfx_map["whoosh"]["path"], "source": sfx_map["whoosh"].get("source", "curated"), "at_s": max(0.0, st - 0.05), "gain_db": -16.0})
         if sh.get("kind") == "comic_2d" and "pop" not in explicit_keys and "pop" in sfx_map:
-            events.append({"key": "pop", "path": sfx_map["pop"]["path"], "at_s": st, "gain_db": -15.5})
+            events.append({"key": "pop", "path": sfx_map["pop"]["path"], "source": sfx_map["pop"].get("source", "curated"), "at_s": st, "gain_db": -15.5})
         if sh.get("cam_move") == "impact_shake" and "thud" not in explicit_keys and "boom" not in explicit_keys and "thud" in sfx_map:
-            events.append({"key": "thud", "path": sfx_map["thud"]["path"], "at_s": st, "gain_db": -16.0})
+            events.append({"key": "thud", "path": sfx_map["thud"]["path"], "source": sfx_map["thud"].get("source", "curated"), "at_s": st, "gain_db": -16.0})
         for fx in sh.get("fx") or []:
             ft = fx["type"]
             if ft == "electric_arcs" and "zap" not in explicit_keys and "zap" in sfx_map:
-                events.append({"key": "zap", "path": sfx_map["zap"]["path"], "at_s": st, "gain_db": -18.5})
+                events.append({"key": "zap", "path": sfx_map["zap"]["path"], "source": sfx_map["zap"].get("source", "curated"), "at_s": st, "gain_db": -18.5})
             elif ft == "freeze_beam" and "freeze" not in explicit_keys and "freeze" in sfx_map:
-                events.append({"key": "freeze", "path": sfx_map["freeze"]["path"], "at_s": st, "gain_db": -17.5})
+                events.append({"key": "freeze", "path": sfx_map["freeze"]["path"], "source": sfx_map["freeze"].get("source", "curated"), "at_s": st, "gain_db": -17.5})
         for sc in sh.get("screens") or []:
             if sc["template"] in ("counter_hero", "stadium_flipboard") and "tick" not in explicit_keys and "tick" in sfx_map:
-                events.append({"key": "tick", "path": sfx_map["tick"]["path"], "at_s": st + 0.15, "gain_db": -20.0})
+                events.append({"key": "tick", "path": sfx_map["tick"]["path"], "source": sfx_map["tick"].get("source", "curated"), "at_s": st + 0.15, "gain_db": -20.0})
+        for g in sh.get("gags") or []:
+            gt = g.get("type")
+            if gt == "comic_punch_burst" and "punch" not in explicit_keys and "punch" in sfx_map:
+                events.append({"key": "punch", "path": sfx_map["punch"]["path"], "source": sfx_map["punch"].get("source", "curated"), "at_s": st + 0.15, "gain_db": -14.5})
+            elif gt == "cartoon_fire_smoke" and "fire_crackle" not in explicit_keys and "fire_crackle" in sfx_map:
+                events.append({"key": "fire_crackle", "path": sfx_map["fire_crackle"]["path"], "source": sfx_map["fire_crackle"].get("source", "curated"), "at_s": st, "gain_db": -19.0})
+            elif gt == "start_button_pedestal" and "click" not in explicit_keys and "click" in sfx_map:
+                events.append({"key": "click", "path": sfx_map["click"]["path"], "source": sfx_map["click"].get("source", "curated"), "at_s": st + 0.35 * dur, "gain_db": -15.0})
+            elif gt in ("scoreboard_ranking", "todo_board") and "bell_ding" not in explicit_keys and "bell_ding" in sfx_map:
+                events.append({"key": "bell_ding", "path": sfx_map["bell_ding"]["path"], "source": sfx_map["bell_ding"].get("source", "curated"), "at_s": st + 0.15, "gain_db": -16.5})
     return events
 
 
 def _build_base_video(story: Dict[str, Any], shot_mp4s: Dict[str, Path], out_base: Path) -> None:
     fps = int(story["meta"].get("fps", 30))
+    shots = story["shots"]
+    has_transitions = any(
+        idx >= 1 and sh.get("transition_in", "cut") in ("whip_left", "whip_right", "zoom_punch")
+        for idx, sh in enumerate(shots)
+    )
+
     inputs: List[str] = []
     f_parts: List[str] = []
     concat_labels: List[str] = []
+    dur_f_list: List[int] = []
     in_idx = 0
 
-    for idx, sh in enumerate(story["shots"]):
+    for idx, sh in enumerate(shots):
         sid = sh["id"]
         dur_s = max(0.25, float(sh["end_s"]) - float(sh["start_s"]))
         dur_f = max(1, int(round(dur_s * fps)))
+        dur_f_list.append(dur_f)
+        tb_part = f",settb=1/{fps}" if has_transitions else ""
         if sh["kind"] == "3d":
             inputs.extend(["-i", str(shot_mp4s[sid])])
             f_parts.append(
-                f"[{in_idx}:v]fps={fps}/1,scale=1080:1920:flags=lanczos,unsharp=3:3:0.35,setsar=1,trim=end_frame={dur_f},setpts=PTS-STARTPTS,format=yuv420p[v{idx}]"
+                f"[{in_idx}:v]fps={fps}/1,scale=1080:1920:flags=lanczos,unsharp=3:3:0.35,setsar=1,"
+                f"trim=end_frame={dur_f}{tb_part},setpts=PTS-STARTPTS,format=yuv420p[v{idx}]"
             )
             in_idx += 1
         else:
             f_parts.append(
-                f"color=c=0x111827:s=1080x1920:r={fps}:d={(dur_f + 1)/fps:.6f},trim=end_frame={dur_f},format=yuv420p[v{idx}]"
+                f"color=c=0x111827:s=1080x1920:r={fps}:d={(dur_f + 1)/fps:.6f},"
+                f"trim=end_frame={dur_f}{tb_part},setpts=PTS-STARTPTS,format=yuv420p[v{idx}]"
             )
         concat_labels.append(f"[v{idx}]")
 
-    f_parts.append(f"{''.join(concat_labels)}concat=n={len(concat_labels)}:v=1:a=0,fps={fps}/1,format=yuv420p[vout]")
+    if not has_transitions:
+        f_parts.append(f"{''.join(concat_labels)}concat=n={len(concat_labels)}:v=1:a=0,fps={fps}/1,format=yuv420p[vout]")
+    else:
+        xf_map = {"whip_left": "slideleft", "whip_right": "slideright", "zoom_punch": "zoomin"}
+        trans_f = 4
+        trans_s = trans_f / float(fps)
+        cur = "[v0]"
+        cum_frames = dur_f_list[0]
+        whip_windows: List[Tuple[int, int]] = []
+        zoom_windows: List[Tuple[int, int]] = []
+
+        for idx in range(1, len(shots)):
+            trans = str(shots[idx].get("transition_in") or "cut")
+            dur_f = dur_f_list[idx]
+            if trans in xf_map and dur_f >= 10 and cum_frames >= 10:
+                xf_name = xf_map[trans]
+                offset_s = cum_frames / float(fps)
+                f_parts.append(f"{cur}tpad=stop={trans_f}:stop_mode=clone,settb=1/{fps},setpts=PTS-STARTPTS[p{idx}]")
+                f_parts.append(
+                    f"[p{idx}][v{idx}]xfade=transition={xf_name}:duration={trans_s:.6f}:offset={offset_s:.6f},"
+                    f"settb=1/{fps},setpts=PTS-STARTPTS[m{idx}]"
+                )
+                win = (cum_frames, cum_frames + trans_f - 1)
+                if trans in ("whip_left", "whip_right"):
+                    whip_windows.append(win)
+                else:
+                    zoom_windows.append(win)
+            else:
+                f_parts.append(f"{cur}[v{idx}]concat=n=2:v=1:a=0,settb=1/{fps},setpts=PTS-STARTPTS[m{idx}]")
+            cur = f"[m{idx}]"
+            cum_frames += dur_f
+
+        post_filters: List[str] = []
+        if whip_windows:
+            expr = "+".join(f"between(n,{a},{b})" for a, b in whip_windows)
+            post_filters.append(f"avgblur=sizeX=28:sizeY=1:enable='{expr}'")
+        if zoom_windows:
+            expr = "+".join(f"between(n,{a},{b})" for a, b in zoom_windows)
+            post_filters.append(f"avgblur=sizeX=6:sizeY=6:enable='{expr}'")
+        post_filters.extend([f"trim=end_frame={cum_frames}", f"fps={fps}/1", "format=yuv420p"])
+        f_parts.append(f"{cur}{','.join(post_filters)}[vout]")
+
     _run_cmd([
         "ffmpeg", "-y", "-loglevel", "error",
         *inputs,
@@ -433,70 +560,170 @@ def _build_story_audio(
     sfx_manifest = bootstrap_sfx_manifest(ensure_synth=True)
     sfx_events = _auto_spot_sfx(story, sfx_manifest["sfx"])
     music_raw = meta.get("music_track")
+    music_acts_spec = meta.get("music_acts") or []
     music_path: Optional[Path] = None
     synth_bed_tmp: Optional[Path] = None
     using_synth_bed = False
     audio_warnings: List[str] = []
-
-    if music_raw is None or str(music_raw).strip().lower() in ("", "auto"):
-        real_music = sfx_manifest.get("music") or []
-        if real_music:
-            music_path = Path(real_music[0])
-            print(f"[AUTO_MUSIC] Selected curated track: {music_path.name}")
-        else:
-            warn_msg = "[WARN] NO_REAL_MUSIC_FOUND: 03_CURATED_ASSETS/music/ is empty — using synthesized sub-bass/clock tension bed (-22 dB + Beat-4 rehook drop)."
-            print(warn_msg)
-            audio_warnings.append(warn_msg)
-            synth_bed_tmp = REPO_ROOT / "tmp" / f"_synth_tension_bed_{meta['slug']}.wav"
-            _synthesize_tension_bed_wav(synth_bed_tmp, exact_dur_s, rehook_drop_s=meta.get("rehook_drop_s"))
-            music_path = synth_bed_tmp
-            using_synth_bed = True
-    else:
-        cand = _resolve_path(str(music_raw), story_dir)
-        if cand.exists():
-            music_path = cand
-        else:
-            warn_msg = f"[WARN] MUSIC_NOT_FOUND: '{music_raw}' not found; using synthesized tension bed fallback."
-            print(warn_msg)
-            audio_warnings.append(warn_msg)
-            synth_bed_tmp = REPO_ROOT / "tmp" / f"_synth_tension_bed_{meta['slug']}.wav"
-            _synthesize_tension_bed_wav(synth_bed_tmp, exact_dur_s, rehook_drop_s=meta.get("rehook_drop_s"))
-            music_path = synth_bed_tmp
-            using_synth_bed = True
-
-    has_music = bool(music_path and music_path.exists())
+    music_acts_used: List[Dict[str, Any]] = []
 
     inputs = ["-i", str(vo_norm)]
     fg = ["[0:a]aformat=sample_rates=48000:channel_layouts=stereo[voice]"]
     mix_labels = ["[voice]"]
     nxt = 1
 
-    if has_music and music_path is not None:
-        inputs.extend(["-stream_loop", "-1", "-i", str(music_path)])
-        m_gain = float(meta.get("music_gain_db", -22.0 if using_synth_bed else -18.0))
-        drop_s = meta.get("rehook_drop_s")
-        drop_filter = ""
-        if drop_s is not None and not using_synth_bed:
-            ds = float(drop_s)
-            d0 = max(0.0, ds - 0.15)
-            d1 = ds + 0.95
+    if music_acts_spec:
+        acts = sorted(music_acts_spec, key=lambda x: float(x["start_s"]))
+        act_durs = [max(0.5, float(a["end_s"]) - float(a["start_s"])) for a in acts]
+        xf = round(min(0.8, 0.35 * min(act_durs)), 3) if len(acts) > 1 else 0.0
+        act_map = sfx_manifest.get("music_acts") or {}
+        real_music = sfx_manifest.get("music") or []
+        base_gain = float(meta.get("music_gain_db", -18.0))
+        act_labels: List[str] = []
+
+        for k, act in enumerate(acts):
+            mood = str(act["mood"])
+            m_str = act_map.get(mood)
+            act_is_synth = False
+            if m_str and Path(m_str).exists():
+                act_path = Path(m_str)
+            else:
+                warn_msg = f"[WARN] MISSING_ACT_MUSIC: {mood}"
+                print(warn_msg)
+                audio_warnings.append(warn_msg)
+                if real_music:
+                    act_path = Path(real_music[0])
+                else:
+                    if synth_bed_tmp is None:
+                        synth_bed_tmp = REPO_ROOT / "tmp" / f"_synth_tension_bed_{meta['slug']}.wav"
+                        _synthesize_tension_bed_wav(synth_bed_tmp, exact_dur_s, rehook_drop_s=meta.get("rehook_drop_s"))
+                    act_path = synth_bed_tmp
+                    act_is_synth = True
+
+            act_start = float(act["start_s"])
+            if len(acts) == 1:
+                trim_dur = exact_dur_s + 0.5
+            elif k == 0:
+                trim_dur = max(xf + 0.25, float(acts[1]["start_s"]) + xf * 0.5)
+            elif k < len(acts) - 1:
+                trim_dur = max(xf + 0.25, (float(acts[k + 1]["start_s"]) - act_start) + xf)
+            else:
+                trim_dur = max(xf + 0.5, (exact_dur_s - act_start) + xf * 0.5 + 0.5)
+
+            act_gain = float(act.get("gain_db", -22.0 if act_is_synth else base_gain))
+            inputs.extend(["-stream_loop", "-1", "-i", str(act_path)])
+            fg.append(
+                f"[{nxt}:a]atrim=0:{trim_dur:.6f},asetpts=PTS-STARTPTS,"
+                f"volume={act_gain:.1f}dB,aformat=sample_rates=48000:channel_layouts=stereo[mact{k}]"
+            )
+            act_labels.append(f"[mact{k}]")
+            music_acts_used.append({
+                "mood": mood,
+                "file": act_path.name,
+                "start_s": act_start,
+                "end_s": float(act["end_s"]),
+                "fallback": not (m_str and Path(m_str).exists()),
+            })
+            nxt += 1
+
+        if len(act_labels) == 1:
+            xf_label = act_labels[0]
+        else:
+            cur_m = act_labels[0]
+            for k in range(1, len(act_labels)):
+                out_m = "[mus_xf]" if k == len(act_labels) - 1 else f"[mxf{k}]"
+                fg.append(f"{cur_m}{act_labels[k]}acrossfade=d={xf:.3f}:c1=tri:c2=tri{out_m}")
+                cur_m = out_m
+            xf_label = "[mus_xf]"
+
+        raw_drops: List[float] = []
+        for dk in ("rehook_drop_s", "twist_drop_s"):
+            if meta.get(dk) is not None:
+                raw_drops.append(float(meta[dk]))
+        if not raw_drops and len(acts) >= 2:
+            raw_drops.append(float(acts[-1]["start_s"]))
+        drops: List[float] = []
+        for ds in sorted(raw_drops):
+            if not drops or abs(ds - drops[-1]) >= 1.5:
+                drops.append(ds)
+
+        drop_filters = ""
+        for ds in drops:
+            d0 = max(0.0, ds - 0.10)
+            d1 = ds + 0.80
             d2 = d1 + 0.20
-            # Sharp -28 dB drop (gain=0.04) for 1.1s on Beat-4 Re-Hook + punchy 0.20s return
-            drop_filter = (
+            drop_filters += (
                 f",volume='if(between(t,{d0:.3f},{d1:.3f}),0.04,"
                 f"if(between(t,{d1:.3f},{d2:.3f}),0.04+0.96*((t-{d1:.3f})/0.200),1.0))':eval=frame"
             )
+
         fade_st = max(0.0, exact_dur_s - 0.6)
         fg.append(
-            f"[{nxt}:a]atrim=0:{exact_dur_s:.6f},asetpts=PTS-STARTPTS,"
-            f"volume={m_gain:.1f}dB{drop_filter},afade=t=out:st={fade_st:.4f}:d=0.60,"
+            f"{xf_label}atrim=0:{exact_dur_s:.6f},asetpts=PTS-STARTPTS"
+            f"{drop_filters},afade=t=out:st={fade_st:.4f}:d=0.60,"
             f"aformat=sample_rates=48000:channel_layouts=stereo[mus_raw];"
             f"[voice]asplit=2[v_main][v_sc];"
-            f"[mus_raw][v_sc]sidechaincompress=threshold=0.02:ratio=6:attack=180:release=380[mus_duck]"
+            f"[mus_raw][v_sc]sidechaincompress=threshold=0.02:ratio=6:attack=150:release=350[mus_duck]"
         )
         mix_labels = ["[v_main]", "[mus_duck]"]
-        nxt += 1
+        music_path = Path(music_acts_used[0]["file"])
+        has_music = True
+    else:
+        if music_raw is None or str(music_raw).strip().lower() in ("", "auto"):
+            real_music = sfx_manifest.get("music") or []
+            if real_music:
+                music_path = Path(real_music[0])
+                print(f"[AUTO_MUSIC] Selected curated track: {music_path.name}")
+            else:
+                warn_msg = "[WARN] NO_REAL_MUSIC_FOUND: 03_CURATED_ASSETS/music/ is empty — using synthesized sub-bass/clock tension bed (-22 dB + Beat-4 rehook drop)."
+                print(warn_msg)
+                audio_warnings.append(warn_msg)
+                synth_bed_tmp = REPO_ROOT / "tmp" / f"_synth_tension_bed_{meta['slug']}.wav"
+                _synthesize_tension_bed_wav(synth_bed_tmp, exact_dur_s, rehook_drop_s=meta.get("rehook_drop_s"))
+                music_path = synth_bed_tmp
+                using_synth_bed = True
+        else:
+            cand = _resolve_path(str(music_raw), story_dir)
+            if cand.exists():
+                music_path = cand
+            else:
+                warn_msg = f"[WARN] MUSIC_NOT_FOUND: '{music_raw}' not found; using synthesized tension bed fallback."
+                print(warn_msg)
+                audio_warnings.append(warn_msg)
+                synth_bed_tmp = REPO_ROOT / "tmp" / f"_synth_tension_bed_{meta['slug']}.wav"
+                _synthesize_tension_bed_wav(synth_bed_tmp, exact_dur_s, rehook_drop_s=meta.get("rehook_drop_s"))
+                music_path = synth_bed_tmp
+                using_synth_bed = True
 
+        has_music = bool(music_path and music_path.exists())
+        if has_music and music_path is not None:
+            inputs.extend(["-stream_loop", "-1", "-i", str(music_path)])
+            m_gain = float(meta.get("music_gain_db", -22.0 if using_synth_bed else -18.0))
+            drop_s = meta.get("rehook_drop_s")
+            drop_filter = ""
+            if drop_s is not None and not using_synth_bed:
+                ds = float(drop_s)
+                d0 = max(0.0, ds - 0.15)
+                d1 = ds + 0.95
+                d2 = d1 + 0.20
+                # Sharp -28 dB drop (gain=0.04) for 1.1s on Beat-4 Re-Hook + punchy 0.20s return
+                drop_filter = (
+                    f",volume='if(between(t,{d0:.3f},{d1:.3f}),0.04,"
+                    f"if(between(t,{d1:.3f},{d2:.3f}),0.04+0.96*((t-{d1:.3f})/0.200),1.0))':eval=frame"
+                )
+            fade_st = max(0.0, exact_dur_s - 0.6)
+            fg.append(
+                f"[{nxt}:a]atrim=0:{exact_dur_s:.6f},asetpts=PTS-STARTPTS,"
+                f"volume={m_gain:.1f}dB{drop_filter},afade=t=out:st={fade_st:.4f}:d=0.60,"
+                f"aformat=sample_rates=48000:channel_layouts=stereo[mus_raw];"
+                f"[voice]asplit=2[v_main][v_sc];"
+                f"[mus_raw][v_sc]sidechaincompress=threshold=0.02:ratio=6:attack=180:release=380[mus_duck]"
+            )
+            mix_labels = ["[v_main]", "[mus_duck]"]
+            nxt += 1
+
+    sfx_used: List[Dict[str, str]] = []
+    seen_sfx = set()
     for ev in sfx_events:
         sp = Path(ev["path"])
         if not sp.exists():
@@ -508,6 +735,9 @@ def _build_story_audio(
             f"volume={float(ev['gain_db']):.1f}dB,adelay={delay_ms}|{delay_ms}[sfx{nxt}]"
         )
         mix_labels.append(f"[sfx{nxt}]")
+        if (ev["key"], sp.name) not in seen_sfx:
+            seen_sfx.add((ev["key"], sp.name))
+            sfx_used.append({"key": ev["key"], "file": sp.name, "source": ev.get("source", "curated")})
         nxt += 1
 
     out_st = max(0.0, exact_dur_s - 0.08)
@@ -530,7 +760,9 @@ def _build_story_audio(
     if synth_bed_tmp is not None:
         synth_bed_tmp.unlink(missing_ok=True)
     return {
-        "music_used": "synth_tension_bed" if using_synth_bed else (str(music_path) if has_music and music_path else None),
+        "music_used": "3_act_dynamic" if music_acts_used else ("synth_tension_bed" if using_synth_bed else (str(music_path) if has_music and music_path else None)),
+        "music_acts_used": music_acts_used,
+        "sfx_used": sfx_used,
         "audio_warnings": audio_warnings,
     }
 
@@ -538,7 +770,8 @@ def _build_story_audio(
 def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: float, script_path: Optional[Path] = None) -> Dict[str, Any]:
     meta = story["meta"]
     fps = int(meta.get("fps", 30))
-    accent = meta.get("caption_accent_color", "#FACC15")
+    is_cartoon = (meta.get("world_render_style") == "cartoon_diorama")
+    accent = meta.get("caption_accent_color", "#FDE047" if is_cartoon else "#FACC15")
     cues = compile_captions(words_tsv, story, accent_color=accent, script_path=script_path)
     if cues:
         cues[-1]["end_s"] = round(max(cues[-1]["end_s"], min(exact_dur_s - 0.04, cues[-1]["start_s"] + 1.98)), 3)
@@ -560,15 +793,40 @@ def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: f
                 "icon": cc.get("icon", "hooded"),
             })
 
-    return {
-        "clip_id": meta["slug"],
-        "campaign_id": "yt_shorts_3d",
-        "width": 1080,
-        "height": 1920,
-        "fps": fps,
-        "duration_frames": total_frames,
-        "duration_s": round(exact_dur_s, 4),
-        "style": {
+    if is_cartoon:
+        style_cfg = {
+            "style_id": "cartoon_clean_bottom",
+            "colors": {
+                "background": "#0B0D10",
+                "surface": "#141820",
+                "accent": accent,
+                "speakers": {"narrator": "#FFFFFF"},
+                "stroke": "#000000",
+            },
+            "typography": {
+                "font_family": "\"Inter\", \"Montserrat\", \"Segoe UI\", \"Arial\", sans-serif",
+                "card_font_family": "\"Inter\", \"Arial\", sans-serif",
+                "mono_font_family": "\"Consolas\", monospace",
+                "caption_font_size_px": 44,
+                "banner_font_size_px": 42,
+                "stroke_width_px": 6,
+                "emphasis_font_boost": 1.06,
+                "uppercase_captions": True,
+            },
+            "banner_mode": "none",
+            "caption_mode": "cartoon-clean-bottom",
+            "safe_zone": {
+                "top_px": 160,
+                "bottom_px": 340,
+                "symmetric_x_padding_px": 100,
+                "right_rail_x_px": 920,
+                "banner_y_px": 220,
+                "caption_y_px": 1530,
+                "caption_max_y_px": 1640,
+            },
+        }
+    else:
+        style_cfg = {
             "style_id": "viral_3d_pop",
             "colors": {
                 "background": "#0B0D10",
@@ -598,7 +856,17 @@ def _build_remotion_props(story: Dict[str, Any], words_tsv: Path, exact_dur_s: f
                 "caption_y_px": 1465,
                 "caption_max_y_px": 1620,
             },
-        },
+        }
+
+    return {
+        "clip_id": meta["slug"],
+        "campaign_id": "yt_shorts_cartoon" if is_cartoon else "yt_shorts_3d",
+        "width": 1080,
+        "height": 1920,
+        "fps": fps,
+        "duration_frames": total_frames,
+        "duration_s": round(exact_dur_s, 4),
+        "style": style_cfg,
         "banner": {"enabled": False, "mode": "none"},
         "captions": cues,
         "cards": [],
@@ -622,6 +890,7 @@ def render_story(
     allow_short: bool = False,
     update_tracker: bool = False,
     port: int = 3405,
+    qc_profile: str = "auto",
 ) -> Dict[str, Any]:
     t_total_0 = time.perf_counter()
     sb_path = story_dir / "storyboard.json"
@@ -653,7 +922,8 @@ def render_story(
                 last_word_end = float(w_lines[-1].split("\t")[1])
                 min_tail_end = round(last_word_end + 0.40, 2)
                 last_sh = story["shots"][-1]
-                if float(last_sh["end_s"]) < min_tail_end and (min_tail_end - float(last_sh["start_s"])) <= 3.0:
+                max_tail_shot = 3.5 if meta.get("world_render_style") == "cartoon_diorama" else 3.0
+                if float(last_sh["end_s"]) < min_tail_end and (min_tail_end - float(last_sh["start_s"])) <= max_tail_shot:
                     last_sh["end_s"] = min_tail_end
             except Exception:
                 pass
@@ -696,7 +966,8 @@ def render_story(
                     _render_comic_preview_tile(sh, hd_tile_png, size=(540, 960))
             else:
                 shots_3d_count += 1
-                s_assets = _prepare_shot_assets(sh, cast, envelope_frames, assets_root, fps, precheck_only=True)
+                r_style = str(sh.get("render_style_override") or meta["world_render_style"])
+                s_assets = _prepare_shot_assets(sh, cast, envelope_frames, assets_root, fps, precheck_only=True, render_style=r_style)
                 blender_tasks.append({
                     "shot_id": sid,
                     "assets": s_assets,
@@ -784,7 +1055,7 @@ def render_story(
         else:
             cache_misses += 1
             print(f"[RENDER] {sid} (cache miss -> {c_path.name})")
-            s_assets = _prepare_shot_assets(sh, cast, envelope_frames, assets_root, fps, precheck_only=False)
+            s_assets = _prepare_shot_assets(sh, cast, envelope_frames, assets_root, fps, precheck_only=False, render_style=r_style)
             blender_tasks.append({"shot_id": sid, "assets": s_assets, "output_path": str(c_path.resolve())})
 
     blender_elapsed_s = 0.0
@@ -852,13 +1123,18 @@ def render_story(
         str(final_mp4),
     ])
 
+    resolved_qc_profile = (
+        ("youtube_shorts_cartoon" if meta.get("world_render_style") == "cartoon_diorama" else "youtube_shorts_3d")
+        if qc_profile == "auto"
+        else qc_profile
+    )
     qc = run_qc(
         final_mp4,
         campaign_path=None,
         allow_short=allow_short,
         clip_id=slug,
         should_update_tracker=update_tracker,
-        profile="youtube_shorts_3d",
+        profile=resolved_qc_profile,
     )
 
     # Cleanup heavy intermediates; remove precheck grid automatically upon READY_FOR_YOUTUBE
@@ -873,8 +1149,11 @@ def render_story(
         if not keep_cache:
             shutil.rmtree(cache_dir, ignore_errors=True)
 
+    qc["qc_profile"] = resolved_qc_profile
     qc["audio_warnings"] = audio_info.get("audio_warnings", [])
     qc["music_used"] = audio_info.get("music_used")
+    qc["music_acts_used"] = audio_info.get("music_acts_used", [])
+    qc["sfx_used"] = audio_info.get("sfx_used", [])
     qc["cache_stats"] = {
         "profile": profile,
         "render_res": render_res,
@@ -904,6 +1183,12 @@ def main() -> int:
     parser.add_argument("--allow-short", action="store_true", help="Skip 55-78s length requirement for short smoke tests")
     parser.add_argument("--update-tracker", action="store_true", help="Update 05_PROJECTS/TRACKER.md on pass")
     parser.add_argument("--port", type=int, default=3405, help="Remotion port (default 3405)")
+    parser.add_argument(
+        "--profile",
+        choices=["auto", "youtube_shorts_3d", "youtube_shorts_cartoon"],
+        default="auto",
+        help="QC profile (auto picks youtube_shorts_cartoon for cartoon_diorama)",
+    )
     args = parser.parse_args()
 
     do_pre = args.precheck
@@ -920,6 +1205,7 @@ def main() -> int:
         allow_short=args.allow_short,
         update_tracker=args.update_tracker,
         port=args.port,
+        qc_profile=args.profile,
     )
     return 0
 

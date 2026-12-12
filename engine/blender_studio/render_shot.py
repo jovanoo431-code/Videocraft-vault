@@ -24,6 +24,8 @@ if str(ENGINE_DIR) not in sys.path:
 
 from blender_studio.blender_env import configure_eevee, enable_compositor_denoise  # noqa: E402
 from blender_studio.camera_director import setup_camera  # noqa: E402
+from blender_studio.cartoon_actor_rig import build_cartoon_character, spawn_crowd  # noqa: E402
+from blender_studio.cartoon_gags import build_cartoon_gags  # noqa: E402
 from blender_studio.character_rig import build_character  # noqa: E402
 from blender_studio.environments import ENV_CATALOG, build_environment, estimate_screen_bounds, get_effective_screen_slot  # noqa: E402
 from blender_studio.props_and_fx import build_props_and_fx  # noqa: E402
@@ -124,8 +126,9 @@ def render_single_shot(
         profile=profile,
         precheck_width=precheck_width,
         precheck_height=precheck_height,
+        render_style=render_style,
     )
-    enable_compositor_denoise(scene, enabled=not is_precheck, profile=profile)
+    enable_compositor_denoise(scene, enabled=not is_precheck, profile=profile, render_style=render_style)
 
     env_cfg = ENV_CATALOG[env_name]
     view_spec = dict(env_cfg["cam_views"].get(cam_view, env_cfg["cam_views"].get("hero_med")))
@@ -195,7 +198,7 @@ def render_single_shot(
         off = list(a.get("offset") or [0.0, 0.0, 0.0])
         loc = (base_loc[0] + float(off[0]), base_loc[1] + float(off[1]), base_loc[2] + float(off[2]))
 
-        if cam_view != "screen_closeup" and env_name != "macro_device":
+        if cam_view != "screen_closeup" and env_name not in ("macro_device", "multi_town_aerial") and a.get("pose") != "brawl_punch":
             u_l, u_r, _v_t, _v_b = _actor_head_uv_box(loc, str(a.get("pose", "stand_idle")), view_spec)
             if u_l < 0.08 or u_r > 0.92:
                 # Nudge actor X gently toward center so head/torso remain fully inside [8%..92%]
@@ -264,6 +267,10 @@ def render_single_shot(
         device_type=device_type,
         num_frames=num_frames,
         screen_slot_overrides=screen_slot_overrides or None,
+        faction_theme=shot.get("faction_theme"),
+        town_state=shot.get("town_state"),
+        iron_gate=bool(shot.get("iron_gate", False)),
+        diorama_assets=shot_assets.get("diorama"),
     )
     build_props_and_fx(
         env_cfg,
@@ -279,26 +286,76 @@ def render_single_shot(
     if len(env_slice) < num_frames:
         env_slice = env_slice + [0.0] * (num_frames - len(env_slice))
 
+    # Map dead_at_frame from overhead_energy_bar gags draining to 0%
+    dead_frames: Dict[str, int] = {}
+    for g in shot.get("gags") or []:
+        if g.get("type") == "overhead_energy_bar" and float(g.get("end_pct", 100.0)) <= 0.0:
+            target_aid = str(g.get("actor_id") or "")
+            if target_aid:
+                dead_frames[target_aid] = max(4, int(round(num_frames * 0.42)))
+
     actors_assets = shot_assets.get("actors") or {}
+    actor_handles: Dict[str, Any] = {}
     for a in actor_specs:
         aid = str(a["id"])
         sl = a.get("slot") or "center_hero"
         slot_tf = env_cfg["slots"].get(sl, env_cfg["slots"]["center_hero"])
         look_key = a.get("look_at")
         look_target = actor_locs.get(look_key) if look_key and look_key in actor_locs else None
-        build_character(
-            actor_spec=a,
-            cast_spec=cast[aid],
-            slot_tf=slot_tf,
-            asset_paths=actors_assets[aid],
-            envelope_slice=env_slice,
-            num_frames=num_frames,
+        if render_style == "cartoon_diorama":
+            actor_handles[aid] = build_cartoon_character(
+                actor_spec=a,
+                cast_spec=cast[aid],
+                slot_tf=slot_tf,
+                asset_paths=actors_assets[aid],
+                envelope_slice=env_slice,
+                num_frames=num_frames,
+                render_style=render_style,
+                look_target_loc=look_target,
+                cam_loc=tuple(float(x) for x in view_spec["loc"]),
+                cam_view=cam_view,
+                dead_at_frame=dead_frames.get(aid),
+            )
+        else:
+            build_character(
+                actor_spec=a,
+                cast_spec=cast[aid],
+                slot_tf=slot_tf,
+                asset_paths=actors_assets[aid],
+                envelope_slice=env_slice,
+                num_frames=num_frames,
+                render_style=render_style,
+                look_target_loc=look_target,
+                lighting_mood=lighting_mood,
+                cam_loc=tuple(float(x) for x in view_spec["loc"]),
+                cam_view=cam_view,
+            )
+
+    if render_style == "cartoon_diorama":
+        build_cartoon_gags(
+            gags=shot.get("gags") or [],
+            gag_assets=list(shot_assets.get("gags") or []),
+            env_cfg=env_cfg,
+            actor_handles=actor_handles,
             render_style=render_style,
-            look_target_loc=look_target,
-            lighting_mood=lighting_mood,
+            num_frames=num_frames,
+            scene=scene,
             cam_loc=tuple(float(x) for x in view_spec["loc"]),
-            cam_view=cam_view,
         )
+        crowd_n = int(shot.get("crowd_count") or (8 if env_name == "multi_town_aerial" else 0))
+        if crowd_n > 0 or env_name == "multi_town_aerial":
+            spawn_crowd(
+                scene=scene,
+                col=scene.collection,
+                env_name=env_name,
+                crowd_count=crowd_n,
+                faction_theme=str(shot.get("faction_theme") or "mixed"),
+                hero_locs=list(actor_locs.values()),
+                cam_loc=tuple(float(x) for x in view_spec["loc"]),
+                num_frames=num_frames,
+                seed=100 + sum(ord(c) for c in str(shot["id"])),
+                crowd_face_paths=(shot_assets.get("diorama") or {}).get("crowd_faces"),
+            )
 
     setup_camera(
         scene,

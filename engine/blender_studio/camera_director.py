@@ -28,6 +28,12 @@ CAM_MOVES = (
     "drone_flyover",
     "dutch_punch",
     "impact_shake",
+    "aerial_descend",
+    "snap_zoom_in",
+    "snap_zoom_out",
+    "diorama_orbit",
+    "whip_pan_entry",
+    "whip_pan_exit",
 )
 
 
@@ -161,6 +167,109 @@ def setup_camera(
         target.location = tuple(tgt0)
         cam.keyframe_insert("location", frame=n_f)
         target.keyframe_insert("location", frame=n_f)
+
+    elif cam_move == "aerial_descend":
+        mid_f = max(2, min(n_f - 1, int(round(n_f * 0.55))))
+        cam.location = (loc0[0] - 0.65, loc0[1] - 1.45, loc0[2] + 3.40)
+        target.location = (tgt0[0], tgt0[1] + 0.55, tgt0[2] + 0.45)
+        cam.keyframe_insert("location", frame=1)
+        target.keyframe_insert("location", frame=1)
+        if mid_f > 1 and mid_f < n_f:
+            cam.location = (loc0[0] - 0.22, loc0[1] - 0.50, loc0[2] + 1.05)
+            target.location = (tgt0[0], tgt0[1] + 0.18, tgt0[2] + 0.15)
+            cam.keyframe_insert("location", frame=mid_f)
+            target.keyframe_insert("location", frame=mid_f)
+        cam.location = tuple(loc0)
+        target.location = tuple(tgt0)
+        cam.keyframe_insert("location", frame=n_f)
+        target.keyframe_insert("location", frame=n_f)
+
+    elif cam_move == "snap_zoom_in":
+        f_over = min(n_f, max(3, int(round(n_f * 0.20))))
+        f_settle = min(n_f, max(f_over + 1, int(round(n_f * 0.34))))
+        cam_data.lens = lens0 * 0.96
+        cam_data.keyframe_insert("lens", frame=1)
+        cam_data.lens = lens0 * 1.24
+        cam_data.keyframe_insert("lens", frame=f_over)
+        if f_settle < n_f:
+            cam_data.lens = lens0 * 1.15
+            cam_data.keyframe_insert("lens", frame=f_settle)
+        cam_data.lens = lens0 * 1.18
+        cam_data.keyframe_insert("lens", frame=n_f)
+        cam.location = tuple(loc0)
+        cam.keyframe_insert("location", frame=1)
+        cam.location = (tgt0[0] + dx * 0.92, tgt0[1] + dy * 0.92, tgt0[2] + dz * 0.94)
+        cam.keyframe_insert("location", frame=n_f)
+
+    elif cam_move == "snap_zoom_out":
+        f_over = min(n_f, max(3, int(round(n_f * 0.22))))
+        f_settle = min(n_f, max(f_over + 1, int(round(n_f * 0.36))))
+        cam_data.lens = lens0 * 1.24
+        cam_data.keyframe_insert("lens", frame=1)
+        cam_data.lens = lens0 * 0.90
+        cam_data.keyframe_insert("lens", frame=f_over)
+        if f_settle < n_f:
+            cam_data.lens = lens0 * 0.97
+            cam_data.keyframe_insert("lens", frame=f_settle)
+        cam_data.lens = lens0 * 0.95
+        cam_data.keyframe_insert("lens", frame=n_f)
+        cam.location = tuple(loc0)
+        cam.keyframe_insert("location", frame=1)
+        cam.location = (tgt0[0] + dx * 1.08, tgt0[1] + dy * 1.08, tgt0[2] + dz * 1.05)
+        cam.keyframe_insert("location", frame=n_f)
+
+    elif cam_move == "diorama_orbit":
+        base_ang = math.atan2(dy, dx)
+        rad_xy = math.hypot(dx, dy)
+        steps = 8
+        for i in range(steps + 1):
+            frac = i / steps
+            fr = 1 + int(round(frac * (n_f - 1)))
+            ang = base_ang + math.radians(-11.0 + 22.0 * frac)
+            arc_z = loc0[2] + 0.16 * math.sin(math.pi * frac)
+            cam.location = (tgt0[0] + rad_xy * math.cos(ang), tgt0[1] + rad_xy * math.sin(ang), arc_z)
+            cam.keyframe_insert("location", frame=fr)
+
+    elif cam_move in ("whip_pan_entry", "whip_pan_exit"):
+        fwd_xy = math.hypot(tgt0[0] - loc0[0], tgt0[1] - loc0[1]) or 1.0
+        rx = (tgt0[1] - loc0[1]) / fwd_xy
+        ry = -(tgt0[0] - loc0[0]) / fwd_xy
+        span = max(1.2, dist * 0.55)
+        if cam_move == "whip_pan_entry":
+            f_snap = min(n_f, 5)
+            f_hold = min(n_f, 9)
+            target.location = (tgt0[0] - rx * span, tgt0[1] - ry * span, tgt0[2])
+            target.keyframe_insert("location", frame=1)
+            target.location = (tgt0[0] + rx * (span * 0.06), tgt0[1] + ry * (span * 0.06), tgt0[2])
+            target.keyframe_insert("location", frame=f_snap)
+            if f_hold > f_snap and f_hold < n_f:
+                target.location = tuple(tgt0)
+                target.keyframe_insert("location", frame=f_hold)
+            target.location = tuple(tgt0)
+            target.keyframe_insert("location", frame=n_f)
+            cam.location = tuple(loc0)
+            cam.keyframe_insert("location", frame=1)
+            cam.location = (loc0[0] + 0.03, loc0[1] + 0.05, loc0[2] + 0.03)
+            cam.keyframe_insert("location", frame=n_f)
+        else:
+            f_start_whip = max(2, n_f - 5)
+            f_accel = max(f_start_whip + 1, n_f - 3)
+            target.location = tuple(tgt0)
+            target.keyframe_insert("location", frame=1)
+            if f_start_whip > 1 and f_start_whip < n_f:
+                target.location = tuple(tgt0)
+                target.keyframe_insert("location", frame=f_start_whip)
+            if f_accel < n_f:
+                target.location = (tgt0[0] + rx * (span * 0.25), tgt0[1] + ry * (span * 0.25), tgt0[2])
+                target.keyframe_insert("location", frame=f_accel)
+            target.location = (tgt0[0] + rx * span, tgt0[1] + ry * span, tgt0[2])
+            target.keyframe_insert("location", frame=n_f)
+            cam.location = tuple(loc0)
+            cam.keyframe_insert("location", frame=1)
+            cam.location = (loc0[0] + 0.03, loc0[1] + 0.05, loc0[2] + 0.03)
+            cam.keyframe_insert("location", frame=max(2, f_start_whip))
+            cam.location = tuple(loc0)
+            cam.keyframe_insert("location", frame=n_f)
 
     set_keyframe_interpolation(cam, "BEZIER", "AUTO_CLAMPED")
     set_keyframe_interpolation(target, "BEZIER", "AUTO_CLAMPED")

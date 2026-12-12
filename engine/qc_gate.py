@@ -162,7 +162,9 @@ def run_qc(
     black_segs = measure_black_segments(video_path)
     max_frozen = measure_max_frozen(video_path)
 
-    is_yt = profile == "youtube_shorts_3d"
+    is_yt_3d = profile == "youtube_shorts_3d"
+    is_yt_cartoon = profile == "youtube_shorts_cartoon"
+    is_yt = is_yt_3d or is_yt_cartoon
     target_lufs = float(campaign["audio"]["target_lufs"]) if campaign else -14.0
     lufs_tol = float(campaign["audio"].get("lufs_tolerance", 1.0)) if campaign else 1.0
     max_tp = float(campaign["audio"].get("max_true_peak_dbtp", -1.0)) if campaign else -1.0
@@ -193,7 +195,10 @@ def run_qc(
             dmin, dmax = float(campaign["duration_s"]["min"]), float(campaign["duration_s"]["max"])
             if not (dmin <= v_dur <= dmax):
                 fixes.append(f"Duration {v_dur:.2f}s outside campaign [{dmin}, {dmax}]s")
-        elif is_yt:
+        elif is_yt_cartoon:
+            if not (45.0 <= v_dur <= 178.0):
+                fixes.append(f"Duration {v_dur:.2f}s outside YouTube Shorts Cartoon [45.0, 178.0]s")
+        elif is_yt_3d:
             if not (42.0 <= v_dur <= 78.0):
                 fixes.append(f"Duration {v_dur:.2f}s outside YouTube Shorts 3D [42.0, 78.0]s")
 
@@ -205,7 +210,7 @@ def run_qc(
 
     if should_update_tracker and verdict == pass_verdict:
         cid = clip_id or video_path.stem.replace("final_", "")
-        camp_name = campaign["campaign_id"] if campaign else ("yt_shorts_3d" if is_yt else "unknown")
+        camp_name = campaign["campaign_id"] if campaign else ("yt_shorts_cartoon" if is_yt_cartoon else ("yt_shorts_3d" if is_yt_3d else "unknown"))
         update_tracker(cid, camp_name, "READY", score, v_dur, audio["lufs"], "Auto-promoted via qc_gate.py")
 
     return {
@@ -238,7 +243,12 @@ def main() -> int:
     parser.add_argument("--clip-id", help="Clip ID for TRACKER.md update")
     parser.add_argument("--allow-short", action="store_true", help="Skip duration/LRA bounds for synthetic smoke tests")
     parser.add_argument("--update-tracker", action="store_true", help="Write READY status to 05_PROJECTS/TRACKER.md")
-    parser.add_argument("--profile", choices=["whop_podcast", "youtube_shorts_3d"], default="whop_podcast", help="QC profile")
+    parser.add_argument(
+        "--profile",
+        choices=["whop_podcast", "youtube_shorts_3d", "youtube_shorts_cartoon"],
+        default="whop_podcast",
+        help="QC profile",
+    )
     args = parser.parse_args()
 
     res = run_qc(

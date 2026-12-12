@@ -81,6 +81,8 @@ def add_ink_outline(obj: bpy.types.Object, thickness: float = 0.008, color_hex: 
     mod.use_flip_normals = True
     mod.use_rim = False
     mod.use_even_offset = True
+    if hasattr(mod, "use_quality_normals"):
+        mod.use_quality_normals = True
     mod.material_offset = out_idx
 
 
@@ -187,6 +189,89 @@ def make_material(
         em = nt.nodes.new("ShaderNodeEmission")
         em.inputs["Strength"].default_value = 1.0
         links.new(add_rim.outputs[2], em.inputs["Color"])
+        links.new(em.outputs["Emission"], out.inputs["Surface"])
+        return mat
+
+    if render_style == "cartoon_diorama":
+        if mat_kind == "ink_black":
+            em = nt.nodes.new("ShaderNodeEmission")
+            em.inputs["Color"].default_value = hex_to_linear_rgba(base_hex or "#111318", 1.0)
+            em.inputs["Strength"].default_value = 1.0
+            links.new(em.outputs["Emission"], out.inputs["Surface"])
+            return mat
+
+        if mat_kind == "cartoon_fire":
+            em = nt.nodes.new("ShaderNodeEmission")
+            em.inputs["Color"].default_value = base_rgba
+            em.inputs["Strength"].default_value = max(2.2, float(emission_strength or 2.6))
+            links.new(em.outputs["Emission"], out.inputs["Surface"])
+            return mat
+
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf.inputs["Base Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.86
+        if "Specular IOR Level" in bsdf.inputs:
+            bsdf.inputs["Specular IOR Level"].default_value = 0.08
+
+        s2rgb = nt.nodes.new("ShaderNodeShaderToRGB")
+        links.new(bsdf.outputs["BSDF"], s2rgb.inputs["Shader"])
+
+        bw = nt.nodes.new("ShaderNodeRGBToBW")
+        links.new(s2rgb.outputs["Color"], bw.inputs["Color"])
+
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.interpolation = "LINEAR"
+        els = ramp.color_ramp.elements
+        els[0].position = 0.0
+
+        if mat_kind == "cloud_white":
+            els[0].color = (0.88, 0.92, 0.98, 1.0)
+            els[1].position = 0.55
+            els[1].color = (1.0, 1.0, 1.0, 1.0)
+            links.new(bw.outputs["Val"], ramp.inputs["Fac"])
+            lit_sock = ramp.outputs["Color"]
+        elif mat_kind == "gold_coin":
+            gold_base = hex_to_linear_rgba(base_hex or "#FACC15", 1.0)
+            gold_sh = hex_to_linear_rgba("#D97706", 1.0)
+            gold_hi = hex_to_linear_rgba("#FEF08A", 1.0)
+            els[0].color = gold_sh
+            els[1].position = 0.42
+            els[1].color = gold_base
+            el2 = ramp.color_ramp.elements.new(0.85)
+            el2.color = gold_hi
+            links.new(bw.outputs["Val"], ramp.inputs["Fac"])
+            lit_sock = ramp.outputs["Color"]
+        elif texture_path:
+            els[0].color = (0.68, 0.72, 0.80, 1.0)
+            els[1].position = 0.52
+            els[1].color = (1.0, 1.0, 1.0, 1.0)
+            el2 = ramp.color_ramp.elements.new(0.92)
+            el2.color = (1.08, 1.08, 1.08, 1.0)
+            links.new(bw.outputs["Val"], ramp.inputs["Fac"])
+
+            tex = nt.nodes.new("ShaderNodeTexImage")
+            tex.image = bpy.data.images.load(str(Path(texture_path).resolve()), check_existing=True)
+            mix_tex = nt.nodes.new("ShaderNodeMix")
+            mix_tex.data_type = "RGBA"
+            mix_tex.blend_type = "MULTIPLY"
+            mix_tex.inputs["Factor"].default_value = 1.0
+            links.new(tex.outputs["Color"], mix_tex.inputs[6])
+            links.new(ramp.outputs["Color"], mix_tex.inputs[7])
+            lit_sock = mix_tex.outputs[2]
+        else:
+            els[0].color = _scale_rgba(base_rgba, (0.56, 0.60, 0.72))
+            els[1].position = 0.34
+            els[1].color = base_rgba
+            el2 = ramp.color_ramp.elements.new(0.78)
+            el2.color = base_rgba
+            el3 = ramp.color_ramp.elements.new(0.98)
+            el3.color = _scale_rgba(base_rgba, (1.10, 1.10, 1.10))
+            links.new(bw.outputs["Val"], ramp.inputs["Fac"])
+            lit_sock = ramp.outputs["Color"]
+
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Strength"].default_value = 1.0
+        links.new(lit_sock, em.inputs["Color"])
         links.new(em.outputs["Emission"], out.inputs["Surface"])
         return mat
 

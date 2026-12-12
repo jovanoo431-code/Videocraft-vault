@@ -55,15 +55,44 @@
     "glimmer": {
       "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\tmp\\_synth_sfx\\glimmer.wav",
       "source": "synth_fallback"
+    },
+    "punch": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\punch.mp3",
+      "source": "curated"
+    },
+    "bell_ding": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\bell_ding.mp3",
+      "source": "curated"
+    },
+    "crowd_gasp": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\crowd_gasp.mp3",
+      "source": "curated"
+    },
+    "fire_crackle": {
+      "path": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\fire_crackle.mp3",
+      "source": "curated"
     }
   },
   "curated_sfx_files": [
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\bell_ding.mp3",
     "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\boom.mp3",
     "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\click.mp3",
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\crowd_gasp.mp3",
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\fire_crackle.mp3",
     "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\pop.mp3",
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\punch.mp3",
     "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\riser.mp3",
     "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\thud.mp3",
     "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\sfx\\whoosh.mp3"
   ],
-  "music": []
+  "music": [
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\music\\act1_curious.mp3",
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\music\\act2_chaos.mp3",
+    "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\music\\act3_emotional.mp3"
+  ],
+  "music_acts": {
+    "curious": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\music\\act1_curious.mp3",
+    "chaos": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\music\\act2_chaos.mp3",
+    "emotional": "C:\\Users\\Dorde\\Desktop\\VideoCraft-Vault\\03_CURATED_ASSETS\\music\\act3_emotional.mp3"
+  }
 }

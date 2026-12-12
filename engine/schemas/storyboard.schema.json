@@ -10,14 +10,28 @@
       "properties": {
         "slug": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
         "title": { "type": "string", "minLength": 2 },
-        "world_render_style": { "type": "string", "enum": ["hybrid_textured", "cel_comic"] },
+        "world_render_style": { "type": "string", "enum": ["hybrid_textured", "cel_comic", "cartoon_diorama"] },
         "caption_accent_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
         "voice_file": { "type": "string", "minLength": 1 },
         "music_track": { "type": ["string", "null"] },
         "music_gain_db": { "type": "number", "minimum": -36, "maximum": 0 },
         "rehook_drop_s": { "type": ["number", "null"], "minimum": 0 },
+        "twist_drop_s": { "type": ["number", "null"], "minimum": 0 },
+        "music_acts": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["start_s", "end_s", "mood"],
+            "properties": {
+              "start_s": { "type": "number", "minimum": 0 },
+              "end_s": { "type": "number", "exclusiveMinimum": 0 },
+              "mood": { "type": "string", "enum": ["curious", "chaos", "emotional"] },
+              "gain_db": { "type": "number", "minimum": -36, "maximum": 0 }
+            }
+          }
+        },
         "fps": { "type": "integer", "enum": [30] },
-        "samples": { "type": "integer", "minimum": 8, "maximum": 48 }
+        "samples": { "type": "integer", "minimum": 6, "maximum": 48 }
       }
     },
     "cast": {
@@ -25,7 +39,11 @@
       "minProperties": 1,
       "additionalProperties": {
         "type": "object",
-        "required": ["skin", "hair_style", "hair_color", "outfit_style", "outfit_color"],
+        "anyOf": [
+          { "required": ["skin", "hair_style", "hair_color", "outfit_style", "outfit_color"] },
+          { "required": ["faction_color"] },
+          { "required": ["outfit_style", "outfit_color"] }
+        ],
         "properties": {
           "skin": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
           "hair_style": {
@@ -35,10 +53,15 @@
           "hair_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
           "outfit_style": {
             "type": "string",
-            "enum": ["knit_sweater", "hoodie", "shirt_tie", "hivis_vest", "flannel", "mystery_hood", "tshirt"]
+            "enum": ["knit_sweater", "hoodie", "shirt_tie", "hivis_vest", "flannel", "mystery_hood", "tshirt", "lab_coat"]
           },
           "outfit_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "faction_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
           "accent_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "badge_text": { "type": "string" },
+          "antenna": { "type": "boolean" },
+          "antenna_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "role": { "type": "string" },
           "accessories": {
             "type": "array",
             "items": {
@@ -69,8 +92,14 @@
           "start_s": { "type": "number", "minimum": 0 },
           "end_s": { "type": "number", "exclusiveMinimum": 0 },
           "kind": { "type": "string", "enum": ["3d", "comic_2d"] },
-          "render_style_override": { "type": ["string", "null"], "enum": ["hybrid_textured", "cel_comic", null] },
+          "transition_in": { "type": "string", "enum": ["cut", "whip_left", "whip_right", "zoom_punch"] },
+          "render_style_override": { "type": ["string", "null"], "enum": ["hybrid_textured", "cel_comic", "cartoon_diorama", null] },
           "hide_captions": { "type": "boolean" },
+          "faction_theme": { "type": ["string", "null"], "enum": ["red", "green", "orange", "cream", "blue", "mixed", null] },
+          "town_state": { "type": ["string", "null"], "enum": ["thriving", "chaotic", "burning", null] },
+          "iron_gate": { "type": "boolean" },
+          "crowd_count": { "type": "integer", "minimum": 0, "maximum": 10 },
+          "district_labels": { "type": "object", "additionalProperties": { "type": "string" } },
           "env": {
             "type": "string",
             "enum": [
@@ -83,7 +112,11 @@
               "factory_exterior",
               "space_orbit",
               "street_traffic",
-              "macro_device"
+              "macro_device",
+              "town_diorama",
+              "multi_town_aerial",
+              "lab_chalkboard",
+              "stage_pitch"
             ]
           },
           "env_fx": {
@@ -101,6 +134,10 @@
               "closeup_reaction",
               "two_shot",
               "wide_establish",
+              "wide_establishing",
+              "street_level",
+              "aerial_overview",
+              "board_closeup",
               "over_shoulder",
               "screen_closeup",
               "low_dramatic",
@@ -122,7 +159,13 @@
               "pan_reveal",
               "drone_flyover",
               "dutch_punch",
-              "impact_shake"
+              "impact_shake",
+              "aerial_descend",
+              "snap_zoom_in",
+              "snap_zoom_out",
+              "diorama_orbit",
+              "whip_pan_entry",
+              "whip_pan_exit"
             ]
           },
           "lighting_mood": {
@@ -149,7 +192,19 @@
                     "hands_on_head_panic",
                     "window_peek",
                     "pull_lever",
-                    "hold_megaphone"
+                    "hold_megaphone",
+                    "idle_alive",
+                    "walk_cycle",
+                    "cheer_jump",
+                    "hammer_work",
+                    "brawl_punch",
+                    "slouch_chair",
+                    "dead_flop",
+                    "sneak_hide",
+                    "press_button",
+                    "carry_item",
+                    "water_flowers",
+                    "hold_torch"
                   ]
                 },
                 "expr": {
@@ -166,7 +221,14 @@
                     "sad_curb",
                     "confused",
                     "intense",
-                    "tired"
+                    "tired",
+                    "excited",
+                    "angry_rage",
+                    "sweating_nervous",
+                    "dead_xx",
+                    "gangster_shades",
+                    "sad_broken",
+                    "villain_glare"
                   ]
                 },
                 "look_at": { "type": "string" },
@@ -280,6 +342,60 @@
                   "minItems": 3,
                   "maxItems": 3
                 }
+              }
+            }
+          },
+          "gags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "overhead_energy_bar",
+                    "street_sign_minimal",
+                    "cartoon_fire_smoke",
+                    "comic_punch_burst",
+                    "pinocchio_nose",
+                    "carry_prop",
+                    "start_button_pedestal",
+                    "todo_board",
+                    "brand_board_4",
+                    "scoreboard_ranking",
+                    "coin_pile_hide",
+                    "iron_gate_open"
+                  ]
+                },
+                "slot": { "type": "string" },
+                "loc": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                "offset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                "rot_z_deg": { "type": "number" },
+                "actor_id": { "type": "string" },
+                "actor_a": { "type": "string" },
+                "actor_b": { "type": "string" },
+                "start_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                "end_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                "title": { "type": "string" },
+                "subtitle": { "type": "string" },
+                "broken_tilt": { "type": "boolean" },
+                "bg_color": { "type": "string" },
+                "scale": { "type": "number", "minimum": 0.2, "maximum": 4.0 },
+                "end_len": { "type": "number", "minimum": 0.1, "maximum": 1.2 },
+                "item": {
+                  "type": "string",
+                  "enum": ["money_bag", "stolen_tv", "hammer", "torch", "watering_can", "red_rules_book", "megaphone"]
+                },
+                "label": { "type": "string" },
+                "press_frame_frac": { "type": "number", "minimum": 0.05, "maximum": 0.95 },
+                "items": { "type": "array", "items": { "type": "string" } },
+                "check_first": { "type": "boolean" },
+                "add_chairs": { "type": "boolean" },
+                "cards": { "type": "array", "items": { "type": "object" } },
+                "rows": { "type": "array", "items": { "type": "object" } },
+                "peek_x": { "type": "number" },
+                "back_y": { "type": "number" }
               }
             }
           },

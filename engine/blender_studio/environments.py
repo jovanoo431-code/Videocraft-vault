@@ -19,8 +19,11 @@ except ImportError:
 
 if HAS_BPY:
     from .blender_env import ensure_node_tree, set_keyframe_interpolation, set_material_blended
+    from .diorama_world import DIORAMA_ENV_CATALOG, build_diorama_environment, setup_diorama_world_and_lights
     from .materials import add_ink_outline, hex_to_linear_rgba, make_image_sequence_material, make_material
     from .props_and_fx import try_import_glb
+else:
+    from .diorama_world import DIORAMA_ENV_CATALOG
 
 
 LIGHTING_MOODS: Dict[str, Dict[str, Any]] = {
@@ -295,6 +298,7 @@ ENV_CATALOG: Dict[str, Dict[str, Any]] = {
             "drone_high": {"loc": [-0.35, -2.15, 1.75], "target": [0.0, 0.0, 1.26], "lens": 38.0},
         },
     },
+    **DIORAMA_ENV_CATALOG,
 }
 
 
@@ -1034,13 +1038,41 @@ def build_environment(
     device_type: Optional[str] = None,
     num_frames: int = 75,
     screen_slot_overrides: Optional[Dict[int, Dict[str, Any]]] = None,
+    faction_theme: Optional[str] = None,
+    town_state: Optional[str] = None,
+    iron_gate: bool = False,
+    diorama_assets: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     if not HAS_BPY:
         raise RuntimeError("build_environment must run inside Blender")
     sc = scene or bpy.context.scene
     col = sc.collection
     cfg = ENV_CATALOG[env_name]
-    _setup_world_and_lights(sc, col, lighting_mood, render_style, is_outdoor=bool(cfg.get("outdoor", False)), env_name=env_name)
+
+    if env_name in DIORAMA_ENV_CATALOG:
+        build_diorama_environment(
+            env_name=env_name,
+            render_style=render_style,
+            lighting_mood=lighting_mood,
+            scene=sc,
+            col=col,
+            diorama_assets=diorama_assets,
+            faction_theme=str(faction_theme or "mixed"),
+            town_state=str(town_state or "thriving"),
+            iron_gate=bool(iron_gate),
+            num_frames=num_frames,
+        )
+        for idx, sc_asset in enumerate(screens_assets):
+            sl_name = sc_asset.get("slot") or "bg_screen"
+            ov = screen_slot_overrides.get(idx) if screen_slot_overrides else None
+            slot_tf = get_effective_screen_slot(env_name, sl_name, device_type=device_type, override=ov)
+            _mount_screen(col, f"VC_Screen_{idx}", sc_asset, slot_tf, render_style, no_tv_bezel=False)
+        return cfg
+
+    if render_style == "cartoon_diorama":
+        setup_diorama_world_and_lights(sc, col, is_outdoor=bool(cfg.get("outdoor", False)), env_name=env_name, num_frames=num_frames)
+    else:
+        _setup_world_and_lights(sc, col, lighting_mood, render_style, is_outdoor=bool(cfg.get("outdoor", False)), env_name=env_name)
 
     cel_out = (render_style == "cel_comic")
 

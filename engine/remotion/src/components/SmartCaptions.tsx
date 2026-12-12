@@ -105,7 +105,7 @@ export const SmartCaptions: React.FC<{
 
   const allTokens = activeCue.lines.flatMap((ln) => ln.split(' ').filter(Boolean));
   let activeWordIdx = -1;
-  if (mode === 'active-word' || mode === 'dim-highlight' || mode === 'viral-3d-pop') {
+  if (mode === 'active-word' || mode === 'dim-highlight' || mode === 'viral-3d-pop' || mode === 'cartoon-clean-bottom') {
     if (activeCue.words && activeCue.words.length > 0) {
       activeWordIdx = activeCue.words.findIndex((w) => sec >= w.start_s && sec < (w.end_s ?? activeCue.end_s));
       if (activeWordIdx === -1) {
@@ -124,11 +124,13 @@ export const SmartCaptions: React.FC<{
   let runningIdx = 0;
   const topY = isSplitSeam
     ? styleCfg.safe_zone.caption_y_split_seam_px ?? 960
-    : mode === 'viral-3d-pop'
-      ? styleCfg.safe_zone.caption_y_px ?? 1420
-      : activeCue.lines.length > 1
-        ? styleCfg.safe_zone.caption_y_multiline_px ?? styleCfg.safe_zone.caption_y_px - 36
-        : styleCfg.safe_zone.caption_y_px;
+    : mode === 'cartoon-clean-bottom'
+      ? styleCfg.safe_zone.caption_y_px ?? 1530
+      : mode === 'viral-3d-pop'
+        ? styleCfg.safe_zone.caption_y_px ?? 1420
+        : activeCue.lines.length > 1
+          ? styleCfg.safe_zone.caption_y_multiline_px ?? styleCfg.safe_zone.caption_y_px - 36
+          : styleCfg.safe_zone.caption_y_px;
 
   const seamOffset = isSplitSeam ? '-50%' : '0%';
   const isLightSurface = activeInterstitial?.type === 'editorial-pip';
@@ -156,7 +158,73 @@ export const SmartCaptions: React.FC<{
         transform: `translateY(${seamOffset}) translateY(${cueY.toFixed(2)}px) scale(${cueScale.toFixed(4)})`,
       }}
     >
-      {mode === 'viral-3d-pop' ? (
+      {mode === 'cartoon-clean-bottom' ? (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            gap: 4,
+            maxWidth: 860,
+          }}
+        >
+          {activeCue.lines.map((lineText, lineIdx) => {
+            const wordsInLine = lineText.split(' ').filter(Boolean);
+            const cleanSize = Math.min(46, Math.max(40, baseFont));
+            const cleanStroke = Math.min(7, Math.max(5, styleCfg.typography.stroke_width_px || 6));
+            return (
+              <div
+                key={`${activeCue.id}-cartoon-${lineIdx}`}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  alignItems: 'baseline',
+                  columnGap: 14,
+                  rowGap: 4,
+                }}
+              >
+                {wordsInLine.map((rawTok, wIdx) => {
+                  const curIdx = runningIdx++;
+                  const isSpoken = curIdx === activeWordIdx;
+                  const wStart = activeCue.words?.[curIdx]?.start_s ?? activeCue.start_s;
+                  const wSpring = spring({
+                    frame: Math.max(0, frame - Math.round(wStart * fps)),
+                    fps,
+                    config: { damping: 18, stiffness: 320, mass: 0.6 },
+                  });
+                  const wScale = isSpoken ? interpolate(wSpring, [0, 1], [1.0, 1.06]) : 1.0;
+                  return (
+                    <span
+                      key={`${rawTok}-${wIdx}`}
+                      style={{
+                        display: 'inline-block',
+                        paddingLeft: 2,
+                        paddingRight: 2,
+                        fontFamily: styleCfg.typography.font_family,
+                        fontSize: cleanSize,
+                        fontWeight: 800,
+                        lineHeight: 1.12,
+                        letterSpacing: '-0.01em',
+                        color: isSpoken ? primaryAccent || '#FDE047' : '#FFFFFF',
+                        WebkitTextStroke: `${cleanStroke}px #000000`,
+                        paintOrder: 'stroke fill',
+                        textShadow: '0 3px 8px rgba(0, 0, 0, 0.55)',
+                        transform: `scale(${wScale.toFixed(4)})`,
+                      }}
+                    >
+                      {formatWord(rawTok)}
+                    </span>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      ) : mode === 'viral-3d-pop' ? (
         <div
           style={{
             display: 'flex',
@@ -402,7 +470,7 @@ export const SmartCaptions: React.FC<{
         })
       )}
 
-      {activeCue.emoji ? (
+      {activeCue.emoji && mode !== 'cartoon-clean-bottom' ? (
         <div
           style={{
             marginTop: 8,

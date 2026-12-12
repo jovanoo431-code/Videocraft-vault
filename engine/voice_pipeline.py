@@ -69,6 +69,10 @@ def _parse_script_segments(
                 flags=re.IGNORECASE,
             )
         )
+        is_excited = bool(re.search(r"\[excited\]", s, flags=re.IGNORECASE))
+        is_deadpan_joke = bool(re.search(r"\[deadpan_joke\]", s, flags=re.IGNORECASE))
+        is_sad_story = bool(re.search(r"\[sad_story\]", s, flags=re.IGNORECASE))
+        has_prosody_tag = is_rehook or is_excited or is_deadpan_joke or is_sad_story
 
         is_quoted_line = s.startswith('"') and ('"' in s[1:])
         if explicit_b:
@@ -92,10 +96,24 @@ def _parse_script_segments(
         if not clean:
             continue
 
-        pause_before = 0.28 if is_rehook else 0.08
-        seg_rate = "+4%" if is_rehook else base_rate
-        seg_pitch = "-3Hz" if is_rehook else "+0Hz"
-        if segments and segments[-1][0] == use_voice and not is_rehook and segments[-1][3] == seg_rate:
+        if is_rehook:
+            pause_before, seg_rate, seg_pitch = 0.28, "+4%", "-3Hz"
+        elif is_sad_story:
+            pause_before, seg_rate, seg_pitch = 0.18, "+2%", "-3Hz"
+        elif is_deadpan_joke:
+            pause_before, seg_rate, seg_pitch = 0.14, "+6%", "-2Hz"
+        elif is_excited:
+            pause_before, seg_rate, seg_pitch = 0.06, "+14%", "+2Hz"
+        else:
+            pause_before, seg_rate, seg_pitch = 0.08, base_rate, "+0Hz"
+
+        if (
+            segments
+            and segments[-1][0] == use_voice
+            and not has_prosody_tag
+            and segments[-1][3] == seg_rate
+            and segments[-1][4] == seg_pitch
+        ):
             prev_v, prev_txt, prev_pause, prev_rate, prev_pitch = segments[-1]
             segments[-1] = (prev_v, f"{prev_txt} {clean}", prev_pause, prev_rate, prev_pitch)
         else:

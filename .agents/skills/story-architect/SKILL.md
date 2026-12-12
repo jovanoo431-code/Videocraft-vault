@@ -1,35 +1,44 @@
 ---
 name: story-architect
-description: Generates original 135-160 word (45-52s) YouTube Shorts 3D story scripts following the v5.3 Hyper-Retention 6-Beat structure with ElevenLabs voice tone cues plus high-CTR post-meta.txt (titles, description, tags).
+description: Generates original YouTube Shorts scripts following either the v7.0 Living Cartoon 3-Act Viral Story format (55-75s Shorts or 90-165s Mini-Stories, Afterhour Theory style) or the v6.0 6-Beat 3D structure, with conversational prosody tags and high-CTR post-meta.txt.
 ---
 
-# Story Architect (v5.3 — Hyper-Retention 6-Beat 3D Studio)
+# Story Architect (v7.0 — Living Cartoon 3-Act & Viral Shorts Engine)
 
-Crea lo script narrativo e il pack di pubblicazione YouTube per uno Short 3D originale da **45–52 secondi** (`135–160` parole in inglese naturale e serrato, zero premesse lente).
+Crea lo script narrativo e il pack di pubblicazione YouTube per **FailState** in inglese naturale, ironico e conversazionale (MAI tono da telegiornale).
 
-## Struttura Obbligatoria Hyper-Retention a 6 Beat
-1. **Beat 1 — Hook Visivo + Verbale Shock (`0–4s`, 12–16w):** Apri subito in media res nel mezzo del caos o con una cifra/evento universale shock (zero saluti, zero premesse).
-2. **Beat 2 — Impatto Immediato (`4–12s`, 22–28w):** Cosa succede nei primi 60 secondi reali — conseguenze concrete e visive.
-3. **Beat 3 — Scenetta Relatable / Micro-Dialogo Comico (`12–21s`, 26–32w):** Botta e risposta serrato tra 2 personaggi (`[smug]`, `[deadpan]`, `[panicked]`) per `two_shot` + `closeup_reaction`.
-4. **Beat 4 — Escalation + Re-Hook Anticipato (`21–29s`, 24–30w, `48–58%` durata totale!):** Svolta improvvisa tipo *"Wait, it gets worse..."* o *"Wait, so what's the real catch?"* tra `0:23–0:29` PRIMA che lo spettatore medio abbandoni (qui va `meta.rehook_drop_s` con drop musicale `-18 dB` da `1.2s`).
-5. **Beat 5 — Svelamento del Meccanismo / Effetto Domino (`29–41s`, 30–38w):** La spiegazione vera dietro la storia (max 1 `comic_2d`, schermi grandi e leggibili).
-6. **Beat 6 — Paradosso Finale + Comment-Bait Implicito (`41–50s`, 18–26w):** Chiusura secca ad alto rewatch che spinge a commentare o condividere con un amico.
+## Formato A — "Living Cartoon Experiment / 3-Act Viral Story" (v7.0 Default)
+Supporta sia **Shorts serrati (`55–75s`, 150–210 parole)** sia **Mini-Storie virali a 3 Atti (`90–165s`, 240–440 parole)** stile *Afterhour Theory* (sotto il limite ufficiale YouTube Shorts 3 minuti):
+
+1. **Atto 1 — Hook Tribale + Regole da Gioco + Open Loop (`0–22%`):**
+   - Apri subito con fazioni/brand riconoscibili (`brand_board_4` + `multi_town_aerial`), una regola visiva immediata (es. barra energia, soldi, o punteggio), il bottone `START` e una domanda aperta secca (`WHO WINS?`).
+   - Tono `[excited]`, zero saluti o premesse lente.
+2. **Atto 2 — Classifica / Escalation a Gag Fisiche (`22–68%`):**
+   - Ritmo serrato con commenti ironici umani a caldo (`[deadpan_joke]`), cartelli brevi a max 2–3 parole (`183 CRIMES`, `DAY 4`), fuoco, risse, occhiali da sole e naso di Pinocchio.
+   - Usa numeri concreti in parole o cifre pulite (`183`, `DAY 4`, `$100`) che verranno resi in cifre nette dalle caption.
+3. **Atto 3 — Reset/Twist + Protagonista con un Nome (`68–100%`):**
+   - Cambia improvvisamente la regola (es. `iron_gate_open`, tutte le fazioni insieme, `twist_drop_s` con drop musicale).
+   - Zooma su **1 personaggio con un nome proprio** (es. *Leo*, *Kade*, *Mia*) con un mini arco emotivo su tono `[sad_story]` e chiudi con una battuta finale memorabile ad alto rewatch!
+
+## Formato B — Dark Tech 6-Beat (v6.0 Legacy, `45–52s`, 135–160 parole)
+- Beat 1 (`0–4s`) -> Beat 2 (`4–12s`) -> Beat 3 (`12–21s`) -> Beat 4 Re-Hook (`21–29s`, `48–58%`) -> Beat 5 (`29–41s`) -> Beat 6 (`41–50s`).
+
+## Tag Prosodici Inline in `script.md` (`voice_pipeline.py`)
+Inserisci i tag a inizio riga per dare ritmo umano e ironico (vengono rimossi automaticamente dal testo parlato e tradotti in rate/pitch neurali):
+- `[excited]` (`rate="+14%", pitch="+2Hz"`): hook iniziale, momenti di caos e classifiche veloci.
+- `[deadpan_joke]` (`rate="+6%", pitch="-2Hz"`): commenti sarcastici/ironici a caldo.
+- `[sad_story]` (`rate="+2%", pitch="-3Hz"`): Atto 3 emozionale sul protagonista con nome.
+- `[whispering]` / `[rehook]` (`rate="+4%", pitch="-3Hz"`): svolta improvvisa / cambio regola.
 
 ## Output nella Cartella Progetto (`05_PROJECTS/yt_shorts_3d/<slug>/`)
-1. **`script.md`**:
-   - Testo pulito diviso nei 6 Beat con cue di recitazione inline per ElevenLabs tra parentesi quadre (es. `[excited]`, `[whispering]`, `[deadpan]`) — `voice_pipeline.py` li rimuove automaticamente in modalità `--draft-tts`.
+1. **`script.md`**: testo pulito diviso per Atti/Beat con tag prosodici inline.
 2. **`post-meta.txt`**:
    - `--- 3 TITOLI YOUTUBE ALTA CTR (<= 55 char) ---`
-   - `--- DESCRIZIONE YPP-SAFE ---` (2-3 frasi ad alta curiosità + disclaimer creativo sintetico se storia ipotetica)
-   - `--- TAGS ---` (8–12 keyword mirate separate da virgola + `#shorts`).
+   - `--- DESCRIZIONE YPP-SAFE ---`
+   - `--- TAGS ---` (8–12 keyword mirate + `#shorts`).
 
 ## Passo Successivo
-Se hai già la voce reale (ElevenLabs):
-```powershell
-python engine/voice_pipeline.py --out-dir "05_PROJECTS/yt_shorts_3d/<slug>" --audio "<voce.mp3>"
-```
-Se vuoi testare subito pacing e precheck 3D gratis a 0 crediti:
 ```powershell
 python engine/voice_pipeline.py --out-dir "05_PROJECTS/yt_shorts_3d/<slug>" --script "05_PROJECTS/yt_shorts_3d/<slug>/script.md" --draft-tts
 ```
-Poi passa a **`story-producer`**.
+(Oppure `--audio "<voce.mp3>"` per voce reale ElevenLabs.) Poi passa a **`story-producer`**.
